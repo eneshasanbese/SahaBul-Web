@@ -1,0 +1,58 @@
+package com.sahabul.service.impl;
+
+import com.sahabul.auth.CurrentUser;
+import com.sahabul.auth.SessionTokens;
+import com.sahabul.config.SessionProperties;
+import com.sahabul.entity.Session;
+import com.sahabul.entity.User;
+import com.sahabul.enums.UserStatus;
+import com.sahabul.repository.SessionRepository;
+import com.sahabul.service.interfaces.ISessionService;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class SessionServiceImpl implements ISessionService {
+
+	/** Son kullanım zamanı her istekte değil, en çok bu aralıkla yazılır. */
+	private static final Duration REFRESH_INTERVAL = Duration.ofHours(1);
+
+	private final SessionRepository sessionRepository;
+
+	private final SessionProperties sessionProperties;
+
+	private final Clock clock;
+
+	@Override
+	@Transactional
+	public Optional<CurrentUser> authenticate(String token) {
+		Instant now = clock.instant();
+		Optional<Session> found = sessionRepository.findWithUserByTokenHash(SessionTokens.hash(token));
+		if (found.isEmpty() || !isValid(found.get(), now)) {
+			return Optional.empty();
+		}
+
+		Session session = found.get();
+		if (session.getLastUsedAt().isBefore(now.minus(REFRESH_INTERVAL))) {
+			sessionRepository.updateLastUsedAt(session.getId(), now);
+		}
+
+		User user = session.getUser();
+		return Optional.of(new CurrentUser(session.getId(), user.getId(), user.getRole()));
+	}
+
+	private boolean isValid(Session session, Instant now) {
+		Instant idleLimit = now.minus(Duration.ofDays(sessionProperties.idleDays()));
+		User user = session.getUser();
+		return session.getLastUsedAt().isAfter(idleLimit)
+				&& user.getStatus() == UserStatus.ACTIVE
+				&& user.getSuspendedAt() == null;
+	}
+
+}
