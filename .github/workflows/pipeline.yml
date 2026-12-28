@@ -1,0 +1,90 @@
+name: Pipeline
+
+# main dalına backend değişikliği gönderilince kendiliğinden başlar; Actions sekmesinden elle de başlatılabilir
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Aynı anda tek pipeline çalışır; yeni gelen, süren yayının bitmesini bekler
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+# "needs" sırayı kurar: bir aşama düşerse ondan sonrakiler hiç başlamaz
+jobs:
+  unit:
+    name: 1. Unit testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Testleri çalıştır
+        run: ./mvnw -B test -Punit
+      - name: Sonucu özet sayfasına yaz
+        if: always()
+        run: grep -h "Tests run" target/surefire-reports/*.txt >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Test raporunu sakla
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-raporu
+          path: backend/target/surefire-reports/
+
+  integration:
+    name: 2. Integration testleri
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # PostgreSQL'i Testcontainers açar; yayındaki veritabanına bağlanılmaz
+      - name: Testleri çalıştır
+        run: ./mvnw -B test -Pintegration
+      - name: Sonucu özet sayfasına yaz
+        if: always()
+        run: grep -h "Tests run" target/surefire-reports/*.txt >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Test raporunu sakla
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-raporu
+          path: backend/target/surefire-reports/
+
+  deploy:
+    name: 3. Yayın
+    needs: integration
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Render'da yayınla ve sonucu bekle
+        run: bash .github/scripts/deploy.sh
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
+          COMMIT: ${{ github.sha }}
