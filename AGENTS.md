@@ -23,8 +23,10 @@ Gereksinimler, mimari, tablolar, yetkiler, ekranlar ve prompt'lar [SahaBul](http
 ## Depo haritası
 
 ```text
-backend/     Spring Boot API; klasörleri ../SahaBul/docs/03, 3. bölümdedir
-AGENTS.md    bu kurallar
+backend/                         Spring Boot API; klasörleri ../SahaBul/docs/03, 3. bölümdedir
+.github/workflows/pipeline.yml   testler ve yayın, sırayla (GitHub Actions)
+.github/scripts/deploy.sh        Render'da yayını başlatır, sonucunu bekler
+AGENTS.md                        bu kurallar
 ```
 
 Prompt'lardaki `backend/...` yolları bu deponun kökünden başlar.
@@ -67,7 +69,10 @@ backend/src/test/java/com/sahabul/
 ### Pipeline
 
 - Unit, integration, e2e, AI Agent ve yayın bu sırayla **ayrı adımlardır**. Biri düşerse sonrakiler çalışmaz ve yayın yapılmaz.
+- E2E ve AI Agent adımları ilk testleriyle birlikte, integration ile yayın arasına eklenir.
 - Yayını yalnız pipeline başlatır; Render'ın kendi otomatik yayını kapalı durur.
+- `main` dalında `backend/` veya `.github/` değişince başlar; Actions sekmesinden elle de başlatılabilir.
+- GitHub'daki değerler: gizli `RENDER_API_KEY`; değişken `RENDER_SERVICE_ID` ve `BACKEND_URL`.
 - Testler yayındaki backend'e ve veritabanına bağlanmaz.
 - Pipeline'ı geçirmek için test silinmez, kapatılmaz veya gevşetilmez; hatanın nedeni düzeltilir.
 
