@@ -1,0 +1,29 @@
+package com.sahabul.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+@Entity
+@Table(name = "invitations")
+@Getter
+@Setter
+@NoArgsConstructor
+public class Invitation extends BaseEntity {
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	private Business business;
+
+	@JdbcTypeCode(SqlTypes.SMALLINT)
+	private int wantedCount;
+
+	private Instant expiresAt;
+
+}
