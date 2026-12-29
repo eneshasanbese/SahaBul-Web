@@ -288,7 +288,7 @@ class GlobalExceptionHandlerTest {
 	}
 
 	@Test
-	@DisplayName("Aynı e-postayla ikinci kullanıcı kaydı 409 ve CONFLICT döner")
+	@DisplayName("Veritabanının reddettiği aynı e-posta 409 döner, hata e-posta alanına bağlanır (FR-01)")
 	void returnsConflictForSameEmail() throws Exception {
 		User player = testUsers.create(UserRole.PLAYER);
 		String body = """
@@ -301,7 +301,9 @@ class GlobalExceptionHandlerTest {
 
 		response.andExpect(status().isConflict());
 		response.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
-		response.andExpect(jsonPath("$.code").value("CONFLICT"));
+		response.andExpect(jsonPath("$.code").value("EMAIL_ALREADY_REGISTERED"));
+		response.andExpect(jsonPath("$.fieldErrors", hasSize(1)));
+		response.andExpect(jsonPath("$.fieldErrors[0].field").value("email"));
 	}
 
 	@Test
