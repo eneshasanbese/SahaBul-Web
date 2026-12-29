@@ -26,7 +26,13 @@ public enum ErrorCode {
 	ACCOUNT_PASSIVE("Hesabın kapalı. Aynı e-postayla yeniden kayıt ol veya yeni bir davet kabul et."),
 	ACCOUNT_SUSPENDED("Hesabın askıya alındı."),
 	INVALID_CODE("Kod yanlış veya süresi dolmuş."),
-	EMAIL_NOT_SENT("Kod gönderilemedi.");
+	EMAIL_NOT_SENT("Kod gönderilemedi."),
+
+	// İşletme
+	TAX_NUMBER_IN_USE("Bu vergi numarasıyla başvuru yapılmış.", "uk_businesses_tax_number", "taxNumber"),
+	APPLICATION_NOT_EDITABLE("Başvuru şu an değiştirilemez.", "uk_businesses_owner_id", null),
+	APPLICATION_ALREADY_DECIDED("Bu başvuru zaten sonuçlanmış."),
+	BUSINESS_NOT_APPROVED("İşletmen henüz onaylanmadı.");
 
 	private final String detail;
 
