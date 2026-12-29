@@ -21,6 +21,7 @@ import com.sahabul.repository.ReviewRepository.Rating;
 import com.sahabul.service.interfaces.IBusinessAccessService;
 import com.sahabul.service.interfaces.IPitchScheduleService;
 import com.sahabul.service.interfaces.IPitchService;
+import com.sahabul.service.schedule.SlotPrices;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -167,20 +168,14 @@ public class PitchServiceImpl implements IPitchService {
 	}
 
 	private PitchStatus statusOf(Pitch pitch, Set<Long> pitchesWithHours) {
-		return PitchStatus.of(pitch.isPublished(), !pitchesWithHours.contains(pitch.getId()), isPricesMissing(pitch));
-	}
-
-	private boolean isPricesMissing(Pitch pitch) {
-		return pitch.getWeekdayDayPrice() == null || pitch.getWeekdayEveningPrice() == null
-				|| pitch.getWeekendDayPrice() == null || pitch.getWeekendEveningPrice() == null
-				|| pitch.getEveningStartHour() == null;
+		return PitchStatus.of(pitch.isPublished(), !pitchesWithHours.contains(pitch.getId()), SlotPrices.missing(pitch));
 	}
 
 	private PitchDetailResponse toDetail(Pitch pitch) {
 		List<Long> onlyThis = List.of(pitch.getId());
 		Set<Long> pitchesWithHours = pitchWorkingHourRepository.findPitchIdsWithHours(onlyThis);
 		Rating rating = reviewRepository.ratings(onlyThis).stream().findFirst().orElse(null);
-		boolean pricesMissing = isPricesMissing(pitch);
+		boolean pricesMissing = SlotPrices.missing(pitch);
 		PitchPrices prices = pricesMissing ? null : new PitchPrices(pitch.getWeekdayDayPrice(),
 				pitch.getWeekdayEveningPrice(), pitch.getWeekendDayPrice(), pitch.getWeekendEveningPrice(),
 				pitch.getEveningStartHour());

@@ -63,13 +63,32 @@ public class AccessRules {
 				allow(GET, "/api/business/pitches/{id}", OWNER, EMPLOYEE),
 				allow(PUT, "/api/business/pitches/{id}", OWNER, EMPLOYEE),
 				allow(PUT, "/api/business/pitches/{id}/prices", OWNER),
+				allow(GET, "/api/business/pitches/{id}/working-hours", OWNER, EMPLOYEE),
+				allow(PUT, "/api/business/pitches/{id}/working-hours", OWNER, EMPLOYEE),
 				allow(POST, "/api/business/pitches/{id}/publish", OWNER),
 				allow(POST, "/api/business/pitches/{id}/unpublish", OWNER),
 				allow(POST, "/api/business/pitches/{id}/photos", OWNER, EMPLOYEE),
 				allow(DELETE, "/api/business/pitches/{id}/photos/{photoId}", OWNER, EMPLOYEE),
 				allow(POST, "/api/business/pitches/{id}/photos/{photoId}/cover", OWNER, EMPLOYEE),
 				open(GET, "/api/photos/{id}"),
-				open(GET, "/api/photos/{id}/thumbnail"));
+				open(GET, "/api/photos/{id}/thumbnail"),
+
+				// Takvim
+				allow(GET, "/api/business/calendar", OWNER, EMPLOYEE),
+				allow(GET, "/api/admin/businesses/{id}/calendar", ADMIN),
+				allow(GET, "/api/pitches/{id}/calendar", OWNER, EMPLOYEE, ADMIN),
+				allow(POST, "/api/business/pitches/{id}/closures", OWNER, EMPLOYEE),
+				allow(DELETE, "/api/business/pitches/{id}/closures/{closureId}", OWNER, EMPLOYEE),
+				allow(POST, "/api/business/pitches/{id}/phone-bookings", OWNER, EMPLOYEE),
+
+				// Saha arama ve favoriler
+				open(GET, "/api/pitches"),
+				open(GET, "/api/pitches/{id}"),
+				open(GET, "/api/pitches/{id}/slots"),
+				open(GET, "/api/pitches/{id}/reviews"),
+				allow(GET, "/api/favorites", PLAYER),
+				allow(PUT, "/api/favorites/{pitchId}", PLAYER),
+				allow(DELETE, "/api/favorites/{pitchId}", PLAYER));
 	}
 
 }

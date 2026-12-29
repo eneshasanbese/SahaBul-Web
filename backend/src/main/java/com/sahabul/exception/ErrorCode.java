@@ -38,7 +38,16 @@ public enum ErrorCode {
 	OWNER_SUSPENDED("İşletme sahibinin hesabı askıda."),
 	PITCH_HAS_BOOKINGS("Sahada gelecek rezervasyon var."),
 	PHOTO_LIMIT_REACHED("Bir sahaya en çok 5 fotoğraf eklenir."),
-	INVALID_PHOTO("Fotoğraf okunamadı.");
+	INVALID_PHOTO("Fotoğraf okunamadı."),
+	HOURS_OVERLAP("Bir günün kapanışı ertesi günün açılışını geçemez."),
+	START_DATE_PAST("Başlangıç tarihi geçmiş."),
+
+	// Takvim
+	SLOT_TAKEN("Bu saat az önce doldu. Başka bir saat seç.", "uk_bookings_pitch_id_starts_at", null),
+	SLOT_NOT_BOOKABLE("Bu saat artık seçilemez. Başka bir saat seç."),
+	DATE_OUT_OF_RANGE("Bu tarih takvimde gösterilmez."),
+	PITCH_NOT_PUBLISHED("Yayında olmayan sahaya telefon rezervasyonu girilemez."),
+	PRICES_MISSING("Fiyatlar girilmeden telefon rezervasyonu girilemez.");
 
 	private final String detail;
 
