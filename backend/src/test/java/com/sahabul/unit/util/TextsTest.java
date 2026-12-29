@@ -20,4 +20,12 @@ class TextsTest {
 		assertThat(Texts.strip(null)).isNull();
 	}
 
+	@Test
+	@DisplayName("İsteğe bağlı alanda yalnız boşluk varsa alan boş sayılır")
+	void turnsBlankIntoMissingValue() {
+		assertThat(Texts.stripToNull(" \n ")).isNull();
+		assertThat(Texts.stripToNull(null)).isNull();
+		assertThat(Texts.stripToNull("  Zemin yeni. ")).isEqualTo("Zemin yeni.");
+	}
+
 }

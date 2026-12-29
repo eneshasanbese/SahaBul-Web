@@ -350,10 +350,31 @@ class BusinessAdminTest {
 				  "taxNumber": "%s",
 				  "rejectionReason": "Açık adres eksik.",
 				  "submittedAt": "2026-12-21T09:00:00Z",
-				  "decidedAt": "2026-12-22T09:00:00Z"
+				  "decidedAt": "2026-12-22T09:00:00Z",
+				  "pitches": []
 				}
 				""".formatted(business.getId(), business.getOwner().getFullName(), business.getOwner().getEmail(),
 				business.getTaxNumber()), JsonCompareMode.STRICT));
+	}
+
+	@Test
+	@DisplayName("Ayrıntıda işletmenin sahaları ekleniş sırasıyla ve durumlarıyla yazar (FR-75)")
+	void returnsPitchesInDetail() throws Exception {
+		Business business = saveApproved("Merkez Halı Saha");
+		Pitch first = savePitch(business);
+		first.setPublished(true);
+		pitchRepository.save(first);
+		Pitch second = savePitch(business);
+		savePitch(saveApproved("Başka İşletme"));
+
+		detail(business.getId()).andExpect(status().isOk()).andExpect(content().json("""
+				{"pitches": [
+				  {"id": %d, "name": "A Sahası", "status": "HOURS_MISSING"},
+				  {"id": %d, "name": "A Sahası", "status": "UNPUBLISHED"}
+				]}""".formatted(first.getId(), second.getId())))
+				.andExpect(jsonPath("$.pitches[*].id",
+						contains(first.getId().intValue(), second.getId().intValue())))
+				.andExpect(jsonPath("$.pitches[0].length()").value(3));
 	}
 
 	// Onay ve ret
@@ -589,12 +610,12 @@ class BusinessAdminTest {
 		return businessRepository.save(business);
 	}
 
-	private void savePitch(Business business) {
+	private Pitch savePitch(Business business) {
 		Pitch pitch = new Pitch();
 		pitch.setBusiness(business);
 		pitch.setName("A Sahası");
 		pitch.setPlayersPerSide(7);
-		pitchRepository.save(pitch);
+		return pitchRepository.save(pitch);
 	}
 
 	private void suspendOwner(Business business) {
