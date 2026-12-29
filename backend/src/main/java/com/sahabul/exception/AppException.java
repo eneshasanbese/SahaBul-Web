@@ -23,11 +23,18 @@ public abstract class AppException extends RuntimeException {
 		super(code.name());
 		this.status = status;
 		this.code = code;
+		this.fieldErrors.addAll(code.fieldErrors());
 	}
 
 	/** Hatayı formdaki bir alana bağlar. */
 	public AppException withField(String field, String message) {
 		fieldErrors.add(new FieldErrorDetail(field, message));
+		return this;
+	}
+
+	/** Aynı cevaba ikinci bir hatanın alan satırını da ekler. */
+	public AppException withFieldOf(ErrorCode otherCode) {
+		fieldErrors.addAll(otherCode.fieldErrors());
 		return this;
 	}
 

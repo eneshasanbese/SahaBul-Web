@@ -1,5 +1,6 @@
 package com.sahabul.exception;
 
+import java.util.List;
 import lombok.Getter;
 
 /** Cevaptaki {@code code} ve {@code detail} alanları. Her modül kendi kodlarını buraya ekler. */
@@ -13,20 +14,41 @@ public enum ErrorCode {
 	NOT_FOUND("Kayıt bulunamadı."),
 	CONFLICT("Bu kayıt zaten var."),
 	FILE_TOO_LARGE("Dosya çok büyük."),
-	INTERNAL_ERROR("Beklenmeyen bir hata oluştu.");
+	INTERNAL_ERROR("Beklenmeyen bir hata oluştu."),
+
+	// Hesap
+	EMAIL_ALREADY_REGISTERED("Bu e-posta adresiyle kayıtlı bir hesap var.", "uk_users_email", "email"),
+	PHONE_ALREADY_REGISTERED("Bu telefon numarası başka bir hesapta kayıtlı.", "uk_users_phone", "phone"),
+	WRONG_CURRENT_PASSWORD("Mevcut parola yanlış.", null, "currentPassword"),
+	INVALID_CREDENTIALS("E-posta veya parola yanlış."),
+	ACCOUNT_LOCKED("Çok fazla yanlış deneme yapıldı. 15 dakika sonra yeniden dene."),
+	ACCOUNT_UNVERIFIED("Kaydın tamamlanmadı. Aynı e-postayla yeniden kayıt ol."),
+	ACCOUNT_PASSIVE("Hesabın kapalı. Aynı e-postayla yeniden kayıt ol veya yeni bir davet kabul et."),
+	ACCOUNT_SUSPENDED("Hesabın askıya alındı."),
+	INVALID_CODE("Kod yanlış veya süresi dolmuş."),
+	EMAIL_NOT_SENT("Kod gönderilemedi.");
 
 	private final String detail;
 
 	/** Bu indeks ihlal edilince cevapta bu kod döner; indekse bağlı olmayan kodda {@code null}. */
 	private final String uniqueIndex;
 
+	/** Hatanın ilgili olduğu form alanı; alanı olmayan kodda {@code null}. */
+	private final String field;
+
 	ErrorCode(String detail) {
-		this(detail, null);
+		this(detail, null, null);
 	}
 
-	ErrorCode(String detail, String uniqueIndex) {
+	ErrorCode(String detail, String uniqueIndex, String field) {
 		this.detail = detail;
 		this.uniqueIndex = uniqueIndex;
+		this.field = field;
+	}
+
+	/** Kodun kendi alanının hata satırı; kodun alanı yoksa boş liste. */
+	public List<FieldErrorDetail> fieldErrors() {
+		return field == null ? List.of() : List.of(new FieldErrorDetail(field, detail));
 	}
 
 	/** İhlal edilen benzersiz indeksin kodu; indeks hiçbir koda bağlı değilse {@link #CONFLICT}. */

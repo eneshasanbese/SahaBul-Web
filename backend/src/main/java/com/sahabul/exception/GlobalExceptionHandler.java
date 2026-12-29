@@ -148,7 +148,7 @@ public class GlobalExceptionHandler {
 	}
 
 	private static ResponseEntity<ProblemDetail> response(HttpStatus status, ErrorCode code) {
-		return response(status, code, List.of(), Map.of());
+		return response(status, code, code.fieldErrors(), Map.of());
 	}
 
 	private static ResponseEntity<ProblemDetail> response(HttpStatus status, ErrorCode code,
