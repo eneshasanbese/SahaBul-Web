@@ -17,4 +17,16 @@ public interface SessionRepository extends JpaRepository<Session, Long> {
 	@Query("update Session s set s.lastUsedAt = :lastUsedAt where s.id = :id")
 	void updateLastUsedAt(Long id, Instant lastUsedAt);
 
+	@Modifying
+	@Query("delete from Session s where s.id = :id")
+	void deleteOne(Long id);
+
+	@Modifying
+	@Query("delete from Session s where s.user.id = :userId")
+	void deleteAllOfUser(Long userId);
+
+	@Modifying
+	@Query("delete from Session s where s.lastUsedAt <= :limit")
+	void deleteUnusedSince(Instant limit);
+
 }

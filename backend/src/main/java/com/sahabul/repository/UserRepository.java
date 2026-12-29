@@ -1,7 +1,37 @@
 package com.sahabul.repository;
 
 import com.sahabul.entity.User;
+import com.sahabul.enums.UserRole;
+import jakarta.persistence.LockModeType;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
+/**
+ * {@code lock...} sorguları kullanıcının satırını transaction bitene kadar kilitler; aynı satırı isteyen
+ * diğer işlem bekler. Kullanıcıyı değiştiren her işlem onu bu sorgulardan biriyle okur.
+ */
 public interface UserRepository extends JpaRepository<User, Long> {
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select u from User u where u.email = :email")
+	Optional<User> lockByEmail(String email);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select u from User u where u.id = :id")
+	Optional<User> lockById(Long id);
+
+	/** Numara, e-postası doğrulanmış bir hesapta mı? {@code exceptUserId} doluysa o hesaba bakılmaz. */
+	@Query("""
+			select count(u) > 0 from User u
+			where u.phone = :phone and u.status <> UNVERIFIED
+				and (:exceptUserId is null or u.id <> :exceptUserId)
+			""")
+	boolean isPhoneTaken(String phone, Long exceptUserId);
+
+	boolean existsByEmail(String email);
+
+	boolean existsByRole(UserRole role);
+
 }
