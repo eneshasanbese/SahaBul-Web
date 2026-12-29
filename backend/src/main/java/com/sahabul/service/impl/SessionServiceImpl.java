@@ -13,6 +13,8 @@ import com.sahabul.service.interfaces.ISessionService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -75,6 +77,19 @@ public class SessionServiceImpl implements ISessionService {
 	@Transactional
 	public void closeAll(Long userId) {
 		sessionRepository.deleteAllOfUser(userId);
+	}
+
+	@Override
+	@Transactional
+	public void setDeviceToken(Long sessionId, String token) {
+		sessionRepository.clearFcmTokens(List.of(token));
+		sessionRepository.updateFcmToken(sessionId, token);
+	}
+
+	@Override
+	@Transactional
+	public void clearDeviceTokens(Collection<String> tokens) {
+		sessionRepository.clearFcmTokens(tokens);
 	}
 
 	private boolean isValid(Session session, Instant now) {

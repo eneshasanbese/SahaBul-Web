@@ -2,6 +2,7 @@ package com.sahabul.auth;
 
 import static com.sahabul.auth.AccessRule.allow;
 import static com.sahabul.auth.AccessRule.open;
+import static com.sahabul.enums.UserRole.ADMIN;
 import static com.sahabul.enums.UserRole.EMPLOYEE;
 import static com.sahabul.enums.UserRole.OWNER;
 import static com.sahabul.enums.UserRole.PLAYER;
@@ -35,7 +36,25 @@ public class AccessRules {
 				allow(GET, "/api/account", UserRole.values()),
 				allow(PUT, "/api/account/name", PLAYER, OWNER, EMPLOYEE),
 				allow(PUT, "/api/account/phone", PLAYER, OWNER, EMPLOYEE),
-				allow(PUT, "/api/account/password", UserRole.values()));
+				allow(PUT, "/api/account/password", UserRole.values()),
+
+				// Bildirim
+				allow(GET, "/api/notifications", PLAYER, OWNER, EMPLOYEE),
+				allow(GET, "/api/notifications/unread-count", PLAYER, OWNER, EMPLOYEE),
+				allow(POST, "/api/notifications/{id}/read", PLAYER, OWNER, EMPLOYEE),
+				allow(POST, "/api/notifications/read-all", PLAYER, OWNER, EMPLOYEE),
+				allow(PUT, "/api/notifications/device-token", PLAYER, OWNER, EMPLOYEE),
+
+				// İşletme
+				open(GET, "/api/provinces"),
+				allow(GET, "/api/business", OWNER),
+				allow(PUT, "/api/business", OWNER),
+				allow(PUT, "/api/business/application", OWNER),
+				allow(GET, "/api/admin/businesses", ADMIN),
+				allow(GET, "/api/admin/businesses/pending-count", ADMIN),
+				allow(GET, "/api/admin/businesses/{id}", ADMIN),
+				allow(POST, "/api/admin/businesses/{id}/approve", ADMIN),
+				allow(POST, "/api/admin/businesses/{id}/reject", ADMIN));
 	}
 
 }

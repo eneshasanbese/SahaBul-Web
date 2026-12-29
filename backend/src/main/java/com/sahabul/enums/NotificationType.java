@@ -1,20 +1,28 @@
 package com.sahabul.enums;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
 public enum NotificationType {
 
-	BOOKING_CONFIRMED,
-	BOOKING_CANCELLED,
-	REFUND_ISSUED,
-	REVIEW_REPLIED,
-	JOIN_REQUEST_RECEIVED,
-	PARTICIPANT_LEFT,
-	JOIN_REQUEST_ACCEPTED,
-	JOIN_REQUEST_REJECTED,
-	PARTICIPANT_REMOVED,
-	AD_CANCELLED,
-	NEW_BOOKING,
-	BOOKING_CANCELLED_FOR_BUSINESS,
-	APPLICATION_DECIDED,
-	NEW_REVIEW
+	BOOKING_CONFIRMED(NotificationTargetType.BOOKING),
+	BOOKING_CANCELLED(NotificationTargetType.BOOKING),
+	REFUND_ISSUED(NotificationTargetType.BOOKING),
+	REVIEW_REPLIED(NotificationTargetType.REVIEW),
+	JOIN_REQUEST_RECEIVED(NotificationTargetType.AD),
+	PARTICIPANT_LEFT(NotificationTargetType.AD),
+	JOIN_REQUEST_ACCEPTED(NotificationTargetType.AD),
+	JOIN_REQUEST_REJECTED(NotificationTargetType.AD),
+	PARTICIPANT_REMOVED(NotificationTargetType.AD),
+	AD_CANCELLED(NotificationTargetType.AD),
+	NEW_BOOKING(NotificationTargetType.BOOKING),
+	BOOKING_CANCELLED_FOR_BUSINESS(NotificationTargetType.BOOKING),
+	APPLICATION_DECIDED(NotificationTargetType.BUSINESS),
+	NEW_REVIEW(NotificationTargetType.REVIEW);
+
+	/** Bildirime dokununca açılacak kaydın türü. */
+	private final NotificationTargetType targetType;
 
 }

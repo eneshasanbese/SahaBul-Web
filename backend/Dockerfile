@@ -17,6 +17,7 @@ RUN java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh \
     -Dspring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false \
     -Dspring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect \
     -DDATABASE_URL=jdbc:postgresql://localhost/none -DDATABASE_USERNAME=none -DDATABASE_PASSWORD=none \
+    -DFIREBASE_CREDENTIALS_BASE64= \
     -jar backend.jar
 USER 1000
 ENTRYPOINT ["java", "-XX:SharedArchiveFile=app.jsa", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-XX:MaxRAMPercentage=50", "-Xss512k", "-jar", "backend.jar"]
