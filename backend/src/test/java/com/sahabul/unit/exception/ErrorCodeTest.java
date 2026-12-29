@@ -18,6 +18,14 @@ class ErrorCodeTest {
 	}
 
 	@Test
+	@DisplayName("Aynı sahada aynı saate ikinci rezervasyon, saatin dolduğunu bildiren kodu verir (FR-27)")
+	void findsCodeOfTakenSlot() {
+		ErrorCode code = ErrorCode.ofUniqueIndex("uk_bookings_pitch_id_starts_at");
+
+		assertThat(code).isEqualTo(ErrorCode.SLOT_TAKEN);
+	}
+
+	@Test
 	@DisplayName("Hiçbir koda bağlı olmayan indeksin ihlali genel çakışma kodunu verir")
 	void usesConflictForOtherIndexes() {
 		ErrorCode code = ErrorCode.ofUniqueIndex("uk_sessions_token_hash");

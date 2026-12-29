@@ -7,6 +7,9 @@ import com.sahabul.entity.Invitation;
 import com.sahabul.entity.InvitationRecipient;
 import com.sahabul.entity.Pitch;
 import com.sahabul.entity.PitchWorkingHour;
+import com.sahabul.entity.Review;
+import com.sahabul.entity.ReviewReply;
+import com.sahabul.entity.SlotClosure;
 import com.sahabul.entity.User;
 import com.sahabul.enums.BookingSource;
 import com.sahabul.enums.BookingStatus;
@@ -20,16 +23,22 @@ import com.sahabul.repository.InvitationRecipientRepository;
 import com.sahabul.repository.InvitationRepository;
 import com.sahabul.repository.PitchRepository;
 import com.sahabul.repository.PitchWorkingHourRepository;
+import com.sahabul.repository.ReviewReplyRepository;
+import com.sahabul.repository.ReviewRepository;
+import com.sahabul.repository.SlotClosureRepository;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.test.context.TestComponent;
 
-/** Testlere işletme, çalışanı, sahası ve sahanın rezervasyonlarını hazırlar. */
+/** Testlere işletme, çalışanı, sahası, sahanın rezervasyonlarını ve yorumlarını hazırlar. */
 @TestComponent
 @RequiredArgsConstructor
 public class TestBusinesses {
+
+	private static final Instant FIRST_REVIEWED_MATCH = Instant.parse("2026-01-01T00:00:00Z");
 
 	private final TestUsers testUsers;
 
@@ -48,6 +57,12 @@ public class TestBusinesses {
 	private final PitchWorkingHourRepository pitchWorkingHourRepository;
 
 	private final BookingRepository bookingRepository;
+
+	private final SlotClosureRepository slotClosureRepository;
+
+	private final ReviewRepository reviewRepository;
+
+	private final ReviewReplyRepository reviewReplyRepository;
 
 	// İşletme ve çalışan
 
@@ -122,7 +137,11 @@ public class TestBusinesses {
 
 	/** Yayında olan, fiyatları ve çalışma saatleri tamam bir saha kaydedilir. */
 	public Pitch addPublishedPitch(Business business) {
-		Pitch pitch = newPitch(business, "A Sahası");
+		return addPublishedPitch(business, "A Sahası");
+	}
+
+	public Pitch addPublishedPitch(Business business, String name) {
+		Pitch pitch = newPitch(business, name);
 		pitch.setWeekdayDayPrice(new BigDecimal("900"));
 		pitch.setWeekdayEveningPrice(new BigDecimal("1500"));
 		pitch.setWeekendDayPrice(new BigDecimal("1200"));
@@ -156,6 +175,18 @@ public class TestBusinesses {
 		return pitch;
 	}
 
+	/** Sahanın saatini sahip kapatır; startsAt tam saat olmalıdır. */
+	public SlotClosure addClosure(Pitch pitch, Instant startsAt) {
+		User owner = pitch.getBusiness().getOwner();
+
+		SlotClosure closure = new SlotClosure();
+		closure.setPitch(pitch);
+		closure.setStartsAt(startsAt);
+		closure.setClosedByUser(owner);
+		closure.setClosedByName(owner.getFullName());
+		return slotClosureRepository.save(closure);
+	}
+
 	// Rezervasyon: startsAt tam saat olmalıdır
 
 	/** Yeni bir oyuncunun kesinleşmiş rezervasyonu kaydedilir. */
@@ -183,6 +214,29 @@ public class TestBusinesses {
 		booking.setCreatedByUser(owner);
 		booking.setCreatedByName(owner.getFullName());
 		return bookingRepository.save(booking);
+	}
+
+	// Yorum
+
+	/** Yeni bir oyuncunun geçmiş bir rezervasyonu ve ona yazdığı yorum kaydedilir. */
+	public Review addReview(Pitch pitch, int rating) {
+		Review review = new Review();
+		// Her yorum başka bir saatin rezervasyonuna yazılır
+		Instant startsAt = FIRST_REVIEWED_MATCH.plus(Duration.ofHours(reviewRepository.count()));
+		review.setBooking(addBooking(pitch, startsAt));
+		review.setRating(rating);
+		review.setComment("Zemin çok iyi.");
+		return reviewRepository.save(review);
+	}
+
+	/** İşletmenin sahibi yazarsa cevap işletme adınadır. */
+	public ReviewReply addReply(Review review, User author, String text) {
+		ReviewReply reply = new ReviewReply();
+		reply.setReview(review);
+		reply.setAuthor(author);
+		reply.setBusinessReply(author.getRole() == UserRole.OWNER);
+		reply.setText(text);
+		return reviewReplyRepository.save(reply);
 	}
 
 	private Booking newAppBooking(Pitch pitch, BookingStatus status, Instant startsAt, Instant holdExpiresAt) {

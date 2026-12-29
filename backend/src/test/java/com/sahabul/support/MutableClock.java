@@ -19,6 +19,11 @@ public class MutableClock extends Clock {
 		offset = offset.plus(duration);
 	}
 
+	/** Saati verilen ana getirir; saat oradan ilerlemeye devam eder. */
+	public void set(Instant instant) {
+		offset = Duration.between(Instant.now(), instant);
+	}
+
 	/** Gerçek zamana döner. */
 	public void reset() {
 		offset = Duration.ZERO;
