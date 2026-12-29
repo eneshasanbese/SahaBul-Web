@@ -14,4 +14,13 @@ public interface IBusinessAccessService {
 	/** Saha yoksa {@code NOT_FOUND}, başka işletmeninse {@code ACCESS_DENIED} hatası verir. */
 	void requirePitch(CurrentUser currentUser, Long pitchId);
 
+	/** {@link #businessId} gibi; çalışanın sahibi askıdaysa da işletmeyi döndürür (FR-70). */
+	Long calendarBusinessId(CurrentUser currentUser);
+
+	/**
+	 * Takvimi görme yetkisi. Yöneticiye her saha, sahip ve çalışana {@link #calendarBusinessId}'nin sahaları açıktır.
+	 * Saha yoksa {@code NOT_FOUND}, başka işletmeninse {@code ACCESS_DENIED} hatası verir.
+	 */
+	void requireCalendar(CurrentUser currentUser, Long pitchId);
+
 }

@@ -30,8 +30,7 @@ public class BusinessAccessServiceImpl implements IBusinessAccessService {
 		if (currentUser.role() == UserRole.OWNER) {
 			return businessService.approvedBusinessId(currentUser.userId());
 		}
-		CurrentJob job = employeeRepository.findCurrentJob(currentUser.userId())
-				.orElseThrow(() -> new ForbiddenException(ErrorCode.ACCESS_DENIED));
+		CurrentJob job = findJob(currentUser);
 		if (job.isOwnerSuspended()) {
 			throw new ForbiddenException(ErrorCode.OWNER_SUSPENDED);
 		}
@@ -41,12 +40,42 @@ public class BusinessAccessServiceImpl implements IBusinessAccessService {
 	@Override
 	@Transactional(readOnly = true)
 	public void requirePitch(CurrentUser currentUser, Long pitchId) {
-		Long ownBusinessId = businessId(currentUser);
-		Long pitchBusinessId = pitchRepository.findBusinessId(pitchId)
-				.orElseThrow(() -> new NotFoundException(ErrorCode.NOT_FOUND));
-		if (!pitchBusinessId.equals(ownBusinessId)) {
+		requireSameBusiness(businessId(currentUser), pitchId);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Long calendarBusinessId(CurrentUser currentUser) {
+		if (currentUser.role() == UserRole.OWNER) {
+			return businessService.approvedBusinessId(currentUser.userId());
+		}
+		return findJob(currentUser).getBusinessId();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public void requireCalendar(CurrentUser currentUser, Long pitchId) {
+		if (currentUser.role() == UserRole.ADMIN) {
+			findBusinessIdOfPitch(pitchId);
+			return;
+		}
+		requireSameBusiness(calendarBusinessId(currentUser), pitchId);
+	}
+
+	private void requireSameBusiness(Long ownBusinessId, Long pitchId) {
+		if (!findBusinessIdOfPitch(pitchId).equals(ownBusinessId)) {
 			throw new ForbiddenException(ErrorCode.ACCESS_DENIED);
 		}
+	}
+
+	private Long findBusinessIdOfPitch(Long pitchId) {
+		return pitchRepository.findBusinessId(pitchId)
+				.orElseThrow(() -> new NotFoundException(ErrorCode.NOT_FOUND));
+	}
+
+	private CurrentJob findJob(CurrentUser currentUser) {
+		return employeeRepository.findCurrentJob(currentUser.userId())
+				.orElseThrow(() -> new ForbiddenException(ErrorCode.ACCESS_DENIED));
 	}
 
 }
