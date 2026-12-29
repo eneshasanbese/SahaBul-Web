@@ -15,6 +15,7 @@ import com.sahabul.exception.NotFoundException;
 import com.sahabul.repository.BusinessRepository;
 import com.sahabul.service.event.ApplicationDecidedEvent;
 import com.sahabul.service.interfaces.IBusinessAdminService;
+import com.sahabul.service.interfaces.IPitchService;
 import com.sahabul.util.TurkishText;
 import java.time.Clock;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BusinessAdminServiceImpl implements IBusinessAdminService {
 
 	private final BusinessRepository businessRepository;
+
+	private final IPitchService pitchService;
 
 	private final ApplicationEventPublisher eventPublisher;
 
@@ -57,7 +60,8 @@ public class BusinessAdminServiceImpl implements IBusinessAdminService {
 		return new BusinessDetailResponse(business.getId(), business.getName(), business.getStatus(),
 				owner.getFullName(), owner.getEmail(), business.getPhone(), district.getName(),
 				district.getProvince().getName(), business.getAddress(), business.getTaxNumber(),
-				business.getRejectionReason(), business.getSubmittedAt(), business.getDecidedAt());
+				business.getRejectionReason(), business.getSubmittedAt(), business.getDecidedAt(),
+				pitchService.listStatuses(businessId));
 	}
 
 	@Override

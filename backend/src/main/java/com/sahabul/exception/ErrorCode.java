@@ -32,7 +32,13 @@ public enum ErrorCode {
 	TAX_NUMBER_IN_USE("Bu vergi numarasıyla başvuru yapılmış.", "uk_businesses_tax_number", "taxNumber"),
 	APPLICATION_NOT_EDITABLE("Başvuru şu an değiştirilemez.", "uk_businesses_owner_id", null),
 	APPLICATION_ALREADY_DECIDED("Bu başvuru zaten sonuçlanmış."),
-	BUSINESS_NOT_APPROVED("İşletmen henüz onaylanmadı.");
+	BUSINESS_NOT_APPROVED("İşletmen henüz onaylanmadı."),
+
+	// Saha
+	OWNER_SUSPENDED("İşletme sahibinin hesabı askıda."),
+	PITCH_HAS_BOOKINGS("Sahada gelecek rezervasyon var."),
+	PHOTO_LIMIT_REACHED("Bir sahaya en çok 5 fotoğraf eklenir."),
+	INVALID_PHOTO("Fotoğraf okunamadı.");
 
 	private final String detail;
 

@@ -6,6 +6,7 @@ import static com.sahabul.enums.UserRole.ADMIN;
 import static com.sahabul.enums.UserRole.EMPLOYEE;
 import static com.sahabul.enums.UserRole.OWNER;
 import static com.sahabul.enums.UserRole.PLAYER;
+import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpMethod.PUT;
@@ -54,7 +55,21 @@ public class AccessRules {
 				allow(GET, "/api/admin/businesses/pending-count", ADMIN),
 				allow(GET, "/api/admin/businesses/{id}", ADMIN),
 				allow(POST, "/api/admin/businesses/{id}/approve", ADMIN),
-				allow(POST, "/api/admin/businesses/{id}/reject", ADMIN));
+				allow(POST, "/api/admin/businesses/{id}/reject", ADMIN),
+
+				// Saha
+				allow(GET, "/api/business/pitches", OWNER, EMPLOYEE),
+				allow(POST, "/api/business/pitches", OWNER),
+				allow(GET, "/api/business/pitches/{id}", OWNER, EMPLOYEE),
+				allow(PUT, "/api/business/pitches/{id}", OWNER, EMPLOYEE),
+				allow(PUT, "/api/business/pitches/{id}/prices", OWNER),
+				allow(POST, "/api/business/pitches/{id}/publish", OWNER),
+				allow(POST, "/api/business/pitches/{id}/unpublish", OWNER),
+				allow(POST, "/api/business/pitches/{id}/photos", OWNER, EMPLOYEE),
+				allow(DELETE, "/api/business/pitches/{id}/photos/{photoId}", OWNER, EMPLOYEE),
+				allow(POST, "/api/business/pitches/{id}/photos/{photoId}/cover", OWNER, EMPLOYEE),
+				open(GET, "/api/photos/{id}"),
+				open(GET, "/api/photos/{id}/thumbnail"));
 	}
 
 }

@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 
 /** Bütün hata cevaplarını tek biçimde (Problem Details, RFC 9457) üretir. */
 @Slf4j
@@ -40,7 +41,8 @@ public class GlobalExceptionHandler {
 
 	// Okunamayan ve geçersiz istek
 
-	@ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+	@ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
+			MultipartException.class})
 	ResponseEntity<ProblemDetail> handleUnreadableRequest(Exception exception) {
 		return response(HttpStatus.BAD_REQUEST, ErrorCode.INVALID_REQUEST);
 	}
