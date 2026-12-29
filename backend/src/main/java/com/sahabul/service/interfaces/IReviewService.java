@@ -1,0 +1,22 @@
+package com.sahabul.service.interfaces;
+
+import com.sahabul.auth.CurrentUser;
+import com.sahabul.dto.PageQuery;
+import com.sahabul.dto.discovery.PitchReviewsResponse;
+import com.sahabul.dto.discovery.ReviewResponse;
+import com.sahabul.entity.Pitch;
+import java.util.List;
+
+/** Yorumları okuma. Kaldırılan yorum, onun cevapları ve kaldırılan cevap hiçbir metottan dönmez. */
+public interface IReviewService {
+
+	/**
+	 * Sahanın yorumları, yeniden eskiye. Oyunculara görünmeyen sahanın yorumlarını yalnız kendi sahibi ve çalışanı
+	 * görür. {@code currentUser}, girişsiz istekte null'dır.
+	 */
+	PitchReviewsResponse list(CurrentUser currentUser, Long pitchId, PageQuery page);
+
+	/** Sahanın en yeni {@code count} yorumu. Sahanın işletmesi okunmuş olmalıdır. */
+	List<ReviewResponse> latest(Pitch pitch, int count);
+
+}
