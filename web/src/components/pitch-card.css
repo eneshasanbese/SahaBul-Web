@@ -1,0 +1,121 @@
+.pitch-card {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  height: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.pitch-card:has(.pitch-card-link):hover {
+  border-color: var(--field-border);
+}
+
+.pitch-card:has(.pitch-card-link:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.pitch-card-photo {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  overflow: hidden;
+  width: 84px;
+  height: 84px;
+  border-radius: 10px;
+  background: var(--surface-secondary);
+  color: var(--hint);
+}
+
+.pitch-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pitch-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pitch-card h2,
+.pitch-card-muted,
+.rating-line,
+.pitch-card-price {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pitch-card h2 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Ad, kalbin altına girmez */
+.pitch-card-name-short {
+  margin-right: 30px;
+}
+
+.pitch-card-link {
+  color: inherit;
+  outline: none;
+}
+
+/* Kartın her yeri sayfayı açar */
+.pitch-card-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.pitch-card-muted,
+.rating-line {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.rating-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rating-line strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.rating-line-star {
+  flex-shrink: 0;
+  color: var(--rating-star);
+}
+
+.pitch-card-price {
+  margin-top: auto;
+  font-weight: 600;
+}
+
+.pitch-card-heart {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  color: var(--link);
+  cursor: pointer;
+}
+
+.pitch-card-hidden .pitch-card-photo,
+.pitch-card-hidden .pitch-card-text {
+  opacity: 0.5;
+}

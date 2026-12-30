@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from 'lucide-react'
+import { ChevronDown, Eye, EyeOff } from 'lucide-react'
 import { useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import './fields.css'
 
@@ -62,6 +62,77 @@ export function FieldMessage({ name, helper, error }: { name: string; helper?: s
     <p id={`${name}-message`} className="field-helper">
       {helper}
     </p>
+  )
+}
+
+interface SelectFieldProps extends FieldProps {
+  options: { value: string; label: string }[]
+  /** Hiçbir şey seçilmemişken görünen satır. */
+  placeholder?: string
+  disabled?: boolean
+}
+
+/** Listeden seçilen değer. Seçilmemişse değeri boş metindir. */
+export function SelectField({
+  name,
+  label,
+  value,
+  onChange,
+  helper,
+  error,
+  options,
+  placeholder = 'Seç',
+  disabled = false,
+}: SelectFieldProps) {
+  return (
+    <div className="field">
+      <label htmlFor={name}>{label}</label>
+      <div className={`field-box${error === undefined ? '' : ' field-box-error'}${disabled ? ' field-box-disabled' : ''}`}>
+        <select
+          id={name}
+          name={name}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          disabled={disabled}
+          className={value === '' ? 'select-empty' : undefined}
+          aria-invalid={error !== undefined}
+          aria-describedby={error || helper ? `${name}-message` : undefined}
+          data-testid={`field-${name}`}
+        >
+          <option value="">{placeholder}</option>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown size={18} className="select-arrow" aria-hidden />
+      </div>
+      <FieldMessage name={name} helper={helper} error={error} />
+    </div>
+  )
+}
+
+/** Tutar yazılan alan; yazılanı `parsePrice` okur. */
+export function PriceField({ onChange, ...props }: FieldProps) {
+  return (
+    <TextField
+      {...props}
+      inputMode="decimal"
+      autoComplete="off"
+      placeholder="TL"
+      onChange={(text) => onChange(text.replace(/[^\d.,]/g, ''))}
+    />
+  )
+}
+
+/** Yan yana iki alan; yardım ve hata yazısı ikisi için ortaktır. Alanlara hata olarak boş metin verilir. */
+export function FieldPair({ name, helper, error, children }: Pick<FieldProps, 'name' | 'helper' | 'error'> & { children: ReactNode }) {
+  return (
+    <div>
+      <div className="field-pair">{children}</div>
+      <FieldMessage name={name} helper={helper} error={error} />
+    </div>
   )
 }
 

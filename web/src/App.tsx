@@ -5,6 +5,7 @@ import { LoginPage } from './pages/account/LoginPage'
 import { RegisterPage } from './pages/account/RegisterPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { SearchPage } from './pages/search/SearchPage'
 import { homePaths, pages, paths } from './routing/pages'
 import { PageGate } from './routing/PageGate'
 import { visitorOf } from './routing/visitor'
@@ -14,6 +15,7 @@ import { useSession } from './session/SessionProvider'
 const contents: Record<string, ReactNode> = {
   [paths.login]: <LoginPage />,
   [paths.register]: <RegisterPage />,
+  [paths.pitches]: <SearchPage />,
 }
 
 export function App() {

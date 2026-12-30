@@ -1,0 +1,56 @@
+.dialog {
+  width: 100%;
+  max-width: 460px;
+  max-height: 85dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+html:has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.dialog-body {
+  padding: 18px 18px 22px;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.dialog-header h2 {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.dialog-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* Dar ekranda mobil uygulamadaki gibi alttan açılır */
+@media (max-width: 599px) {
+  .dialog {
+    max-width: none;
+    margin-bottom: 0;
+    border-radius: 20px 20px 0 0;
+  }
+}

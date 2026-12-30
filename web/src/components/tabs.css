@@ -1,0 +1,35 @@
+.tabs {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  position: relative;
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  color: var(--link);
+}
+
+.tab[aria-selected='true']::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  border-radius: 2px 2px 0 0;
+  background: var(--link);
+  content: '';
+}
+
+.tab:focus-visible {
+  outline-offset: -2px;
+}

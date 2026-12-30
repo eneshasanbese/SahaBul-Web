@@ -1,6 +1,6 @@
 import { LogOut } from 'lucide-react'
-import { useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { useLayoutEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router'
 import type { AppError } from '../api/errors'
 import { homePaths, menus } from '../routing/pages'
 import { visitorOf } from '../routing/visitor'
@@ -14,6 +14,14 @@ export function Layout() {
   const { showError } = useStrip()
   const [leaving, setLeaving] = useState(false)
   const visitor = visitorOf(user)
+
+  const { pathname } = useLocation()
+  const navigationType = useNavigationType()
+
+  // Yeni açılan sayfa en üstten başlar; geri tuşuyla dönülen sayfa bırakıldığı yerde kalır
+  useLayoutEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0)
+  }, [pathname])
 
   const leave = async () => {
     setLeaving(true)

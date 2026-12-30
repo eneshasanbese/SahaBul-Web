@@ -26,15 +26,17 @@ Klasörler `web/src/` içindedir:
 |---|---|
 | `pages/` | Sayfalar. Yeni sayfa `App.tsx`'teki `contents` listesine adresiyle eklenir; eklenmemiş sayfada "Bu sayfa hazırlanıyor" yazar |
 | `routing/` | Adresler, hangi sayfanın hangi role açık olduğu, menüler |
-| `api/` | `api.get`, `api.post` gibi istekler, hata türleri ve sayfa verisini yükleyen `useLoad` |
+| `api/` | `api.get`, `api.post` gibi istekler, hata türleri, sayfa verisini yükleyen `useLoad`, 20'şer yüklenen liste için `usePagedList` |
 | `session/` | Oturum: `useSession()` açık olan kişiyi, giriş ve çıkışı verir |
 | `forms/` | Alan kuralları (`fieldRules`), formu gönderip hataları alanlara yazan `useForm`, geri sayım (`useCountdown`) |
-| `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü, şerit |
+| `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü, şerit, sekmeler, pencere (`Dialog`), kart listesi (`PagedList`), saha kartı |
+| `format/` | Tarih, saat, para ve puanın yazılışı; tutar okuma; seçilebilen gün ve saatler |
 | `styles/` | Renkler (`theme.css`) ve temel yazı ayarları |
 
 - Renk `theme.css`'teki değişkenden alınır, sayfaya renk kodu yazılmaz. Tema şimdilik tarayıcının temasına uyar; seçimi 3.5'te Hesabım'a eklenir.
 - Giriş gerektiren sayfaya `withReturnTo(paths.login, adres)` ile gidilir; girişten sonra o adres açılır.
 - Alanların `data-testid` adları `field-<alan>`, hatalarınki `error-<alan>`, formun düğmesininki `submit` olur.
+- Arama, filtre ve sekme gibi seçimler sayfanın adresinde tutulur; yenileyince ve geri dönünce kaybolmaz.
 - Dış siteden kod, stil veya yazı tipi yüklenmez; sayfanın güvenlik başlığı engeller.
 
 ### Bilgisayarda çalıştırma
@@ -50,7 +52,7 @@ Klasörler `web/src/` içindedir:
 |---|---|---|---|---|
 | 1.1 | İskelet: React projesi, renkler, üst menü, API istemcisi, oturum ve çıkış, yükleniyor, hata ve boş durumları; sayfaların Spring Boot'tan açılması, Docker ve pipeline'da derlenmesi | — | — | Bitti |
 | 1.2 | Giriş ve kayıt | 1, 2 | Hepsi | Bitti |
-| 1.3 | Saha arama ve filtreler | 7 | Girişsiz, oyuncu | Bekliyor |
+| 1.3 | Saha arama ve filtreler | 7 | Girişsiz, oyuncu | Bitti |
 | 1.4 | Saha sayfası ve saat seçimi | 8 | Girişsiz, oyuncu | Bekliyor |
 | 1.5 | Ödeme ve geri sayım | 10 | Oyuncu | Bekliyor |
 | 1.6 | Rezervasyonlarım: solda liste, sağda ayrıntı ve iptal | 11, 12 | Oyuncu | Bekliyor |
@@ -63,12 +65,12 @@ Klasörler `web/src/` içindedir:
 |---|---|---|
 | 2.1 | Selenium altyapısı: `e2e/` klasörü, test verisi, sahte e-posta, hata anında ekran görüntüsü | Bekliyor |
 | 2.2 | Selenium senaryoları: kayıt ve giriş; saha bulup ödeme; rezervasyon iptali; saat kapatma ve telefon rezervasyonu; başvuru onayı ve reddi; yetkisiz sayfanın açılmaması | Bekliyor |
-| 2.3 | Pipeline'a "E2E testleri" adımı | Bekliyor |
+| 2.3 | Pipeline'a "E2E testleri" aşaması: integration ile deploy arasına | Bekliyor |
 | 2.4 | AI Agent testi: gereksinimleri okur, senaryo çıkarır, uygulamada dener, rapor yazar. Hangi yapay zekâ servisinin kullanılacağı bu adımda kullanıcıya sorulur | Bekliyor |
-| 2.5 | Pipeline'a "AI Agent testi" adımı | Bekliyor |
+| 2.5 | Pipeline'a "AI Agent testi" aşaması: E2E ile deploy arasına | Bekliyor |
 | 2.6 | Pipeline denemesi: test düşünce yayının durduğu görülür | Bekliyor |
 
-2.5 bitince YDG'nin istediği zincir tamamlanır: commit → unit → integration → E2E → AI Agent → yayın.
+2.5 bitince YDG'nin istediği zincir tamamlanır: commit → build → unit → integration → E2E → AI Agent → deploy.
 
 ## 3. aşama: kalan ekranlar
 
