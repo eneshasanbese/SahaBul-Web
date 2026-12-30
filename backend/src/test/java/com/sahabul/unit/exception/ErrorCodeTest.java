@@ -26,6 +26,22 @@ class ErrorCodeTest {
 	}
 
 	@Test
+	@DisplayName("Aynı rezervasyona ikinci yorum, zaten değerlendirildiğini bildiren kodu verir (FR-45)")
+	void findsCodeOfSecondReview() {
+		ErrorCode code = ErrorCode.ofUniqueIndex("uk_reviews_booking_id");
+
+		assertThat(code).isEqualTo(ErrorCode.ALREADY_REVIEWED);
+	}
+
+	@Test
+	@DisplayName("Rezervasyonun ikinci açık ilanı AD_ALREADY_OPEN kodunu verir (FR-48)")
+	void findsCodeOfSecondAd() {
+		ErrorCode code = ErrorCode.ofUniqueIndex("uk_player_ads_booking_id");
+
+		assertThat(code).isEqualTo(ErrorCode.AD_ALREADY_OPEN);
+	}
+
+	@Test
 	@DisplayName("Hiçbir koda bağlı olmayan indeksin ihlali genel çakışma kodunu verir")
 	void usesConflictForOtherIndexes() {
 		ErrorCode code = ErrorCode.ofUniqueIndex("uk_sessions_token_hash");
