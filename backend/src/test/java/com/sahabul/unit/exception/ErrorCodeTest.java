@@ -42,6 +42,14 @@ class ErrorCodeTest {
 	}
 
 	@Test
+	@DisplayName("Aynı ilana ikinci istek ALREADY_REQUESTED kodunu verir (FR-51)")
+	void findsCodeOfSecondJoinRequest() {
+		ErrorCode code = ErrorCode.ofUniqueIndex("uk_join_requests_ad_id_player_id");
+
+		assertThat(code).isEqualTo(ErrorCode.ALREADY_REQUESTED);
+	}
+
+	@Test
 	@DisplayName("Hiçbir koda bağlı olmayan indeksin ihlali genel çakışma kodunu verir")
 	void usesConflictForOtherIndexes() {
 		ErrorCode code = ErrorCode.ofUniqueIndex("uk_sessions_token_hash");

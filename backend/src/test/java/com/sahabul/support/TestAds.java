@@ -4,6 +4,7 @@ import com.sahabul.entity.AdPosition;
 import com.sahabul.entity.Booking;
 import com.sahabul.entity.JoinRequest;
 import com.sahabul.entity.PlayerAd;
+import com.sahabul.entity.User;
 import com.sahabul.enums.AdStatus;
 import com.sahabul.enums.JoinRequestStatus;
 import com.sahabul.enums.PlayerLevel;
@@ -58,10 +59,15 @@ public class TestAds {
 
 	/** Yeni bir oyuncunun, satıra gönderdiği istek kaydedilir. */
 	public JoinRequest addRequest(AdPosition row, JoinRequestStatus status) {
+		return addRequest(row, testUsers.create(UserRole.PLAYER), status);
+	}
+
+	/** Verilen oyuncunun, satıra gönderdiği istek kaydedilir. */
+	public JoinRequest addRequest(AdPosition row, User player, JoinRequestStatus status) {
 		JoinRequest request = new JoinRequest();
 		request.setAd(row.getAd());
 		request.setAdPosition(row);
-		request.setPlayer(testUsers.create(UserRole.PLAYER));
+		request.setPlayer(player);
 		request.setStatus(status);
 		request.setStatusChangedAt(Instant.now());
 		return joinRequestRepository.save(request);
