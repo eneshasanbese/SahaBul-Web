@@ -1,0 +1,40 @@
+.strip-area {
+  position: fixed;
+  inset: auto 12px 24px;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+  min-height: 48px;
+  padding: 6px 8px 6px 16px;
+  border-radius: 12px;
+  background: var(--strip-background);
+  color: var(--strip-text);
+  pointer-events: auto;
+}
+
+.strip button {
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--strip-action);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Dar ekranda alt menünün üstünde durur */
+@media (max-width: 899px) {
+  .strip-area {
+    bottom: calc(var(--menu-height) + 12px);
+  }
+}

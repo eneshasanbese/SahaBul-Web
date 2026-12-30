@@ -24,8 +24,11 @@ Gereksinimler, mimari, tablolar, yetkiler, ekranlar ve prompt'lar [SahaBul](http
 
 ```text
 backend/                         Spring Boot API; klasörleri ../SahaBul/docs/03, 3. bölümdedir
+web/                             web arayüzü (React); derlenen sayfaları backend sunar
+Dockerfile                       yayınlanan tek imaj: web/ derlenir, backend/ ile birleşir
 .github/workflows/pipeline.yml   testler ve yayın, sırayla (GitHub Actions)
 .github/scripts/deploy.sh        Render'da yayını başlatır, sonucunu bekler
+WEB-PLAN.md                      web arayüzünün iş sırası ve durumu; arayüz işinden önce okunur
 AGENTS.md                        bu kurallar
 ```
 
@@ -69,9 +72,11 @@ backend/src/test/java/com/sahabul/
 ### Pipeline
 
 - Unit, integration, e2e, AI Agent ve yayın bu sırayla **ayrı adımlardır**. Biri düşerse sonrakiler çalışmaz ve yayın yapılmaz.
+- Web arayüzünün derlenmesi unit testleriyle aynı anda çalışır; o da geçmezse integration başlamaz.
 - E2E ve AI Agent adımları ilk testleriyle birlikte, integration ile yayın arasına eklenir.
 - Yayını yalnız pipeline başlatır; Render'ın kendi otomatik yayını kapalı durur.
-- `main` dalında `backend/` veya `.github/` değişince başlar; Actions sekmesinden elle de başlatılabilir.
+- Render imajı depo kökünden derler: Root Directory boş, Dockerfile Path `./Dockerfile`. Prompt 03'teki `backend` kök klasörü bu depoda geçerli değildir; `web/` onun dışında kalır.
+- `main` dalında `backend/`, `web/`, `.github/` veya imaj dosyaları değişince başlar; Actions sekmesinden elle de başlatılabilir.
 - GitHub'daki değerler: gizli `RENDER_API_KEY`; değişken `RENDER_SERVICE_ID` ve `BACKEND_URL`.
 - Testler yayındaki backend'e ve veritabanına bağlanmaz.
 - Pipeline'ı geçirmek için test silinmez, kapatılmaz veya gevşetilmez; hatanın nedeni düzeltilir.

@@ -256,7 +256,8 @@ class PaymentTest {
 	@DisplayName("Süresi dolmuş ayırma ödenemez, ödeme denemesi yazılmaz (FR-28)")
 	void rejectsExpiredHold() throws Exception {
 		long booking = hold(slot(tuesday, 20));
-		clock.advance(Duration.ofMinutes(5));
+		// 1 saniye fazlası: Windows'un saati adım adım ilerler, tam 5 dakikada süre dolmamış görünebilir
+		clock.advance(Duration.ofMinutes(5).plusSeconds(1));
 
 		assertHoldExpired(booking);
 	}

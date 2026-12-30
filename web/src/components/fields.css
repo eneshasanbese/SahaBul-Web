@@ -1,0 +1,163 @@
+.field label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.field-box {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  border: 1.5px solid var(--field-border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.field-box:focus-within {
+  border-color: var(--link);
+  box-shadow: 0 0 0 1px var(--link);
+}
+
+.field-box-error,
+.field-box-error:focus-within {
+  border-color: var(--danger);
+}
+
+.field-box-error:focus-within {
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.field-box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  outline: none;
+}
+
+.field-box input::placeholder {
+  color: var(--hint);
+  opacity: 1;
+}
+
+/* Tarayıcının kendiliğinden doldurduğu alan mavi veya sarı olmasın */
+.field-box input:autofill {
+  box-shadow: inset 0 0 0 48px var(--surface);
+  -webkit-text-fill-color: var(--text);
+}
+
+.field-prefix {
+  padding: 4px 10px 4px 12px;
+  border-right: 1.5px solid var(--border);
+  font-weight: 600;
+}
+
+.field-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.field-helper {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.field-error {
+  margin-top: 4px;
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.code {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+}
+
+.code-box {
+  display: grid;
+  place-items: center;
+  height: 50px;
+  border: 1.5px solid var(--field-border);
+  border-radius: 10px;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.code:focus-within .code-box-next {
+  border: 2px solid var(--link);
+}
+
+.code-error .code-box,
+.code-error:focus-within .code-box-next {
+  border-color: var(--danger);
+}
+
+/* Saydamlık (opacity) verilmez: Selenium görünmeyen alana yazmaz */
+.code input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  outline: none;
+}
+
+.code input::selection {
+  background: none;
+}
+
+.segments {
+  display: flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-secondary);
+}
+
+.segment {
+  position: relative;
+  flex: 1;
+  height: 38px;
+  border-radius: 9px;
+  color: var(--text-muted);
+  font-weight: 600;
+  line-height: 38px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment:has(:checked) {
+  background: var(--segment);
+  color: var(--on-segment);
+}
+
+.segment:has(:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}

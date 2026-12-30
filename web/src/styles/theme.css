@@ -1,0 +1,33 @@
+/* Renkler docs/05'in Temalar tablosundandır: önce açık, sonra karanlık. Tarayıcının temasına uyar. */
+:root {
+  color-scheme: light dark;
+
+  --primary: light-dark(#12633d, #4cd08a);
+  --on-primary: light-dark(#ffffff, #08140d);
+  --link: light-dark(#12633d, #5fda9a);
+  --surface: light-dark(#ffffff, #18211c);
+  --list-background: light-dark(#f5f7f5, #101713);
+  --surface-secondary: light-dark(#edf1ee, #222e27);
+  --border: light-dark(#dde4df, #2b3931);
+  --field-border: light-dark(#c4cec7, #475a4f);
+  --text: light-dark(#17211b, #eef4f0);
+  --text-secondary: light-dark(#3b4a41, #c6d3cb);
+  --text-muted: light-dark(#5c6b62, #a3b2a9);
+  --hint: light-dark(#6b7970, #93a399);
+  --info-box: light-dark(#e0eee5, #1f3a2b);
+  --danger: light-dark(#b3261e, #ff9a92);
+  --badge: light-dark(#b3261e, #f2b632);
+  --on-badge: light-dark(#ffffff, #1c1606);
+  --rating-star: light-dark(#b7791f, #f2b632);
+  --strip-background: light-dark(#17211b, #eef4f0);
+  --strip-text: light-dark(#eef4f0, #17211b);
+  --strip-action: light-dark(#5fda9a, #12633d);
+  --brand-background: light-dark(#12633d, #14301f);
+  --on-brand: light-dark(#ffffff, #eef4f0);
+  --brand-line: light-dark(rgb(255 255 255 / 28%), rgb(242 182 50 / 75%));
+  --segment: light-dark(#ffffff, #4cd08a);
+  --on-segment: light-dark(#12633d, #08140d);
+
+  --content-width: 1120px;
+  --menu-height: 62px;
+}

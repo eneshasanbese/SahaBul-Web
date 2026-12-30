@@ -1,0 +1,15 @@
+.splash {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background: var(--brand-background);
+  color: var(--on-brand);
+}
+
+.splash-name {
+  font-size: 32px;
+  font-weight: 700;
+}

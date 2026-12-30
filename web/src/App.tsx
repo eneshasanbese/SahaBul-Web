@@ -1,0 +1,36 @@
+import type { ReactNode } from 'react'
+import { Navigate, Route, Routes } from 'react-router'
+import { Layout } from './components/Layout'
+import { LoginPage } from './pages/account/LoginPage'
+import { RegisterPage } from './pages/account/RegisterPage'
+import { ComingSoonPage } from './pages/ComingSoonPage'
+import { NotFoundPage } from './pages/NotFoundPage'
+import { homePaths, pages, paths } from './routing/pages'
+import { PageGate } from './routing/PageGate'
+import { visitorOf } from './routing/visitor'
+import { useSession } from './session/SessionProvider'
+
+/** Sayfa adresi → içeriği. Burada olmayan sayfanın yerinde "hazırlanıyor" yazar. */
+const contents: Record<string, ReactNode> = {
+  [paths.login]: <LoginPage />,
+  [paths.register]: <RegisterPage />,
+}
+
+export function App() {
+  const { user } = useSession()
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Navigate to={homePaths[visitorOf(user)]} replace />} />
+        {pages.map((page) => (
+          <Route
+            key={page.path}
+            path={page.path}
+            element={<PageGate page={page}>{contents[page.path] ?? <ComingSoonPage title={page.title} />}</PageGate>}
+          />
+        ))}
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  )
+}

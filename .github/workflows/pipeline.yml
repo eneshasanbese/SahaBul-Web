@@ -1,11 +1,14 @@
 name: Pipeline
 
-# main dalına backend değişikliği gönderilince kendiliğinden başlar; Actions sekmesinden elle de başlatılabilir
+# main dalına backend veya web arayüzü değişikliği gönderilince kendiliğinden başlar; Actions sekmesinden elle de başlatılabilir
 on:
   push:
     branches: [main]
     paths:
       - "backend/**"
+      - "web/**"
+      - "Dockerfile"
+      - ".dockerignore"
       - ".github/**"
   workflow_dispatch:
 
@@ -19,6 +22,24 @@ concurrency:
 
 # "needs" sırayı kurar: bir aşama düşerse ondan sonrakiler hiç başlamaz
 jobs:
+  web:
+    name: Web arayüzünün derlenmesi
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Tür hatası var mı bak ve derle
+        run: npm run build
+
   unit:
     name: 1. Unit testleri
     runs-on: ubuntu-latest
@@ -47,7 +68,7 @@ jobs:
 
   integration:
     name: 2. Integration testleri
-    needs: unit
+    needs: [web, unit]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:

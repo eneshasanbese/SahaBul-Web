@@ -1,0 +1,52 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:disabled {
+  cursor: default;
+}
+
+.button-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.button-danger {
+  background: var(--danger);
+  color: var(--on-primary);
+}
+
+.button-secondary {
+  min-height: 44px;
+  border: 1.5px solid var(--field-border);
+  background: none;
+  color: var(--link);
+  font-size: 13px;
+}
+
+.button:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.button-secondary:not(:disabled):hover {
+  background: var(--surface-secondary);
+  filter: none;
+}
+
+.button-text-hidden {
+  visibility: hidden;
+}
+
+.button .spinner {
+  position: absolute;
+}

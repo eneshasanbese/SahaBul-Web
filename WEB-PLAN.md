@@ -1,0 +1,97 @@
+# Web arayüzü planı
+
+Web arayüzünün hangi sırayla yazılacağını ve nerede kaldığımızı gösterir. İşe başlamadan önce okunur; bir satır bitince durumu burada güncellenir.
+
+- **Hedef:** Mobildeki 24 ekranın yaptığı işler web'de de yapılır.
+- **Sıra:** Önce ana akış, sonra testler, en son kalan ekranlar. Süre yetmezse yalnız 3. aşamadaki sayfalar eksik kalır.
+- **Durum:** "Bekliyor" → "Yapılıyor" → "Bitti". Bir satır, [bitti sayılma şartları](#bitti-sayılma-şartları) sağlanınca "Bitti" olur.
+- Numaralar [docs/05](../SahaBul/docs/05-ui-ux-guidelines.md)'teki ekran numaralarıdır. Yazılar, renkler, akışlar ve hata mesajları oradan okunur, buraya kopyalanmaz. Yalnız sayfa düzeni web'e göre tasarlanır.
+
+## Teknik yapı
+
+Mobil uygulamayla aynı backend'i ve aynı `/api` adreslerini kullanır.
+
+| Konu | Karar | Neden |
+|---|---|---|
+| Araçlar | React, TypeScript, Vite, React Router | Kurulumu kısa; yanlış yazılan API alanı derlemede yakalanır |
+| Klasör | `web/`, `backend/` ile yan yana | İki proje birbirinden ayrı durur; kökteki `Dockerfile` ikisini tek imajda birleştirir |
+| Yayın | Derlenen sayfaları Spring Boot sunar, adres aynı kalır | İkinci bir yayın ve CORS ayarı gerekmez; Selenium da tek uygulama açar |
+| Selenium | Testin kullandığı öğelere `data-testid` verilir | Yazı veya görünüm değişince test bozulmaz |
+
+### Yeni sayfa ekleme
+
+Klasörler `web/src/` içindedir:
+
+| Klasör | İçinde |
+|---|---|
+| `pages/` | Sayfalar. Yeni sayfa `App.tsx`'teki `contents` listesine adresiyle eklenir; eklenmemiş sayfada "Bu sayfa hazırlanıyor" yazar |
+| `routing/` | Adresler, hangi sayfanın hangi role açık olduğu, menüler |
+| `api/` | `api.get`, `api.post` gibi istekler, hata türleri ve sayfa verisini yükleyen `useLoad` |
+| `session/` | Oturum: `useSession()` açık olan kişiyi, giriş ve çıkışı verir |
+| `forms/` | Alan kuralları (`fieldRules`), formu gönderip hataları alanlara yazan `useForm`, geri sayım (`useCountdown`) |
+| `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü, şerit |
+| `styles/` | Renkler (`theme.css`) ve temel yazı ayarları |
+
+- Renk `theme.css`'teki değişkenden alınır, sayfaya renk kodu yazılmaz. Tema şimdilik tarayıcının temasına uyar; seçimi 3.5'te Hesabım'a eklenir.
+- Giriş gerektiren sayfaya `withReturnTo(paths.login, adres)` ile gidilir; girişten sonra o adres açılır.
+- Alanların `data-testid` adları `field-<alan>`, hatalarınki `error-<alan>`, formun düğmesininki `submit` olur.
+- Dış siteden kod, stil veya yazı tipi yüklenmez; sayfanın güvenlik başlığı engeller.
+
+### Bilgisayarda çalıştırma
+
+1. `backend/` içinde backend'i başlatın: `./mvnw spring-boot:run`
+2. `web/` içinde bir kez `npm ci`, sonra `npm run dev`. Sayfalar `http://localhost:5173` adresinde açılır, kod değişince yenilenir.
+
+`npm run build` tür hatalarına bakar ve sayfaları `dist/` klasörüne derler. Yayında bu işi Docker yapar.
+
+## 1. aşama: ana akış
+
+| No | İş | Ekran | Rol | Durum |
+|---|---|---|---|---|
+| 1.1 | İskelet: React projesi, renkler, üst menü, API istemcisi, oturum ve çıkış, yükleniyor, hata ve boş durumları; sayfaların Spring Boot'tan açılması, Docker ve pipeline'da derlenmesi | — | — | Bitti |
+| 1.2 | Giriş ve kayıt | 1, 2 | Hepsi | Bitti |
+| 1.3 | Saha arama ve filtreler | 7 | Girişsiz, oyuncu | Bekliyor |
+| 1.4 | Saha sayfası ve saat seçimi | 8 | Girişsiz, oyuncu | Bekliyor |
+| 1.5 | Ödeme ve geri sayım | 10 | Oyuncu | Bekliyor |
+| 1.6 | Rezervasyonlarım: solda liste, sağda ayrıntı ve iptal | 11, 12 | Oyuncu | Bekliyor |
+| 1.7 | Takvim: saat kapatma ve açma, telefon rezervasyonu | 17 | Sahip, çalışan, yönetici | Bekliyor |
+| 1.8 | İşletme başvuruları: onay ve ret | 22 | Yönetici | Bekliyor |
+
+## 2. aşama: testler
+
+| No | İş | Durum |
+|---|---|---|
+| 2.1 | Selenium altyapısı: `e2e/` klasörü, test verisi, sahte e-posta, hata anında ekran görüntüsü | Bekliyor |
+| 2.2 | Selenium senaryoları: kayıt ve giriş; saha bulup ödeme; rezervasyon iptali; saat kapatma ve telefon rezervasyonu; başvuru onayı ve reddi; yetkisiz sayfanın açılmaması | Bekliyor |
+| 2.3 | Pipeline'a "E2E testleri" adımı | Bekliyor |
+| 2.4 | AI Agent testi: gereksinimleri okur, senaryo çıkarır, uygulamada dener, rapor yazar. Hangi yapay zekâ servisinin kullanılacağı bu adımda kullanıcıya sorulur | Bekliyor |
+| 2.5 | Pipeline'a "AI Agent testi" adımı | Bekliyor |
+| 2.6 | Pipeline denemesi: test düşünce yayının durduğu görülür | Bekliyor |
+
+2.5 bitince YDG'nin istediği zincir tamamlanır: commit → unit → integration → E2E → AI Agent → yayın.
+
+## 3. aşama: kalan ekranlar
+
+Süre yettikçe, bu sırayla eklenir. Önemli akışların Selenium testi sayfayla birlikte yazılır.
+
+| No | İş | Ekran | Rol | Durum |
+|---|---|---|---|---|
+| 3.1 | İşletmem: başvuru ve işletme bilgileri | 16 | Sahip | Bekliyor |
+| 3.2 | Sahalar ve saha düzenleme: bilgiler, fotoğraf, saatler, fiyatlar | 18, 19 | Sahip, çalışan | Bekliyor |
+| 3.3 | Yorumlar, değerlendirme ve cevap | 9 | Hepsi | Bekliyor |
+| 3.4 | İlanlar, ilan ayrıntısı, ilan açma | 13, 14, 15 | Oyuncu | Bekliyor |
+| 3.5 | Hesabım ve parola sıfırlama | 5, 3 | Hepsi | Bekliyor |
+| 3.6 | Kullanıcılar | 23 | Yönetici | Bekliyor |
+| 3.7 | Şikâyetler | 24 | Yönetici | Bekliyor |
+| 3.8 | Raporlar | 21 | Sahip | Bekliyor |
+| 3.9 | Çalışanlar ve daveti kabul etme | 20, 4 | Sahip, davetli | Bekliyor |
+| 3.10 | Bildirimler | 6 | Oyuncu, sahip, çalışan | Bekliyor |
+
+3.1 ve 3.2 yazılana kadar işletme başvurusu ve saha bilgileri mobil uygulamadan girilir; testler bu verileri kendileri hazırlar.
+
+## Bitti sayılma şartları
+
+- Sayfa tarayıcıda gerçek backend'le denendi; başarılı, hatalı, yükleniyor ve boş durumları görüldü.
+- Geniş ekranda ve telefon genişliğinde taşma yok.
+- Role kapalı sayfa açılmıyor; yetkiyi yine backend denetliyor.
+- `./mvnw test` geçiyor.

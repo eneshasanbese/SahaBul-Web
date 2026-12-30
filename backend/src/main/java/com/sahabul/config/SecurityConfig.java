@@ -9,6 +9,7 @@ import com.sahabul.service.interfaces.ISessionService;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -18,6 +19,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 public class SecurityConfig {
 
+	/** Sayfa yalnız kendi sunucusundan kod, stil ve veri alır; {@code blob:} seçilen fotoğrafın önizlemesidir. */
+	private static final String PAGE_POLICY = "default-src 'self'; img-src 'self' data: blob:; object-src 'none'; "
+			+ "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http, AccessRules accessRules, ISessionService sessionService,
 			SecurityErrorHandler errorHandler) throws Exception {
@@ -26,6 +31,7 @@ public class SecurityConfig {
 				.formLogin(AbstractHttpConfigurer::disable)
 				.httpBasic(AbstractHttpConfigurer::disable)
 				.logout(AbstractHttpConfigurer::disable)
+				.headers(headers -> headers.contentSecurityPolicy(policy -> policy.policyDirectives(PAGE_POLICY)))
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(requests -> {
 					// Sunucunun hata yönlendirmesi; izin verilmezse gerçek hata kodu yerine 401 döner
@@ -38,6 +44,9 @@ public class SecurityConfig {
 							address.hasAnyRole(rule.roles().stream().map(UserRole::name).toArray(String[]::new));
 						}
 					}
+					requests.requestMatchers("/api/**").denyAll();
+					// Kalan adresler web arayüzünün sayfaları ve dosyalarıdır; veri yalnız /api ile gelir
+					requests.requestMatchers(HttpMethod.GET, "/**").permitAll();
 					requests.anyRequest().denyAll();
 				})
 				.exceptionHandling(errors -> errors

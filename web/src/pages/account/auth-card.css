@@ -1,0 +1,217 @@
+.auth-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  width: 100%;
+  max-width: 920px;
+  min-height: 560px;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.auth-brand {
+  position: relative;
+  overflow: hidden;
+  padding: 48px 40px;
+  background: var(--brand-background);
+  color: var(--on-brand);
+}
+
+.auth-brand-name {
+  font-size: 30px;
+  font-weight: 700;
+}
+
+/* Saha çizgisi: orta çizgi, daire ve başlama noktası */
+.auth-brand-line {
+  position: absolute;
+  inset: 0 auto 0 auto;
+  right: 110px;
+  width: 2px;
+  background: var(--brand-line);
+}
+
+.auth-brand-line::before,
+.auth-brand-line::after {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  border-radius: 50%;
+  translate: -50% -50%;
+  content: '';
+}
+
+.auth-brand-line::before {
+  width: 160px;
+  height: 160px;
+  border: 2px solid var(--brand-line);
+}
+
+.auth-brand-line::after {
+  width: 8px;
+  height: 8px;
+  background: var(--brand-line);
+}
+
+.auth-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.auth-title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.auth-small-link {
+  align-self: flex-end;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.auth-centered {
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.auth-centered a {
+  font-weight: 600;
+}
+
+.auth-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.auth-pair .button {
+  padding: 0 8px;
+}
+
+.auth-step-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-step-header .auth-title {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.auth-step-count {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.auth-back {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 -4px 0 -9px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.auth-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.auth-steps span {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.auth-steps .auth-step-done {
+  background: var(--primary);
+}
+
+.auth-info {
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--info-box);
+  font-size: 13.5px;
+}
+
+.auth-text {
+  overflow-wrap: anywhere;
+  font-size: 14.5px;
+}
+
+.auth-text strong {
+  font-weight: 600;
+}
+
+.auth-note {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.auth-link-button {
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-link-button:disabled {
+  color: var(--hint);
+  cursor: default;
+}
+
+/* Dar ekranda kart kalkar: site adı üstte, form altındadır */
+@media (max-width: 899px) {
+  .auth-card {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    min-height: 0;
+    margin-block: 0;
+  }
+
+  .auth-brand {
+    padding: 28px 24px;
+  }
+
+  .auth-brand-wide-only {
+    display: none;
+  }
+
+  .auth-brand-line {
+    right: 54px;
+  }
+
+  .auth-brand-line::before,
+  .auth-brand-line::after {
+    top: 50%;
+  }
+
+  .auth-brand-line::before {
+    width: 88px;
+    height: 88px;
+  }
+
+  .auth-body {
+    padding: 24px 18px;
+  }
+}

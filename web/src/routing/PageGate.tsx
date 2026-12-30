@@ -1,0 +1,24 @@
+import { useEffect, type ReactNode } from 'react'
+import { Navigate, useLocation } from 'react-router'
+import { useSession } from '../session/SessionProvider'
+import { pathAfterLogin, paths, withReturnTo, type Page } from './pages'
+import { visitorOf } from './visitor'
+
+/** Sayfa bu kişiye açıksa gösterir. Girişsiz kişi Giriş'e, giriş yapan döneceği sayfaya veya ilk sayfasına gider. */
+export function PageGate({ page, children }: { page: Page; children: ReactNode }) {
+  const { user } = useSession()
+  const location = useLocation()
+  const visitor = visitorOf(user)
+  const allowed = page.visitors.includes(visitor)
+
+  useEffect(() => {
+    if (allowed) document.title = `${page.title} · SahaBul`
+  }, [allowed, page.title])
+
+  if (allowed) return children
+  if (visitor === 'guest') {
+    return <Navigate to={withReturnTo(paths.login, location.pathname + location.search)} replace />
+  }
+  const returnTo = new URLSearchParams(location.search).get('returnTo')
+  return <Navigate to={pathAfterLogin(visitor, returnTo)} replace />
+}

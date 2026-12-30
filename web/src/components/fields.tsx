@@ -1,0 +1,169 @@
+import { Eye, EyeOff } from 'lucide-react'
+import { useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import './fields.css'
+
+interface FieldProps {
+  /** Backend'deki alan adı; hata bu adla eşleşir. */
+  name: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  helper?: string
+  /** Boş metin, alanı yalnız kırmızı kenarla gösterir. */
+  error?: string
+}
+
+type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'name' | 'value' | 'onChange'>
+
+export function TextField({
+  name,
+  label,
+  value,
+  onChange,
+  helper,
+  error,
+  before,
+  after,
+  ...input
+}: FieldProps & InputProps & { before?: ReactNode; after?: ReactNode }) {
+  const message = error || helper
+  return (
+    <div className="field">
+      <label htmlFor={name}>{label}</label>
+      <div className={error === undefined ? 'field-box' : 'field-box field-box-error'}>
+        {before}
+        <input
+          {...input}
+          id={name}
+          name={name}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-invalid={error !== undefined}
+          aria-describedby={message ? `${name}-message` : undefined}
+          data-testid={`field-${name}`}
+        />
+        {after}
+      </div>
+      <FieldMessage name={name} helper={helper} error={error} />
+    </div>
+  )
+}
+
+export function FieldMessage({ name, helper, error }: { name: string; helper?: string; error?: string }) {
+  if (error) {
+    return (
+      <p id={`${name}-message`} className="field-error" data-testid={`error-${name}`}>
+        {error}
+      </p>
+    )
+  }
+  if (!helper) return null
+  return (
+    <p id={`${name}-message`} className="field-helper">
+      {helper}
+    </p>
+  )
+}
+
+export function PasswordField(props: FieldProps & InputProps) {
+  const [visible, setVisible] = useState(false)
+  const Icon = visible ? EyeOff : Eye
+  return (
+    <TextField
+      {...props}
+      type={visible ? 'text' : 'password'}
+      after={
+        <button
+          type="button"
+          className="field-icon"
+          onClick={() => setVisible(!visible)}
+          aria-label={visible ? 'Parolayı gizle' : 'Parolayı göster'}
+        >
+          <Icon size={18} aria-hidden />
+        </button>
+      }
+    />
+  )
+}
+
+/** Cep telefonu. Değeri "+90"sız 10 hanedir. */
+export function PhoneField({ onChange, ...props }: FieldProps & InputProps) {
+  // Yapıştırılan "+90 5…" ve "05…" de kabul edilir
+  const change = (text: string) =>
+    onChange(
+      text
+        .replace(/\D/g, '')
+        .replace(/^(90|0)(?=5)/, '')
+        .slice(0, 10),
+    )
+  return (
+    <TextField
+      {...props}
+      type="tel"
+      inputMode="numeric"
+      autoComplete="tel-national"
+      placeholder="5XX XXX XX XX"
+      onChange={change}
+      before={<span className="field-prefix">+90</span>}
+    />
+  )
+}
+
+const CODE_LENGTH = 6
+
+/** E-postayla gelen 6 haneli kod. Kutuların üstünde tek, saydam bir alan durur; yapıştırma böyle çalışır. */
+export function CodeField({ name, label, value, onChange, error }: FieldProps) {
+  return (
+    <div className="field">
+      <div className={error === undefined ? 'code' : 'code code-error'}>
+        {Array.from({ length: CODE_LENGTH }, (_, index) => (
+          <span key={index} className={index === value.length ? 'code-box code-box-next' : 'code-box'} aria-hidden>
+            {value[index]}
+          </span>
+        ))}
+        <input
+          id={name}
+          name={name}
+          value={value}
+          onChange={(event) => onChange(event.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH))}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          autoFocus
+          aria-label={label}
+          aria-invalid={error !== undefined}
+          aria-describedby={error ? `${name}-message` : undefined}
+          data-testid={`field-${name}`}
+        />
+      </div>
+      <FieldMessage name={name} error={error} />
+    </div>
+  )
+}
+
+interface PickerProps<T extends string> {
+  name: string
+  label: string
+  options: { value: T; label: string }[]
+  value: T
+  onChange: (value: T) => void
+}
+
+/** Yan yana eşit parçalardan biri seçilir. */
+export function SegmentedPicker<T extends string>({ name, label, options, value, onChange }: PickerProps<T>) {
+  return (
+    <div className="segments" role="radiogroup" aria-label={label}>
+      {options.map((option) => (
+        <label key={option.value} className="segment" data-testid={`${name}-${option.value}`}>
+          <input
+            type="radio"
+            name={name}
+            value={option.value}
+            checked={option.value === value}
+            onChange={() => onChange(option.value)}
+          />
+          {option.label}
+        </label>
+      ))}
+    </div>
+  )
+}

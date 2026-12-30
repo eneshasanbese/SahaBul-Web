@@ -1,0 +1,63 @@
+import { LogOut } from 'lucide-react'
+import { useState } from 'react'
+import { Link, NavLink, Outlet } from 'react-router'
+import type { AppError } from '../api/errors'
+import { homePaths, menus } from '../routing/pages'
+import { visitorOf } from '../routing/visitor'
+import { useSession } from '../session/SessionProvider'
+import { useStrip } from './StripProvider'
+import './layout.css'
+
+/** Bütün sayfaların çerçevesi: üstte site adı, menü ve çıkış. Dar ekranda menü alta iner. */
+export function Layout() {
+  const { user, logout } = useSession()
+  const { showError } = useStrip()
+  const [leaving, setLeaving] = useState(false)
+  const visitor = visitorOf(user)
+
+  const leave = async () => {
+    setLeaving(true)
+    try {
+      await logout()
+    } catch (error) {
+      showError(error as AppError, () => void leave())
+    } finally {
+      setLeaving(false)
+    }
+  }
+
+  return (
+    <div className="layout">
+      <header className="header">
+        <div className="header-inner">
+          <Link to={homePaths[visitor]} className="brand">
+            <img src="/favicon.svg" alt="" width={28} height={28} />
+            SahaBul
+          </Link>
+          <nav className="menu" aria-label="Ana menü">
+            {menus[visitor].map(({ label, path, icon: Icon }) => (
+              <NavLink key={path} to={path} className="menu-item" data-testid={`menu-${path.slice(1)}`}>
+                <Icon size={20} aria-hidden />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </nav>
+          {user !== null && (
+            <div className="header-user">
+              <span className="header-name" data-testid="user-name">
+                {user.fullName}
+              </span>
+              <button type="button" className="logout" onClick={leave} disabled={leaving} data-testid="logout">
+                <LogOut size={18} aria-hidden />
+                Çıkış yap
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
+      <main className="content">
+        <Outlet />
+      </main>
+    </div>
+  )
+}

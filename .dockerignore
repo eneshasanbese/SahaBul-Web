@@ -1,0 +1,8 @@
+*
+!backend/.mvn/
+!backend/mvnw
+!backend/pom.xml
+!backend/src/
+!web/
+web/node_modules/
+web/dist/

@@ -1,9 +1,18 @@
+# Tek imaj: web/ derlenir, sayfaları backend/ sunar
+FROM node:24-slim AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web/ ./
+RUN npm run build
+
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /src
-COPY .mvn/ .mvn/
-COPY mvnw pom.xml ./
+COPY backend/.mvn/ .mvn/
+COPY backend/mvnw backend/pom.xml ./
 RUN sh mvnw -B -q dependency:go-offline
-COPY src/ src/
+COPY backend/src/ src/
+COPY --from=web /web/dist/ src/main/resources/static/
 RUN sh mvnw -B -q -DskipTests package \
     && java -Djarmode=tools -jar target/backend-*.jar extract --destination /app
 
