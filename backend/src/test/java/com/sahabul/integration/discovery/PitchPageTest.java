@@ -230,12 +230,14 @@ class PitchPageTest {
 				  "reviews": {
 				    "items": [{
 				      "id": %d, "authorName": "%s", "createdAt": "2026-12-20T09:00:00Z", "rating": 5,
-				      "comment": "Zemin çok iyi.",
+				      "comment": "Zemin çok iyi.", "complainable": false, "complained": false,
 				      "replies": [
 				        {"id": %d, "authorName": "Örnek Halı Saha", "businessReply": true,
-				         "createdAt": "2026-12-21T08:00:00Z", "text": "Teşekkür ederiz."},
+				         "createdAt": "2026-12-21T08:00:00Z", "text": "Teşekkür ederiz.",
+				         "complainable": false, "complained": false},
 				        {"id": %d, "authorName": "%s", "businessReply": false,
-				         "createdAt": "2026-12-22T08:00:00Z", "text": "Katılıyorum."}
+				         "createdAt": "2026-12-22T08:00:00Z", "text": "Katılıyorum.",
+				         "complainable": false, "complained": false}
 				      ]
 				    }],
 				    "page": 0, "size": 20, "totalItems": 1, "hasNext": false
