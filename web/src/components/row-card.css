@@ -1,0 +1,48 @@
+.row-card {
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.row:hover {
+  background: var(--surface-secondary);
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.row span {
+  flex: 1;
+}
+
+.row svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.row svg:last-child {
+  color: var(--text-muted);
+}
+
+.row-danger,
+.row-danger svg:first-child {
+  color: var(--danger);
+}

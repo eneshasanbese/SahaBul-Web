@@ -1,0 +1,67 @@
+import { CalendarDays } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { StatusView } from '../../components/StatusView'
+import { Tabs } from '../../components/Tabs'
+import { useWideScreen } from '../../components/useWideScreen'
+import { visitorOf } from '../../routing/visitor'
+import { useSession } from '../../session/SessionProvider'
+import { ComingSoonPage } from '../ComingSoonPage'
+import { BookingDetailView, MissingBooking } from './BookingDetailView'
+import { BookingList } from './BookingList'
+import { bookingsPath, readTab, tabs, type BookingTab } from './bookingTabs'
+import './bookings.css'
+
+/**
+ * Ekran 11 ve 12: Rezervasyonlarım ve Rezervasyon ayrıntısı. Geniş ekranda liste solda, seçilen rezervasyon
+ * sağdadır; dar ekranda ayrıntı listenin yerine açılır. Seçili sekme adreste durur.
+ */
+export function BookingsPage() {
+  const { user } = useSession()
+  // İşletme ve yönetici ayrıntıyı Takvim'den açar; onların görünümü takvimle birlikte yazılacak (WEB-PLAN 1.7)
+  if (visitorOf(user) !== 'player') return <ComingSoonPage title="Rezervasyon" />
+  return <PlayerBookings />
+}
+
+function PlayerBookings() {
+  const { bookingId } = useParams()
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const wide = useWideScreen()
+  const tab = readTab(params)
+  const [cancelledId, setCancelledId] = useState<number | null>(null)
+  const onCancelled = useCallback((id: number) => setCancelledId(id), [])
+
+  const validId = bookingId !== undefined && /^[1-9]\d{0,17}$/.test(bookingId)
+  const id = validId ? Number(bookingId) : null
+  const detail =
+    bookingId === undefined ? null : id === null ? (
+      <MissingBooking tab={tab} />
+    ) : (
+      <BookingDetailView key={id} id={id} tab={tab} onCancelled={onCancelled} />
+    )
+  if (!wide && detail !== null) return detail
+
+  const changeTab = (value: BookingTab) => void navigate(bookingsPath(value), { replace: true })
+  return (
+    <div className="bookings-page">
+      <h1 className="page-title">Rezervasyonlarım</h1>
+      <Tabs label="Rezervasyonlar" tabs={tabs} value={tab} onChange={changeTab} />
+      <div className="bookings-layout">
+        <BookingList tab={tab} selectedId={id} wide={wide} cancelledId={cancelledId} />
+        {wide && (
+          <aside key={bookingId} className="bookings-detail" aria-label="Rezervasyon ayrıntısı">
+            {detail ?? (
+              <StatusView
+                testId="no-selection"
+                icon={CalendarDays}
+                title="Rezervasyon seçilmedi"
+                text="Ayrıntısını görmek için listeden bir rezervasyon seç."
+              />
+            )}
+          </aside>
+        )}
+      </div>
+    </div>
+  )
+}

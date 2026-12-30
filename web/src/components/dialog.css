@@ -46,6 +46,10 @@ html:has(.dialog[open]) {
   cursor: pointer;
 }
 
+.confirm-info {
+  margin-top: 12px;
+}
+
 .confirm-actions {
   display: flex;
   flex-direction: column;

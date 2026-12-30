@@ -1,4 +1,6 @@
 import { api } from './client'
+import type { PitchReview } from './pitches'
+import type { UserRole } from '../session/user'
 
 /** Ödeme için 5 dakika ayrılan saat (FR-28). Sonradan okunamaz; Ödeme sayfasına bu bilgiyle gidilir. */
 export interface SlotHold {
@@ -46,3 +48,48 @@ export const loadPaymentResult = (bookingId: number, requestId: string) =>
   api.get<PaymentResult>(`/api/bookings/${bookingId}/payments/${requestId}`)
 
 export const releaseHold = (bookingId: number) => api.delete(`/api/bookings/${bookingId}/hold`)
+
+/** Rezervasyonlarım listesindeki bir kayıt (FR-31). */
+export interface BookingCardData {
+  id: number
+  businessName: string
+  pitchName: string
+  districtName: string
+  startsAt: string
+  price: number
+  /** Yalnız iptal edilmişse dolu. */
+  cancelledByRole: UserRole | null
+  /** Oyuncunun verdiği puan; yoksa veya yorumu kaldırıldıysa `null`. */
+  rating: number | null
+  /** Gelecek maçın açık veya dolmuş ilanı; yoksa `null`. */
+  adStatus: 'OPEN' | 'FULL' | null
+}
+
+/** Rezervasyonun, oyuncunun gördüğü ayrıntısı. Maçın hâline bilgisayarın saatiyle değil, buradaki alanlarla bakılır. */
+export interface BookingDetail {
+  id: number
+  status: 'CONFIRMED' | 'CANCELLED'
+  startsAt: string
+  price: number
+  pitchId: number
+  businessName: string
+  pitchName: string
+  districtName: string
+  provinceName: string
+  address: string
+  started: boolean
+  ended: boolean
+  /** Şu an iptal edilebilir mi (FR-41)? */
+  cancellable: boolean
+  /** `reason`, oyuncu kendisi iptal ettiyse `null`. */
+  cancellation: { cancelledAt: string; role: UserRole; reason: string | null } | null
+  refund: { amount: number; refundedAt: string } | null
+  review: PitchReview | null
+  /** Açık veya dolmuş ilanı; yoksa `null`. */
+  ad: { id: number; status: 'OPEN' | 'FULL'; openCount: number } | null
+}
+
+export const loadBooking = (id: number) => api.get<BookingDetail>(`/api/bookings/${id}`)
+
+/** Oyuncunun kendi rezervasyonunu iptal eder; cevap, iptal edilmiş hâlidir. */
+export const cancelBooking = (id: number) => api.post<BookingDetail>(`/api/bookings/${id}/cancel`)

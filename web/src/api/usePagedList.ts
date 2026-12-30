@@ -147,7 +147,7 @@ export function usePagedList<T extends { id: number }>(path: string, query?: Que
   }, [])
 
   const load: Load<PagedData<T>> = state.list === list ? withoutHidden(state.load, hidden) : { status: 'loading' }
-  return { load, reload, loadMore, remove, hide, unhide }
+  return { load, reload, refresh, loadMore, remove, hide, unhide }
 }
 
 export type PagedListState<T extends { id: number }> = ReturnType<typeof usePagedList<T>>

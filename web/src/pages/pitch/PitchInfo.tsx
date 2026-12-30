@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import type { PitchPageData } from '../../api/pitches'
-import { countText, hourText, money, ratingText } from '../../format/formats'
+import { countText, hourText, mapUrl, money, ratingText } from '../../format/formats'
 
 /** Takımdaki kişi sayısı → "7'ye 7" yazısındaki ek */
 const playerSuffixes: Record<number, string> = { 5: 'e', 6: 'ya', 7: 'ye', 8: 'e', 9: 'a', 10: 'a', 11: 'e' }
@@ -20,7 +20,6 @@ const playerSuffixes: Record<number, string> = { 5: 'e', 6: 'ya', 7: 'ye', 8: 'e
 /** Sahanın adı, puanı, özellikleri, adresi ve fiyatları. */
 export function PitchInfo({ pitch, reviewsPath }: { pitch: PitchPageData; reviewsPath: string }) {
   const { address, districtName, provinceName, playersPerSide, prices } = pitch
-  const mapQuery = encodeURIComponent(`${address}, ${districtName}, ${provinceName}`)
   return (
     <>
       <div>
@@ -60,7 +59,7 @@ export function PitchInfo({ pitch, reviewsPath }: { pitch: PitchPageData; review
           </address>
         </div>
         <a
-          href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
+          href={mapUrl(address, districtName, provinceName)}
           target="_blank"
           rel="noopener noreferrer"
           data-testid="directions"

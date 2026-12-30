@@ -1,0 +1,90 @@
+.bookings-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Geniş ekranda liste solda kayar, seçilen rezervasyon sağda yerinde kalır */
+.bookings-layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 24px;
+}
+
+.bookings-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Dar ekranda yanında ayrıntı yoktur */
+.bookings-list:only-child {
+  grid-column: 1 / -1;
+}
+
+.bookings-detail {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  overflow-y: auto;
+  max-height: calc(100dvh - 112px);
+}
+
+/* Boş veya yüklenemeyen listenin yanında "Rezervasyon seçilmedi" yazmaz */
+.bookings-layout:has(.bookings-list > .status-view):has([data-testid='no-selection']) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bookings-list:has(> .status-view) + .bookings-detail:has([data-testid='no-selection']) {
+  display: none;
+}
+
+/* Yanında ayrıntı varken ikisi aynı hizada başlar */
+.bookings-layout:has(.bookings-detail):not(:has([data-testid='no-selection'])) > .bookings-list > .status-view {
+  justify-content: flex-start;
+}
+
+.booking-detail-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.booking-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.booking-detail > .section-title {
+  margin-top: 9px;
+}
+
+.booking-detail-title {
+  margin-top: 6px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.booking-detail-subtitle {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.booking-cancel {
+  display: grid;
+  gap: 10px;
+}
+
+.booking-note {
+  color: var(--text-muted);
+  font-size: 13px;
+}

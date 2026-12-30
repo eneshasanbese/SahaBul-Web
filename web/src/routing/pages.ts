@@ -27,6 +27,7 @@ export const paths = {
   pitches: '/pitches',
   pitch: '/pitches/:pitchId',
   bookings: '/bookings',
+  booking: '/bookings/:bookingId',
   payment: '/bookings/:bookingId/payment',
   ads: '/ads',
   business: '/business',
@@ -77,7 +78,7 @@ export const pages: Page[] = [
   {
     screen: 12,
     title: 'Rezervasyon',
-    path: '/bookings/:bookingId',
+    path: paths.booking,
     visitors: ['player', 'owner', 'employee', 'admin'],
   },
   { screen: 13, title: 'İlanlar', path: paths.ads, visitors: ['player'] },

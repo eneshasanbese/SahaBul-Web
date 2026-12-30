@@ -46,7 +46,7 @@ export function RatingSummary({ average, count }: { average: number; count: numb
   )
 }
 
-function Stars({ count, size }: { count: number; size: number }) {
+export function Stars({ count, size }: { count: number; size: number }) {
   return (
     <span className="stars" role="img" aria-label={`5 üzerinden ${count} yıldız`}>
       {[1, 2, 3, 4, 5].map((star) => (

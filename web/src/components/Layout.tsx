@@ -15,12 +15,13 @@ export function Layout() {
   const [leaving, setLeaving] = useState(false)
   const visitor = visitorOf(user)
 
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const navigationType = useNavigationType()
 
-  // Yeni açılan sayfa en üstten başlar; geri tuşuyla dönülen sayfa bırakıldığı yerde kalır
+  // Yeni açılan sayfa en üstten başlar; geri tuşuyla dönülen sayfa bırakıldığı yerde kalır.
+  // Yandaki ayrıntıyı değiştiren bağlantı (`state: { keepScroll: true }`) listeyi başa sarmaz.
   useLayoutEffect(() => {
-    if (navigationType !== 'POP') window.scrollTo(0, 0)
+    if (navigationType !== 'POP' && !state?.keepScroll) window.scrollTo(0, 0)
   }, [pathname])
 
   const leave = async () => {

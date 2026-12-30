@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { LoginPage } from './pages/account/LoginPage'
 import { RegisterPage } from './pages/account/RegisterPage'
+import { BookingsPage } from './pages/bookings/BookingsPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PaymentPage } from './pages/payment/PaymentPage'
@@ -19,6 +20,9 @@ const contents: Record<string, ReactNode> = {
   [paths.register]: <RegisterPage />,
   [paths.pitches]: <SearchPage />,
   [paths.pitch]: <PitchPage />,
+  // İki adres tek sayfadır; geniş ekranda liste ve ayrıntı yan yana durur
+  [paths.bookings]: <BookingsPage />,
+  [paths.booking]: <BookingsPage />,
   [paths.payment]: <PaymentPage />,
 }
 

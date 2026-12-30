@@ -78,6 +78,12 @@ export function countText(count: number): string {
   return whole.format(count)
 }
 
+/** Adresi Google Haritalar'da açan bağlantı. */
+export function mapUrl(address: string, districtName: string, provinceName: string): string {
+  const query = encodeURIComponent(`${address}, ${districtName}, ${provinceName}`)
+  return `https://www.google.com/maps/search/?api=1&query=${query}`
+}
+
 function amountText(amount: number): string {
   return (Number.isInteger(amount) ? whole : withKurus).format(amount)
 }

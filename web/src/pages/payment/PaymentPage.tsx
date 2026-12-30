@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, Timer, TimerOff, TriangleAlert, WifiOff } from 'lucide-react'
+import { Check, Timer, TimerOff, TriangleAlert, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useBlocker, useLocation, useNavigate, useParams } from 'react-router'
 import { loadPaymentResult, payBooking, releaseHold, type PaymentResult, type SlotHold } from '../../api/bookings'
@@ -7,6 +7,7 @@ import { BookingCard } from '../../components/BookingCard'
 import { Button } from '../../components/Button'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { CheckField, CvvField, DigitField, FieldMessage, FieldPair, TextField } from '../../components/fields'
+import { PageHeader } from '../../components/PageHeader'
 import { StatusView } from '../../components/StatusView'
 import { dayDate, hourRange, money } from '../../format/formats'
 import { turkeyDay, turkeyHour, turkeyToday } from '../../format/hourOptions'
@@ -213,21 +214,11 @@ function Payment({ hold, alreadyPaid }: { hold: SlotHold; alreadyPaid: boolean }
 
   return (
     <div className="payment-page">
-      <header className="payment-header">
-        {(step === 'form' || step === 'expired') && (
-          <button
-            type="button"
-            className="payment-back"
-            onClick={goBack}
-            disabled={busy}
-            aria-label="Geri"
-            data-testid="back"
-          >
-            <ChevronLeft size={22} aria-hidden />
-          </button>
-        )}
-        <h1>Ödeme</h1>
-      </header>
+      <PageHeader
+        title="Ödeme"
+        onBack={step === 'form' || step === 'expired' ? goBack : undefined}
+        disabled={busy}
+      />
 
       {step === 'form' && (
         <div className="payment-columns">

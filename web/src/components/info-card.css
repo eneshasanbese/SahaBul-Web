@@ -1,0 +1,22 @@
+.info-card {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 10px 14px;
+}
+
+.info-card dt {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.info-card dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.info-card .info-card-free {
+  font-weight: 400;
+  white-space: pre-line;
+}
