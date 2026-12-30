@@ -73,7 +73,7 @@ backend/src/test/java/com/sahabul/
 
 - Test sınıfı `support/BrowserTestBase`'ten türer. Bu sınıf backend'i geçici veritabanı ve sahte e-postayla başlatır; her test boş veritabanı ve yeni bir Chrome ile başlar. Bilgisayarda Chrome ve Docker olmalıdır.
 - Testler `web/dist/` içindeki derlenmiş sayfaları açar. `web/` değiştiyse önce `web/` içinde `npm run build` çalıştırılır; sayfalar eskiyse testler hata verip bunu söyler.
-- Öğeler yazısıyla veya CSS sınıfıyla değil, `data-testid` adıyla bulunur. Beklemek için `Thread.sleep` kullanılmaz; `find`, `click` ve `waitForAddress` öğe veya sayfa gelene kadar bekler.
+- Öğeler yazısıyla veya CSS sınıfıyla değil, `data-testid` adıyla bulunur. Beklemek için `Thread.sleep` kullanılmaz; `find`, `click`, `waitForText`, `waitUntilGone` ve `waitForAddress` öğe veya sayfa beklenen duruma gelene kadar bekler.
 - Konusu giriş olmayan test `loginAs` ile girişi hazır başlar.
 - Düşen testin ekran görüntüsü `backend/target/surefire-reports/screenshots/` klasörüne kaydedilir.
 - Tarayıcı görünmeden çalışır. İzlemek için: `./mvnw test -Pe2e -Dheadless=false`

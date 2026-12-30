@@ -15,6 +15,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -134,6 +135,21 @@ public abstract class BrowserTestBase {
 
 	protected void type(String testId, String text) {
 		find(testId).sendKeys(text);
+	}
+
+	/** Açılır listeden, yazısı verilen seçeneği seçer. */
+	protected void select(String testId, String text) {
+		new Select(find(testId)).selectByVisibleText(text);
+	}
+
+	/** Öğede verilen yazı görünene kadar bekler; yazının önünde veya arkasında başka yazı olabilir. */
+	protected void waitForText(String testId, String text) {
+		wait.until(ExpectedConditions.textToBePresentInElementLocated(byTestId(testId), text));
+	}
+
+	/** Öğe sayfadan kalkana kadar bekler. */
+	protected void waitUntilGone(String testId) {
+		wait.until(ExpectedConditions.invisibilityOfElementLocated(byTestId(testId)));
 	}
 
 	/** Sayfanın adresi verilen adres olana kadar bekler; soru işaretinden sonrasına bakılmaz. */

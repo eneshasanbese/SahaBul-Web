@@ -5,6 +5,7 @@ import com.sahabul.entity.Business;
 import com.sahabul.entity.Employee;
 import com.sahabul.entity.Invitation;
 import com.sahabul.entity.InvitationRecipient;
+import com.sahabul.entity.Payment;
 import com.sahabul.entity.Pitch;
 import com.sahabul.entity.PitchWorkingHour;
 import com.sahabul.entity.Review;
@@ -14,6 +15,7 @@ import com.sahabul.entity.User;
 import com.sahabul.enums.BookingSource;
 import com.sahabul.enums.BookingStatus;
 import com.sahabul.enums.BusinessStatus;
+import com.sahabul.enums.PaymentStatus;
 import com.sahabul.enums.UserRole;
 import com.sahabul.repository.BookingRepository;
 import com.sahabul.repository.BusinessRepository;
@@ -21,6 +23,7 @@ import com.sahabul.repository.DistrictRepository;
 import com.sahabul.repository.EmployeeRepository;
 import com.sahabul.repository.InvitationRecipientRepository;
 import com.sahabul.repository.InvitationRepository;
+import com.sahabul.repository.PaymentRepository;
 import com.sahabul.repository.PitchRepository;
 import com.sahabul.repository.PitchWorkingHourRepository;
 import com.sahabul.repository.ReviewReplyRepository;
@@ -30,6 +33,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.test.context.TestComponent;
 
@@ -57,6 +61,8 @@ public class TestBusinesses {
 	private final PitchWorkingHourRepository pitchWorkingHourRepository;
 
 	private final BookingRepository bookingRepository;
+
+	private final PaymentRepository paymentRepository;
 
 	private final SlotClosureRepository slotClosureRepository;
 
@@ -192,6 +198,19 @@ public class TestBusinesses {
 	/** Yeni bir oyuncunun kesinleşmiş rezervasyonu kaydedilir. */
 	public Booking addBooking(Pitch pitch, Instant startsAt) {
 		return bookingRepository.save(newAppBooking(pitch, BookingStatus.CONFIRMED, startsAt, startsAt));
+	}
+
+	/** Yeni bir oyuncunun, ödemesi alınmış rezervasyonu kaydedilir; iptal edilince ücreti iade edilebilir. */
+	public Booking addPaidBooking(Pitch pitch, Instant startsAt) {
+		Booking booking = addBooking(pitch, startsAt);
+
+		Payment payment = new Payment();
+		payment.setBooking(booking);
+		payment.setRequestId(UUID.randomUUID());
+		payment.setAmount(booking.getPrice());
+		payment.setStatus(PaymentStatus.SUCCEEDED);
+		paymentRepository.save(payment);
+		return booking;
 	}
 
 	/** Yeni bir oyuncunun, ödemesi beklenen saati kaydedilir. */
