@@ -56,7 +56,7 @@ export function RegisterPage() {
         setSent(registration)
         setCode('')
         countdown.start(resendAfterSeconds)
-        navigate(location.pathname + location.search, { state: { step: 2 } })
+        navigate(location.pathname + location.search, { state: { ...location.state, step: 2 } })
       },
       stripText: codeStrip,
     })
@@ -138,7 +138,9 @@ export function RegisterPage() {
         <StepHeader
           title="Kayıt ol"
           step={1}
-          onBack={() => navigate(withReturnTo(paths.login, search.get('returnTo')))}
+          onBack={() =>
+            navigate(withReturnTo(paths.login, search.get('returnTo')), { state: { goBack: location.state?.goBack } })
+          }
           disabled={busy}
         />
         <SegmentedPicker name="role" label="Hesap türü" options={roles} value={role} onChange={setRole} />

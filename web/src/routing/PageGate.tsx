@@ -19,14 +19,14 @@ export function PageGate({ page, children }: { page: Page; children: ReactNode }
   if (visitor === 'guest') {
     return <Navigate to={withReturnTo(paths.login, location.pathname + location.search)} replace />
   }
-  if (location.state?.goBack) return <GoBack />
+  if (location.state?.goBack) return <GoBack key={location.key} />
   const returnTo = new URLSearchParams(location.search).get('returnTo')
   return <Navigate to={pathAfterLogin(visitor, returnTo)} replace />
 }
 
 /**
  * Giriş, kişinin bulunduğu sayfadaki bir pencereden açıldıysa (`state: { goBack: true }`) o sayfaya geri dönülür;
- * aynı sayfa tarayıcı geçmişine ikinci kez eklenmez.
+ * aynı sayfa tarayıcı geçmişine ikinci kez eklenmez. Arada açılan giriş ve kayıt adımlarının hepsi geri alınır.
  */
 function GoBack() {
   const navigate = useNavigate()

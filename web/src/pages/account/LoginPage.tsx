@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { login } from '../../api/auth'
 import type { ApiError } from '../../api/errors'
 import { Button, ButtonLink } from '../../components/Button'
@@ -30,6 +30,7 @@ export function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [search] = useSearchParams()
+  const { state } = useLocation()
   const { start } = useSession()
   const { formRef, errors, busy, send, clearErrors } = useForm()
 
@@ -82,7 +83,11 @@ export function LoginPage() {
         </Button>
         <p className="auth-centered">
           Hesabın yok mu?{' '}
-          <Link to={withReturnTo(paths.register, search.get('returnTo'))} data-testid="open-register">
+          <Link
+            to={withReturnTo(paths.register, search.get('returnTo'))}
+            state={{ goBack: state?.goBack }}
+            data-testid="open-register"
+          >
             Kayıt ol
           </Link>
         </p>

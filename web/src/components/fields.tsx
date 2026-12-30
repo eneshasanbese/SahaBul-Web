@@ -1,5 +1,5 @@
-import { ChevronDown, Eye, EyeOff } from 'lucide-react'
-import { useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Check, ChevronDown, Eye, EyeOff } from 'lucide-react'
+import { useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 import './fields.css'
 
 interface FieldProps {
@@ -13,7 +13,15 @@ interface FieldProps {
   error?: string
 }
 
-type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'name' | 'value' | 'onChange'>
+type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'name' | 'value' | 'onChange'> & {
+  ref?: Ref<HTMLInputElement>
+}
+
+/** Kutunun içinde, yazının önünde ve arkasında duranlar. */
+interface Sides {
+  before?: ReactNode
+  after?: ReactNode
+}
 
 export function TextField({
   name,
@@ -25,7 +33,7 @@ export function TextField({
   before,
   after,
   ...input
-}: FieldProps & InputProps & { before?: ReactNode; after?: ReactNode }) {
+}: FieldProps & InputProps & Sides) {
   const message = error || helper
   return (
     <div className="field">
@@ -154,6 +162,106 @@ export function PasswordField(props: FieldProps & InputProps) {
         </button>
       }
     />
+  )
+}
+
+interface DigitProps {
+  /** En çok kaç rakam yazılır. */
+  digits: number
+  /** Kaç rakamda bir ayraç konur. */
+  group?: number
+  separator?: string
+}
+
+/** Yalnız rakam yazılan alan. Ayracı kendisi koyar: "4111 1111", "12/29". */
+export function DigitField({
+  digits,
+  group = digits,
+  separator = '',
+  onChange,
+  ...props
+}: FieldProps & InputProps & Sides & DigitProps) {
+  const input = useRef<HTMLInputElement>(null)
+  const [caret, setCaret] = useState<{ at: number } | null>(null)
+
+  const format = (text: string) => {
+    const numbers = text.replace(/\D/g, '').slice(0, digits)
+    return (numbers.match(new RegExp(`.{1,${group}}`, 'g')) ?? []).join(separator)
+  }
+
+  const change = (text: string) => {
+    // İmleç, solundaki rakamlara göre yerinde kalır; ortadaki rakam düzeltilirken sona atlamaz
+    const before = text.slice(0, input.current?.selectionStart ?? text.length)
+    setCaret({ at: format(before).length })
+    onChange(format(text))
+  }
+
+  useLayoutEffect(() => {
+    if (caret !== null) input.current?.setSelectionRange(caret.at, caret.at)
+  }, [caret])
+
+  return (
+    <TextField
+      {...props}
+      ref={input}
+      inputMode="numeric"
+      autoComplete="off"
+      // Dolu alana yazılan rakam sondakini silmez
+      maxLength={digits + separator.length * (Math.ceil(digits / group) - 1)}
+      onChange={change}
+    />
+  )
+}
+
+/** Kartın arkasındaki 3 hane. Parola alanı değildir; tarayıcı kaydetmeyi önermez. */
+export function CvvField(props: FieldProps & InputProps) {
+  const [visible, setVisible] = useState(false)
+  const Icon = visible ? EyeOff : Eye
+  return (
+    <DigitField
+      {...props}
+      digits={3}
+      className={visible ? undefined : 'input-hidden-text'}
+      after={
+        <button
+          type="button"
+          className="field-icon"
+          onClick={() => setVisible(!visible)}
+          aria-label={visible ? "CVV'yi gizle" : "CVV'yi göster"}
+        >
+          <Icon size={18} aria-hidden />
+        </button>
+      }
+    />
+  )
+}
+
+interface CheckFieldProps extends Pick<FieldProps, 'name' | 'label' | 'error'> {
+  checked: boolean
+  onChange: (checked: boolean) => void
+  ref?: Ref<HTMLInputElement>
+}
+
+/** Onay kutusu; yazısına basınca da işaretlenir. */
+export function CheckField({ name, label, checked, onChange, error, ref }: CheckFieldProps) {
+  return (
+    <div>
+      <label className="check">
+        <input
+          ref={ref}
+          type="checkbox"
+          name={name}
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+          aria-invalid={error !== undefined}
+          aria-describedby={error ? `${name}-message` : undefined}
+          data-testid={`field-${name}`}
+        />
+        <Check size={16} aria-hidden />
+        {label}
+      </label>
+      <FieldMessage name={name} error={error} />
+    </div>
   )
 }
 

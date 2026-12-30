@@ -1,20 +1,29 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router'
+import { createBrowserRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
 import { App } from './App'
 import { StripProvider } from './components/StripProvider'
 import { SessionProvider } from './session/SessionProvider'
 import './styles/theme.css'
 import './styles/base.css'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter>
+// Sayfaların adresleri App'tedir. Ödeme'deki çıkış onayı (`useBlocker`) bu tür yönlendirici ister
+const router = createBrowserRouter([
+  {
+    path: '*',
+    element: (
       <StripProvider>
         <SessionProvider>
           <App />
         </SessionProvider>
       </StripProvider>
-    </BrowserRouter>
+    ),
+  },
+])
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <RouterProvider router={router} />
   </StrictMode>,
 )

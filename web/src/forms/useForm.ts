@@ -12,6 +12,8 @@ interface Request<T> {
   onSuccess: (result: T) => void
   /** Koda özel alan hataları; `undefined` ise backend'in `fieldErrors`'ı yazılır. */
   fieldErrorsOf?: (error: ApiError) => FieldErrors | undefined
+  /** Hatayı sayfa kendisi gösterdiyse `true` döndürür; alan hatası ve şerit çıkmaz. */
+  onError?: (error: AppError) => boolean
   onFieldErrors?: (errors: FieldErrors) => void
   /** Koda özel şerit yazısı. */
   stripText?: (error: ApiError) => string | undefined
@@ -74,6 +76,7 @@ export function useForm() {
   }
 
   const showFailure = <T>(error: AppError, options: Request<T>) => {
+    if (options.onError?.(error)) return
     if (error instanceof ApiError) {
       const fieldErrors = options.fieldErrorsOf?.(error) ?? error.fieldErrors
       if (Object.keys(fieldErrors).length > 0) {
@@ -90,5 +93,5 @@ export function useForm() {
   const clearErrors = (...fields: string[]) =>
     setErrors((current) => Object.fromEntries(Object.entries(current).filter(([field]) => !fields.includes(field))))
 
-  return { formRef, errors, busy, send, clearErrors }
+  return { formRef, errors, busy, send, showFieldErrors, clearErrors }
 }

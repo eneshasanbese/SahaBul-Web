@@ -104,6 +104,55 @@
   gap: 10px;
 }
 
+.input-hidden-text {
+  -webkit-text-security: disc;
+}
+
+.input-hidden-text::placeholder {
+  -webkit-text-security: none;
+}
+
+.check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.check input {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid var(--field-border);
+  border-radius: 6px;
+  appearance: none;
+  cursor: inherit;
+}
+
+.check input:checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.check input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.check svg {
+  position: absolute;
+  left: 3px;
+  color: var(--on-primary);
+  pointer-events: none;
+}
+
+.check input:not(:checked) + svg {
+  visibility: hidden;
+}
+
 .field-prefix {
   padding: 4px 10px 4px 12px;
   border-right: 1.5px solid var(--border);

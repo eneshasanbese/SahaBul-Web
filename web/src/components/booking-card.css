@@ -1,0 +1,71 @@
+.booking-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.booking-card-date {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 58px;
+  border-radius: 12px;
+  background: var(--surface-secondary);
+  line-height: 1.2;
+}
+
+.booking-card-date span {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.booking-card-date strong {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.booking-card-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.booking-card-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.booking-card-title strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.booking-card-title span {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.booking-card-title strong,
+.booking-card-pitch {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.booking-card-pitch {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.booking-card-hour {
+  margin-top: 3px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 600;
+}

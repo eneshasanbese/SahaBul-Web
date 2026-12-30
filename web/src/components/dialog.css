@@ -46,6 +46,13 @@ html:has(.dialog[open]) {
   cursor: pointer;
 }
 
+.confirm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+}
+
 /* Dar ekranda mobil uygulamadaki gibi alttan açılır */
 @media (max-width: 599px) {
   .dialog {

@@ -43,6 +43,11 @@ export function weekdayText(day: string): string {
   return partsOf(day).weekday
 }
 
+/** "Ara" */
+export function monthText(day: string): string {
+  return partsOf(day).month.slice(0, 3)
+}
+
 /** "09:00" */
 export function hourText(hour: number): string {
   return `${String(hour).padStart(2, '0')}:00`

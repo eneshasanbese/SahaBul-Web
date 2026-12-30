@@ -28,14 +28,15 @@ Klasörler `web/src/` içindedir:
 | `routing/` | Adresler, hangi sayfanın hangi role açık olduğu, menüler; sekmeye dönünce yenileme (`useOnReturn`), geri dönünce kaldığı yeri açma (`useRememberedScroll`) |
 | `api/` | `api.get`, `api.post` gibi istekler, hata türleri, sayfa verisini yükleyen `useLoad`, ekrandaki veriyi arka planda yenileyebilen `useLiveLoad`, 20'şer yüklenen liste için `usePagedList` |
 | `session/` | Oturum: `useSession()` açık olan kişiyi, giriş ve çıkışı verir |
-| `forms/` | Alan kuralları (`fieldRules`), formu gönderip hataları alanlara yazan `useForm`, geri sayım (`useCountdown`) |
-| `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü, şerit, sekmeler, pencere (`Dialog`), kart listesi (`PagedList`), saha kartı, fotoğraflar (`PhotoView`), yorum kartı (`ReviewCard`) |
+| `forms/` | Alan kuralları (`fieldRules`, kart için `cardRules`), formu gönderip hataları alanlara yazan `useForm`, geri sayım (`useCountdown`) |
+| `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü, şerit, sekmeler, pencere (`Dialog`), onay penceresi (`ConfirmDialog`), kart listesi (`PagedList`), saha kartı, fotoğraflar (`PhotoView`), yorum kartı (`ReviewCard`), rezervasyon kartı (`BookingCard`) |
 | `format/` | Tarih, saat, para ve puanın yazılışı; tutar okuma; seçilebilen gün ve saatler |
 | `styles/` | Renkler (`theme.css`) ve temel yazı ayarları |
 
 - Renk `theme.css`'teki değişkenden alınır, sayfaya renk kodu yazılmaz. Tema şimdilik tarayıcının temasına uyar; seçimi 3.5'te Hesabım'a eklenir.
 - Giriş gerektiren sayfaya `withReturnTo(paths.login, adres)` ile gidilir; girişten sonra o adres açılır. Giriş, sayfadaki bir pencereden açılıyorsa bağlantıya `state={{ goBack: true }}` de verilir; aynı sayfa geçmişe ikinci kez eklenmez.
 - Alanların `data-testid` adları `field-<alan>`, hatalarınki `error-<alan>`, formun düğmesininki `submit` olur.
+- Sorulmadan çıkılmaması gereken sayfa `useBlocker` ile durdurulur; örneği Ödeme'dedir.
 - Arama, filtre ve sekme gibi seçimler sayfanın adresinde tutulur; yenileyince ve geri dönünce kaybolmaz.
 - Dış siteden kod, stil veya yazı tipi yüklenmez; sayfanın güvenlik başlığı engeller.
 
@@ -54,7 +55,7 @@ Klasörler `web/src/` içindedir:
 | 1.2 | Giriş ve kayıt | 1, 2 | Hepsi | Bitti |
 | 1.3 | Saha arama ve filtreler | 7 | Girişsiz, oyuncu | Bitti |
 | 1.4 | Saha sayfası ve saat seçimi | 8 | Girişsiz, oyuncu | Bitti |
-| 1.5 | Ödeme ve geri sayım | 10 | Oyuncu | Bekliyor |
+| 1.5 | Ödeme ve geri sayım | 10 | Oyuncu | Bitti |
 | 1.6 | Rezervasyonlarım: solda liste, sağda ayrıntı ve iptal | 11, 12 | Oyuncu | Bekliyor |
 | 1.7 | Takvim: saat kapatma ve açma, telefon rezervasyonu | 17 | Sahip, çalışan, yönetici | Bekliyor |
 | 1.8 | İşletme başvuruları: onay ve ret | 22 | Yönetici | Bekliyor |
