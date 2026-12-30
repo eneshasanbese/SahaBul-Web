@@ -95,6 +95,19 @@ Testleri kullanıcı derste anlatır; bu yüzden basit ve okunabilir yazılırla
 - Yalnız yazımı değişen, aynı şeyi sınamaya devam eden testler için sorulmaz.
 - Testlere dokunulan her işin sonunda kısaca yazılır: önceki ve sonraki test sayısı, kaçının geçtiği, kaldırılan veya değişen kontroller. Yoksa "Kaldırılan veya değişen kontrol yok" denir.
 
+## İş sonu mesajı
+
+Bir iş bitince testler çalıştırılır, sonuç yazılır ve durulur; sıradaki işe kullanıcı onaylayınca geçilir. Mesaj sade Türkçedir ve şunları içerir; içeriği olmayan madde için "yok" denir:
+
+1. Agent'ın kendi verdiği kararlar ve nedenleri
+2. Güncellenen doküman ve prompt'lar, neyin değiştiği
+3. Güncellenmesi gerekip henüz güncellenmeyen yerler
+4. Denenmeyen veya açık kalan konular
+5. Kullanıcının yapması gerekenler
+
+- Önemli bir ürün veya teknoloji kararı bu mesajda bildirilmez, işe başlamadan önce sorulur.
+- Commit komutları prompt numarasına göre bölünüp mesajda verilir; komutları kullanıcı çalıştırır.
+
 ## Genel kurallar
 
 - Parola, token, API anahtarı ve bağlantı bilgisi depoya, loga veya sohbete yazılmaz. Yerelde `backend/.env`, yayında Render ve GitHub'ın gizli değerleri kullanılır.
