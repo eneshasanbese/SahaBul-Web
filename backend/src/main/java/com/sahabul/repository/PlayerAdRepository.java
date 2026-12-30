@@ -73,9 +73,14 @@ public interface PlayerAdRepository extends JpaRepository<PlayerAd, Long> {
 	@Query("select a from PlayerAd a where a.id = :id and a.booking.player.id = :playerId")
 	Optional<PlayerAd> lockOwn(Long id, Long playerId);
 
-	/** Rezervasyonun kapanmamış ilanını okur ve transaction bitene kadar kilitler; en çok bir tanedir. */
+	/** İlanı okur ve transaction bitene kadar kilitler. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
-	@Query("select a from PlayerAd a where a.booking.id = :bookingId and a.status <> CLOSED")
-	Optional<PlayerAd> lockNotClosed(Long bookingId);
+	@Query("select a from PlayerAd a where a.id = :id")
+	Optional<PlayerAd> lockById(Long id);
+
+	/** Rezervasyonun kapanmışlar dahil bütün ilanlarını okur ve transaction bitene kadar kilitler. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select a from PlayerAd a where a.booking.id = :bookingId order by a.id")
+	List<PlayerAd> lockOfBooking(Long bookingId);
 
 }

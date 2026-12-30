@@ -20,7 +20,7 @@ public interface IAdService {
 	/** Oyuncunun açtığı bütün ilanlar (FR-73). */
 	PageResponse<AdCardResponse> listOwn(CurrentUser currentUser, PageQuery page);
 
-	/** Kapanmış ilanı yalnız sahibi görür; başkası {@code NOT_FOUND} hatası alır. */
+	/** Kapanmış ilanı yalnız sahibi ve ona istek göndermiş oyuncu görür; başkası {@code NOT_FOUND} hatası alır. */
 	AdDetailResponse detail(CurrentUser currentUser, Long adId);
 
 	/** Oyuncu kendi kesinleşmiş rezervasyonuna ilan açar (FR-48). */

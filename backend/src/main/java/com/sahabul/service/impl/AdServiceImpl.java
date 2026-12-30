@@ -10,15 +10,21 @@ import com.sahabul.dto.ad.AdPositionResponse;
 import com.sahabul.dto.ad.AdRequest;
 import com.sahabul.dto.ad.AdSearchQuery;
 import com.sahabul.dto.ad.BookingAdResponse;
+import com.sahabul.dto.ad.MyJoinRequestResponse;
+import com.sahabul.dto.ad.ParticipantResponse;
+import com.sahabul.dto.ad.PendingJoinRequestResponse;
 import com.sahabul.entity.AdPosition;
 import com.sahabul.entity.Booking;
 import com.sahabul.entity.Business;
 import com.sahabul.entity.District;
+import com.sahabul.entity.JoinRequest;
 import com.sahabul.entity.Pitch;
 import com.sahabul.entity.PlayerAd;
+import com.sahabul.entity.User;
 import com.sahabul.enums.AdCloseReason;
 import com.sahabul.enums.AdStatus;
 import com.sahabul.enums.BookingStatus;
+import com.sahabul.enums.JoinRequestStatus;
 import com.sahabul.exception.BusinessRuleException;
 import com.sahabul.exception.ConflictException;
 import com.sahabul.exception.ErrorCode;
@@ -33,10 +39,12 @@ import com.sahabul.repository.UserRepository;
 import com.sahabul.service.interfaces.IAdClosingService;
 import com.sahabul.service.interfaces.IAdService;
 import com.sahabul.service.schedule.AdRule;
+import com.sahabul.service.schedule.ReviewRule;
 import com.sahabul.util.TurkeyTime;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -110,17 +118,61 @@ public class AdServiceImpl implements IAdService {
 		PlayerAd ad = playerAdRepository.findDetail(adId)
 				.orElseThrow(() -> new NotFoundException(ErrorCode.NOT_FOUND));
 		Booking booking = ad.getBooking();
-		boolean own = booking.getPlayer().getId().equals(currentUser.userId());
-		AdStatus status = AdRule.status(ad, clock.instant());
-		if (!own && status == AdStatus.CLOSED) {
+		User owner = booking.getPlayer();
+		boolean own = owner.getId().equals(currentUser.userId());
+		Instant now = clock.instant();
+		AdStatus status = AdRule.status(ad, now);
+		// İlan sahibinin kendi ilanına isteği olamaz
+		JoinRequest ownRequest = own ? null
+				: joinRequestRepository.findByAdIdAndPlayerId(adId, currentUser.userId()).orElse(null);
+		if (!own && status == AdStatus.CLOSED && ownRequest == null) {
 			throw new NotFoundException(ErrorCode.NOT_FOUND);
 		}
+		List<JoinRequest> requests = own
+				? joinRequestRepository.findOfAd(adId, List.of(JoinRequestStatus.PENDING, JoinRequestStatus.ACCEPTED))
+				: List.of();
 		Pitch pitch = booking.getPitch();
 		Business business = pitch.getBusiness();
 		District district = business.getDistrict();
-		return new AdDetailResponse(adId, own, booking.getPlayer().getFullName(), status, ad.getCloseReason(),
-				business.getName(), pitch.getName(), district.getName(), district.getProvince().getName(),
-				booking.getStartsAt(), ad.getNote(), adPositions.of(List.of(adId)).get(adId));
+		Instant startsAt = booking.getStartsAt();
+		return new AdDetailResponse(adId, own, owner.getFullName(), status, own ? ad.getCloseReason() : null,
+				business.getName(), pitch.getName(), district.getName(), district.getProvince().getName(), startsAt,
+				AdRule.lastHour(startsAt, now), !startsAt.isAfter(now), ReviewRule.matchEnded(startsAt, now),
+				ad.getNote(), adPositions.of(List.of(adId)).get(adId),
+				ownRequest == null ? null : toMyRequest(ownRequest, booking, now),
+				own ? toPendingRequests(requests, now) : null, own ? toParticipants(requests) : null,
+				own ? joinRequestRepository.countByAdId(adId) : null);
+	}
+
+	/** İlan sahibinin telefonu yalnız kabul edilmiş oyuncuya verilir (FR-53). */
+	private MyJoinRequestResponse toMyRequest(JoinRequest request, Booking booking, Instant now) {
+		boolean accepted = request.getStatus() == JoinRequestStatus.ACCEPTED;
+		return new MyJoinRequestResponse(request.getId(), request.getAdPosition().getId(), AdRule.status(request, now),
+				request.getCreatedAt(), booking.getStatus() == BookingStatus.CANCELLED,
+				accepted ? booking.getPlayer().getPhone() : null);
+	}
+
+	/** Süresi geçen ilanın istekleri tabloda beklemede kalsa da düşmüş sayılır ve listelenmez. */
+	private List<PendingJoinRequestResponse> toPendingRequests(List<JoinRequest> requests, Instant now) {
+		List<PendingJoinRequestResponse> pendingRequests = new ArrayList<>();
+		for (JoinRequest request : requests) {
+			if (AdRule.status(request, now) == JoinRequestStatus.PENDING) {
+				pendingRequests.add(new PendingJoinRequestResponse(request.getId(), request.getAdPosition().getId(),
+						request.getPlayer().getFullName()));
+			}
+		}
+		return pendingRequests;
+	}
+
+	private List<ParticipantResponse> toParticipants(List<JoinRequest> requests) {
+		List<ParticipantResponse> participants = new ArrayList<>();
+		for (JoinRequest request : requests) {
+			if (request.getStatus() == JoinRequestStatus.ACCEPTED) {
+				participants.add(new ParticipantResponse(request.getId(), request.getAdPosition().getId(),
+						request.getPlayer().getFullName(), request.getPlayer().getPhone()));
+			}
+		}
+		return participants;
 	}
 
 	@Override

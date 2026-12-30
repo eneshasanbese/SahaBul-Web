@@ -65,7 +65,14 @@ public enum ErrorCode {
 
 	// Oyuncu ilanı
 	AD_ALREADY_OPEN("Bu rezervasyonun zaten açık bir ilanı var.", "uk_player_ads_booking_id", null),
-	AD_WINDOW_CLOSED("Maça 30 dakikadan az kaldığı için ilan açılamaz.");
+	AD_WINDOW_CLOSED("Maça 30 dakikadan az kaldığı için ilan açılamaz."),
+
+	// Katılma isteği
+	ALREADY_REQUESTED("Bu ilana daha önce istek gönderdin.", "uk_join_requests_ad_id_player_id", null),
+	POSITION_FULL("Bu yer az önce doldu. Başka bir satır seç."),
+	JOIN_REQUEST_CHANGED("İsteğin durumu değişti."),
+	AD_CLOSED("İlan kapandığı için oyuncu çıkarılamaz."),
+	LAST_HOUR("Maça 1 saatten az kaldığı için katılım değiştirilemez.");
 
 	private final String detail;
 

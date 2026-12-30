@@ -111,7 +111,16 @@ public class AccessRules {
 				allow(GET, "/api/ads/mine", PLAYER),
 				allow(GET, "/api/ads/{id}", PLAYER),
 				allow(POST, "/api/ads", PLAYER),
-				allow(POST, "/api/ads/{id}/close", PLAYER));
+				allow(POST, "/api/ads/{id}/close", PLAYER),
+
+				// Katılma isteği
+				allow(POST, "/api/ads/{id}/requests", PLAYER),
+				allow(GET, "/api/join-requests", PLAYER),
+				allow(POST, "/api/join-requests/{id}/withdraw", PLAYER),
+				allow(POST, "/api/join-requests/{id}/leave", PLAYER),
+				allow(POST, "/api/join-requests/{id}/accept", PLAYER),
+				allow(POST, "/api/join-requests/{id}/reject", PLAYER),
+				allow(POST, "/api/join-requests/{id}/remove", PLAYER));
 	}
 
 }
