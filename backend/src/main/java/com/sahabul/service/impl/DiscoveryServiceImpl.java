@@ -142,7 +142,7 @@ public class DiscoveryServiceImpl implements IDiscoveryService {
 				business.getAddress(), business.getDistrict().getName(),
 				business.getDistrict().getProvince().getName(), prices, pitchPhotoRepository.findIds(pitchId),
 				rating == null ? null : rating.getAverageRating(), rating == null ? 0 : rating.getReviewCount(),
-				favorite, reviewService.latest(pitch, LATEST_REVIEW_COUNT));
+				favorite, reviewService.latest(currentUser, pitch, LATEST_REVIEW_COUNT));
 	}
 
 	@Override

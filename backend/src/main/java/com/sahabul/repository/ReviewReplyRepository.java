@@ -16,6 +16,10 @@ public interface ReviewReplyRepository extends JpaRepository<ReviewReply, Long> 
 			order by r.createdAt, r.id""")
 	List<ReviewReply> findVisible(Collection<Long> reviewIds);
 
+	/** Cevabın yorumu. Yorum kilitlenmeden cevap okunmasın diye yalnız kimlik döner. */
+	@Query("select r.review.id from ReviewReply r where r.id = :id")
+	Optional<Long> findReviewId(Long id);
+
 	/** Kişinin yorumdaki en yeni kaldırılmamış cevabı. */
 	Optional<ReviewReply> findFirstByReviewIdAndAuthorIdAndRemovedAtIsNullOrderByIdDesc(Long reviewId, Long authorId);
 

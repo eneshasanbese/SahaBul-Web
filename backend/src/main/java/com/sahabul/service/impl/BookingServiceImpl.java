@@ -88,7 +88,7 @@ public class BookingServiceImpl implements IBookingService {
 						|| found.getStatus() == BookingStatus.CANCELLED)
 				.orElseThrow(() -> new NotFoundException(ErrorCode.NOT_FOUND));
 		requireAccess(currentUser, booking);
-		return toDetail(booking, currentUser.role() == UserRole.PLAYER);
+		return toDetail(currentUser, booking);
 	}
 
 	private void requireAccess(CurrentUser currentUser, Booking booking) {
@@ -122,7 +122,8 @@ public class BookingServiceImpl implements IBookingService {
 		return review == null && ReviewRule.canReview(booking, clock.instant());
 	}
 
-	private BookingDetailResponse toDetail(Booking booking, boolean forPlayer) {
+	private BookingDetailResponse toDetail(CurrentUser currentUser, Booking booking) {
+		boolean forPlayer = currentUser.role() == UserRole.PLAYER;
 		Pitch pitch = booking.getPitch();
 		Business business = pitch.getBusiness();
 		District district = business.getDistrict();
@@ -140,7 +141,7 @@ public class BookingServiceImpl implements IBookingService {
 				district.getName(), district.getProvince().getName(), business.getAddress(), started, ended,
 				cancellable, forPlayer ? null : customer(booking), cancellation(booking, forPlayer),
 				forPlayer ? refund(booking) : null,
-				forPlayer && isVisible(review) ? reviewService.toResponse(review) : null,
+				forPlayer && isVisible(review) ? reviewService.toResponse(currentUser, review) : null,
 				forPlayer && isReviewable(booking, review), ad, adAllowed);
 	}
 

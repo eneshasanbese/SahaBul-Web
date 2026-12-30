@@ -14,6 +14,9 @@ public interface IBusinessAccessService {
 	/** Saha yoksa {@code NOT_FOUND}, başka işletmeninse {@code ACCESS_DENIED} hatası verir. */
 	void requirePitch(CurrentUser currentUser, Long pitchId);
 
+	/** {@link #requirePitch}'in hata vermeyen hâli. Sahip ve çalışan dışındaki rolde {@code false}'tur. */
+	boolean canManage(CurrentUser currentUser, Long pitchId);
+
 	/** {@link #businessId} gibi; çalışanın sahibi askıdaysa da işletmeyi döndürür (FR-70). */
 	Long calendarBusinessId(CurrentUser currentUser);
 

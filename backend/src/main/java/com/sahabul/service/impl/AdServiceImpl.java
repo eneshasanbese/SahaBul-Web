@@ -32,6 +32,7 @@ import com.sahabul.exception.NotFoundException;
 import com.sahabul.exception.UnauthorizedException;
 import com.sahabul.repository.AdPositionRepository;
 import com.sahabul.repository.BookingRepository;
+import com.sahabul.repository.ComplaintRepository;
 import com.sahabul.repository.JoinRequestRepository;
 import com.sahabul.repository.JoinRequestRepository.RequestCount;
 import com.sahabul.repository.PlayerAdRepository;
@@ -71,6 +72,8 @@ public class AdServiceImpl implements IAdService {
 	private final JoinRequestRepository joinRequestRepository;
 
 	private final BookingRepository bookingRepository;
+
+	private final ComplaintRepository complaintRepository;
 
 	private final UserRepository userRepository;
 
@@ -131,6 +134,7 @@ public class AdServiceImpl implements IAdService {
 		List<JoinRequest> requests = own
 				? joinRequestRepository.findOfAd(adId, List.of(JoinRequestStatus.PENDING, JoinRequestStatus.ACCEPTED))
 				: List.of();
+		boolean complained = !own && complaintRepository.existsByReporterIdAndAdId(currentUser.userId(), adId);
 		Pitch pitch = booking.getPitch();
 		Business business = pitch.getBusiness();
 		District district = business.getDistrict();
@@ -141,7 +145,8 @@ public class AdServiceImpl implements IAdService {
 				ad.getNote(), adPositions.of(List.of(adId)).get(adId),
 				ownRequest == null ? null : toMyRequest(ownRequest, booking, now),
 				own ? toPendingRequests(requests, now) : null, own ? toParticipants(requests) : null,
-				own ? joinRequestRepository.countByAdId(adId) : null);
+				own ? joinRequestRepository.countByAdId(adId) : null,
+				!complained && ComplaintRule.allows(currentUser, ad), complained);
 	}
 
 	/** İlan sahibinin telefonu yalnız kabul edilmiş oyuncuya verilir (FR-53). */
@@ -230,6 +235,11 @@ public class AdServiceImpl implements IAdService {
 			adClosingService.close(ad, AdCloseReason.OWNER);
 		}
 		return detail(currentUser, adId);
+	}
+
+	@Override
+	public AdCardResponse card(PlayerAd ad) {
+		return toCard(ad, clock.instant(), null, adPositions.of(List.of(ad.getId())).get(ad.getId()));
 	}
 
 	@Override

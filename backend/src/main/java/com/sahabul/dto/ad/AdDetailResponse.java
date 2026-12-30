@@ -15,10 +15,12 @@ import java.util.List;
  * @param requests cevap bekleyen istekler, geliş sırasıyla; ilan sahibi değilse {@code null}
  * @param participants kabul edilmiş oyuncular; ilan sahibi değilse {@code null}
  * @param totalRequestCount ilana gelmiş bütün istekler; ilan sahibi değilse {@code null}
+ * @param complainable soran oyuncu ilanı şu an şikâyet edebilir mi
+ * @param complained soran oyuncu ilanı şikâyet etmiş mi
  */
 public record AdDetailResponse(Long id, boolean own, String ownerName, AdStatus status, AdCloseReason closeReason,
 		String businessName, String pitchName, String districtName, String provinceName, Instant startsAt,
 		boolean lastHour, boolean started, boolean ended, String note, List<AdPositionResponse> positions,
 		MyJoinRequestResponse myRequest, List<PendingJoinRequestResponse> requests,
-		List<ParticipantResponse> participants, Long totalRequestCount) {
+		List<ParticipantResponse> participants, Long totalRequestCount, boolean complainable, boolean complained) {
 }

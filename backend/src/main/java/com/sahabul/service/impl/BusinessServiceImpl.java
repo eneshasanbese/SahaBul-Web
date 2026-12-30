@@ -75,8 +75,9 @@ public class BusinessServiceImpl implements IBusinessService {
 		return toResponse(business);
 	}
 
+	/** {@code IBusinessAccessService.canManage} bu hatayı yakalar; hata çağıranın transaction'ını geri aldırmaz. */
 	@Override
-	@Transactional(readOnly = true)
+	@Transactional(readOnly = true, noRollbackFor = ForbiddenException.class)
 	public Long approvedBusinessId(Long ownerId) {
 		return findApproved(ownerId).getId();
 	}

@@ -135,7 +135,17 @@ public class AccessRules {
 				// Kullanıcı yönetimi
 				allow(GET, "/api/admin/users", ADMIN),
 				allow(POST, "/api/admin/users/{id}/suspend", ADMIN),
-				allow(POST, "/api/admin/users/{id}/reactivate", ADMIN));
+				allow(POST, "/api/admin/users/{id}/reactivate", ADMIN),
+
+				// Şikâyet
+				allow(POST, "/api/reviews/{id}/complaints", PLAYER, OWNER, EMPLOYEE),
+				allow(POST, "/api/replies/{id}/complaints", PLAYER, OWNER, EMPLOYEE),
+				allow(POST, "/api/ads/{id}/complaints", PLAYER),
+				allow(GET, "/api/admin/complaints", ADMIN),
+				allow(GET, "/api/admin/complaints/pending-count", ADMIN),
+				allow(GET, "/api/admin/complaints/{id}", ADMIN),
+				allow(POST, "/api/admin/complaints/{id}/reject", ADMIN),
+				allow(POST, "/api/admin/complaints/{id}/remove-content", ADMIN));
 	}
 
 }

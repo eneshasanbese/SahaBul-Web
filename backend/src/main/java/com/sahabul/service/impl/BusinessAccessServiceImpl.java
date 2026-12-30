@@ -43,6 +43,21 @@ public class BusinessAccessServiceImpl implements IBusinessAccessService {
 		requireSameBusiness(businessId(currentUser), pitchId);
 	}
 
+	/** {@link #requirePitch} bu sınıftan çağrılır; başka bean'den geçen hata, yakalansa da transaction'ı bozardı. */
+	@Override
+	@Transactional(readOnly = true)
+	public boolean canManage(CurrentUser currentUser, Long pitchId) {
+		if (currentUser.role() != UserRole.OWNER && currentUser.role() != UserRole.EMPLOYEE) {
+			return false;
+		}
+		try {
+			requirePitch(currentUser, pitchId);
+			return true;
+		} catch (ForbiddenException exception) {
+			return false;
+		}
+	}
+
 	@Override
 	@Transactional(readOnly = true)
 	public Long calendarBusinessId(CurrentUser currentUser) {

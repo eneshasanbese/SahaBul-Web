@@ -55,4 +55,9 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 	@Query("select r from Review r where r.id = :id and r.removedAt is null")
 	Optional<Review> lockVisible(Long id);
 
+	/** {@link #lockVisible} gibi; kaldırılmış yorumu da döndürür. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select r from Review r where r.id = :id")
+	Optional<Review> lockById(Long id);
+
 }

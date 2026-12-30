@@ -8,6 +8,7 @@ import com.sahabul.dto.ad.AdDetailResponse;
 import com.sahabul.dto.ad.AdRequest;
 import com.sahabul.dto.ad.AdSearchQuery;
 import com.sahabul.dto.ad.BookingAdResponse;
+import com.sahabul.entity.PlayerAd;
 import java.util.Collection;
 import java.util.Map;
 
@@ -28,6 +29,11 @@ public interface IAdService {
 
 	/** Oyuncu kendi ilanını kapatır. Zaten kapanmış ilanda hiçbir şey değişmez. */
 	AdDetailResponse close(CurrentUser currentUser, Long adId);
+
+	/**
+	 * İlanın kartı; kapanmış ilanda da döner. İlanın rezervasyonu, sahası, işletmesi ve ilçesi okunmuş olmalıdır.
+	 */
+	AdCardResponse card(PlayerAd ad);
 
 	/** Verilen rezervasyonlardan açık veya dolmuş ilanı olanlar; anahtar rezervasyonun kimliğidir. */
 	Map<Long, BookingAdResponse> activeAds(Collection<Long> bookingIds);

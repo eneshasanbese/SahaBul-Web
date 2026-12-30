@@ -12,6 +12,8 @@ import com.sahabul.entity.ReviewReply;
 import com.sahabul.enums.UserRole;
 import com.sahabul.exception.ErrorCode;
 import com.sahabul.exception.NotFoundException;
+import com.sahabul.repository.ComplaintRepository;
+import com.sahabul.repository.ComplaintRepository.ComplainedContent;
 import com.sahabul.repository.PitchRepository;
 import com.sahabul.repository.ReviewReplyRepository;
 import com.sahabul.repository.ReviewRepository;
@@ -21,8 +23,10 @@ import com.sahabul.service.interfaces.IPitchVisibilityService;
 import com.sahabul.service.interfaces.IReviewService;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -45,6 +49,8 @@ public class ReviewServiceImpl implements IReviewService {
 
 	private final ReviewReplyRepository reviewReplyRepository;
 
+	private final ComplaintRepository complaintRepository;
+
 	@Override
 	public PitchReviewsResponse list(CurrentUser currentUser, Long pitchId, PageQuery page) {
 		Pitch pitch = pitchRepository.findWithBusiness(List.of(pitchId)).stream().findFirst()
@@ -54,20 +60,21 @@ public class ReviewServiceImpl implements IReviewService {
 		}
 		Rating rating = reviewRepository.ratings(List.of(pitchId)).stream().findFirst().orElse(null);
 		Page<Review> reviews = reviewRepository.findVisible(pitchId, page.toPageable());
-		PageResponse<ReviewResponse> items = PageResponse.of(new PageImpl<>(toResponses(reviews.getContent(), pitch),
-				page.toPageable(), reviews.getTotalElements()));
+		PageResponse<ReviewResponse> items = PageResponse.of(new PageImpl<>(
+				toResponses(currentUser, reviews.getContent(), pitch), page.toPageable(), reviews.getTotalElements()));
 		return new PitchReviewsResponse(pitch.getBusiness().getName(), pitch.getName(),
 				rating == null ? null : rating.getAverageRating(), rating == null ? 0 : rating.getReviewCount(), items);
 	}
 
 	@Override
-	public List<ReviewResponse> latest(Pitch pitch, int count) {
-		return toResponses(reviewRepository.findVisible(pitch.getId(), PageRequest.of(0, count)).getContent(), pitch);
+	public List<ReviewResponse> latest(CurrentUser currentUser, Pitch pitch, int count) {
+		Page<Review> reviews = reviewRepository.findVisible(pitch.getId(), PageRequest.of(0, count));
+		return toResponses(currentUser, reviews.getContent(), pitch);
 	}
 
 	@Override
-	public ReviewResponse toResponse(Review review) {
-		return toResponses(List.of(review), review.getBooking().getPitch()).getFirst();
+	public ReviewResponse toResponse(CurrentUser currentUser, Review review) {
+		return toResponses(currentUser, List.of(review), review.getBooking().getPitch()).getFirst();
 	}
 
 	/** Sahip ve çalışan dışındakiler için görünmeyen saha yok sayılır. */
@@ -78,21 +85,48 @@ public class ReviewServiceImpl implements IReviewService {
 		businessAccessService.requirePitch(currentUser, pitchId);
 	}
 
-	/** Cevaplar bütün yorumlar için tek sorguyla okunur. */
-	private List<ReviewResponse> toResponses(List<Review> reviews, Pitch pitch) {
-		String businessName = pitch.getBusiness().getName();
+	/** Cevaplar ve kişinin şikâyetleri bütün yorumlar için birer sorguyla okunur. */
+	private List<ReviewResponse> toResponses(CurrentUser currentUser, List<Review> reviews, Pitch pitch) {
+		List<Long> reviewIds = reviews.stream().map(Review::getId).toList();
+		boolean canReach = canReach(currentUser, pitch);
+		Set<Long> complainedReviews = new HashSet<>();
+		Set<Long> complainedReplies = new HashSet<>();
+		if (currentUser != null) {
+			for (ComplainedContent complained : complaintRepository.findOwn(currentUser.userId(), reviewIds)) {
+				complainedReviews.add(complained.getReviewId());
+				complainedReplies.add(complained.getReplyId());
+			}
+		}
+
 		Map<Long, List<ReviewReplyResponse>> replies = new HashMap<>();
-		for (ReviewReply reply : reviewReplyRepository.findVisible(reviews.stream().map(Review::getId).toList())) {
-			String authorName = reply.isBusinessReply() ? businessName : reply.getAuthor().getFullName();
+		for (ReviewReply reply : reviewReplyRepository.findVisible(reviewIds)) {
+			String authorName = reply.isBusinessReply() ? pitch.getBusiness().getName()
+					: reply.getAuthor().getFullName();
+			boolean complained = complainedReplies.contains(reply.getId());
+			boolean complainable = canReach && !complained && ComplaintRule.allows(currentUser, reply);
 			replies.computeIfAbsent(reply.getReview().getId(), reviewId -> new ArrayList<>())
 					.add(new ReviewReplyResponse(reply.getId(), authorName, reply.isBusinessReply(),
-							reply.getCreatedAt(), reply.getText()));
+							reply.getCreatedAt(), reply.getText(), complainable, complained));
 		}
-		return reviews.stream()
-				.map(review -> new ReviewResponse(review.getId(), review.getBooking().getPlayer().getFullName(),
-						review.getCreatedAt(), review.getRating(), review.getComment(),
-						replies.getOrDefault(review.getId(), List.of())))
-				.toList();
+
+		List<ReviewResponse> responses = new ArrayList<>();
+		for (Review review : reviews) {
+			boolean complained = complainedReviews.contains(review.getId());
+			boolean complainable = canReach && !complained && ComplaintRule.allows(currentUser, review);
+			responses.add(new ReviewResponse(review.getId(), review.getBooking().getPlayer().getFullName(),
+					review.getCreatedAt(), review.getRating(), review.getComment(), complainable, complained,
+					replies.getOrDefault(review.getId(), List.of())));
+		}
+		return responses;
+	}
+
+	/** Kişi bu sahanın yorumlarını şikâyet edebilecek biri mi? {@code IComplaintService} de aynı koşula bakar. */
+	private boolean canReach(CurrentUser currentUser, Pitch pitch) {
+		if (currentUser == null) {
+			return false;
+		}
+		return currentUser.role() == UserRole.PLAYER ? pitchVisibilityService.isVisible(pitch)
+				: businessAccessService.canManage(currentUser, pitch.getId());
 	}
 
 }

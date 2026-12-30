@@ -98,7 +98,7 @@ public class ReviewWritingServiceImpl implements IReviewWritingService {
 		if (!isLastReply(currentUser, reviewId, request.text())) {
 			saveReply(currentUser, review, request.text());
 		}
-		return reviewService.toResponse(review);
+		return reviewService.toResponse(currentUser, review);
 	}
 
 	private boolean isLastReply(CurrentUser currentUser, Long reviewId, String text) {

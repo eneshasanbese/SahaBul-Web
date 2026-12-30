@@ -84,7 +84,10 @@ public enum ErrorCode {
 	POSITION_FULL("Bu yer az önce doldu. Başka bir satır seç."),
 	JOIN_REQUEST_CHANGED("İsteğin durumu değişti."),
 	AD_CLOSED("İlan kapandığı için oyuncu çıkarılamaz."),
-	LAST_HOUR("Maça 1 saatten az kaldığı için katılım değiştirilemez.");
+	LAST_HOUR("Maça 1 saatten az kaldığı için katılım değiştirilemez."),
+
+	// Şikâyet
+	COMPLAINT_ALREADY_RESOLVED("Bu şikâyet zaten sonuçlanmış.");
 
 	private final String detail;
 
