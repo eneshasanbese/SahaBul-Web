@@ -105,15 +105,15 @@ public class FakeMailService implements IMailService {
 		return last;
 	}
 
-	/** Bu adrese giden son e-postadaki 6 haneli kod. */
+	/** Bu adrese giden son e-postadaki 6 haneli kod; metindeki başka bir sayıyla karışmaz. */
 	public String lastCodeFor(String email) {
 		return codeIn(lastFor(email));
 	}
 
 	private String codeIn(SentMail mail) {
-		Matcher matcher = Pattern.compile("[0-9]{6}").matcher(mail.text());
+		Matcher matcher = Pattern.compile("kodun: ([0-9]{6})").matcher(mail.text());
 		matcher.find();
-		return matcher.group();
+		return matcher.group(1);
 	}
 
 	private void waitForGate() {
