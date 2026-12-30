@@ -20,10 +20,11 @@ concurrency:
   group: pipeline
   cancel-in-progress: false
 
-# "needs" sırayı kurar: bir aşama düşerse ondan sonrakiler hiç başlamaz
+# "needs" sırayı kurar: her aşama bir öncekini bekler, biri düşerse ondan sonrakiler hiç başlamaz.
+# E2E ve AI Agent aşamaları ilk testleriyle birlikte integration ile deploy arasına eklenir (WEB-PLAN 2.3 ve 2.5).
 jobs:
-  web:
-    name: Web arayüzünün derlenmesi
+  build:
+    name: 1. Build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -37,11 +38,12 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - name: Tür hatası var mı bak ve derle
+      - name: Web arayüzünde tür hatası var mı bak ve derle
         run: npm run build
 
   unit:
-    name: 1. Unit testleri
+    name: 2. Unit testleri
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -67,8 +69,8 @@ jobs:
           path: backend/target/surefire-reports/
 
   integration:
-    name: 2. Integration testleri
-    needs: [web, unit]
+    name: 3. Integration testleri
+    needs: unit
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -95,7 +97,7 @@ jobs:
           path: backend/target/surefire-reports/
 
   deploy:
-    name: 3. Yayın
+    name: 4. Deploy
     needs: integration
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
