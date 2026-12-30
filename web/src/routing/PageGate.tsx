@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode } from 'react'
-import { Navigate, useLocation } from 'react-router'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router'
 import { useSession } from '../session/SessionProvider'
 import { pathAfterLogin, paths, withReturnTo, type Page } from './pages'
 import { visitorOf } from './visitor'
@@ -19,6 +19,22 @@ export function PageGate({ page, children }: { page: Page; children: ReactNode }
   if (visitor === 'guest') {
     return <Navigate to={withReturnTo(paths.login, location.pathname + location.search)} replace />
   }
+  if (location.state?.goBack) return <GoBack />
   const returnTo = new URLSearchParams(location.search).get('returnTo')
   return <Navigate to={pathAfterLogin(visitor, returnTo)} replace />
+}
+
+/**
+ * Giriş, kişinin bulunduğu sayfadaki bir pencereden açıldıysa (`state: { goBack: true }`) o sayfaya geri dönülür;
+ * aynı sayfa tarayıcı geçmişine ikinci kez eklenmez.
+ */
+function GoBack() {
+  const navigate = useNavigate()
+  const done = useRef(false)
+  useEffect(() => {
+    if (done.current) return
+    done.current = true
+    void navigate(-1)
+  }, [])
+  return null
 }

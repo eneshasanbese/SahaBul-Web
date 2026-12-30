@@ -144,13 +144,6 @@
   background: var(--primary);
 }
 
-.auth-info {
-  padding: 11px 13px;
-  border-radius: 10px;
-  background: var(--info-box);
-  font-size: 13.5px;
-}
-
 .auth-text {
   overflow-wrap: anywhere;
   font-size: 14.5px;

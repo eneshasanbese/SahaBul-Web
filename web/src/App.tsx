@@ -5,6 +5,7 @@ import { LoginPage } from './pages/account/LoginPage'
 import { RegisterPage } from './pages/account/RegisterPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { PitchPage } from './pages/pitch/PitchPage'
 import { SearchPage } from './pages/search/SearchPage'
 import { homePaths, pages, paths } from './routing/pages'
 import { PageGate } from './routing/PageGate'
@@ -16,6 +17,7 @@ const contents: Record<string, ReactNode> = {
   [paths.login]: <LoginPage />,
   [paths.register]: <RegisterPage />,
   [paths.pitches]: <SearchPage />,
+  [paths.pitch]: <PitchPage />,
 }
 
 export function App() {

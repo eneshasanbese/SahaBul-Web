@@ -24,6 +24,11 @@ export class ApiError extends Error {
 
 export type AppError = ConnectionError | ServerError | ApiError
 
+/** Aranan kayıt yok veya bu kişiye görünmüyor. */
+export function isNotFound(error: AppError): boolean {
+  return error instanceof ApiError && error.code === 'NOT_FOUND'
+}
+
 /** Hatanın şeritte ve pencerede yazan kısa hâli; tanınmayan hata sunucu hatası gibi yazılır. */
 export function shortErrorText(error: AppError): string {
   return error instanceof ConnectionError ? 'Bağlantı kurulamadı.' : 'Bir sorun oluştu.'

@@ -188,7 +188,7 @@ export function RegisterPage() {
           error={errors.password}
         />
         {role === 'OWNER' && (
-          <p className="auth-info">İşletme bilgilerini kayıttan sonra başvuru formunda yazarsın.</p>
+          <p className="info-box">İşletme bilgilerini kayıttan sonra başvuru formunda yazarsın.</p>
         )}
         <Button type="submit" busy={busy} data-testid="submit">
           Devam et

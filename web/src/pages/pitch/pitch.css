@@ -1,0 +1,427 @@
+/* Geniş ekranda saatler sağda sabit durur; dar ekranda fiyatlarla yorumların arasındadır */
+.pitch-page {
+  display: grid;
+  grid-template-areas:
+    'about booking'
+    'reviews booking';
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 22px 24px;
+}
+
+.pitch-about,
+.pitch-reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+
+.pitch-about {
+  grid-area: about;
+}
+
+.pitch-reviews {
+  grid-area: reviews;
+}
+
+.pitch-about > .section-title {
+  margin-top: 9px;
+}
+
+.pitch-back {
+  top: 14px;
+  left: 14px;
+}
+
+.pitch-favorite {
+  top: 14px;
+  right: 14px;
+  color: var(--link);
+}
+
+/* Hata ve "yayında değil" görünümünde de geri dönülebilir */
+.pitch-status {
+  position: relative;
+}
+
+.pitch-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.pitch-subtitle {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.pitch-note {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.pitch-rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.pitch-rating a {
+  font-weight: 600;
+}
+
+.pitch-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pitch-features li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.pitch-description {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.pitch-address > * {
+  display: flex;
+  gap: 11px;
+  padding: 12px 14px;
+}
+
+.pitch-address svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.pitch-address address {
+  min-width: 0;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+.pitch-address a {
+  align-items: center;
+  min-height: 48px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 14px 14px;
+  color: var(--text);
+}
+
+.pitch-address a:hover {
+  background: var(--surface-secondary);
+}
+
+.pitch-address a span {
+  flex: 1;
+}
+
+.pitch-prices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  overflow: hidden;
+  margin: 0;
+  background: var(--border);
+}
+
+.pitch-prices > div {
+  padding: 10px 14px;
+  background: var(--surface);
+}
+
+.pitch-prices dt {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.pitch-prices dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pitch-price-note {
+  margin-top: 8px;
+}
+
+.pitch-all-reviews {
+  align-self: center;
+  padding: 11px 4px;
+  font-weight: 600;
+}
+
+.pitch-booking {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  grid-area: booking;
+  flex-direction: column;
+  align-self: start;
+  max-height: calc(100dvh - 112px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.slot-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  overflow-y: auto;
+  min-width: 0;
+  padding: 16px;
+}
+
+.day-picker {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.day-box {
+  display: flex;
+  flex: 0 0 50px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 58px;
+  padding: 0;
+  border: 1.5px solid var(--field-border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.day-box span {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.day-box strong {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.day-box[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.day-box[aria-pressed='true'] > * {
+  color: var(--on-primary);
+}
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.slot-box {
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--field-border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.day-box:not(:disabled, [aria-pressed='true']):hover,
+.slot-box:not(:disabled, [aria-pressed='true']):hover {
+  border-color: var(--link);
+}
+
+.slot-box[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.slot-taken {
+  border-color: transparent;
+  background: var(--surface-secondary);
+  color: var(--hint);
+  font-weight: 500;
+  text-decoration: line-through;
+}
+
+.day-box:disabled,
+.slot-box:disabled {
+  cursor: default;
+}
+
+.slot-legend {
+  display: flex;
+  gap: 14px;
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.slot-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.slot-legend span::before {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  content: '';
+}
+
+.legend-free::before {
+  border: 1.5px solid var(--field-border);
+  background: var(--surface);
+}
+
+.legend-taken::before {
+  background: var(--surface-secondary);
+}
+
+.legend-selected::before {
+  background: var(--primary);
+}
+
+.slots-placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: var(--text-muted);
+}
+
+.selection-bar {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.selection-text {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.selection-text span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.selection-text strong {
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.selection-bar .button {
+  width: 100%;
+}
+
+.selection-error {
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.login-dialog-text {
+  margin-bottom: 16px;
+}
+
+.dialog .button {
+  width: 100%;
+}
+
+.login-dialog-register {
+  margin-top: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.login-dialog-register a {
+  font-weight: 600;
+}
+
+/* Şerit, sağdaki "Saati ayır" düğmesini kapatmaz */
+@media (min-width: 900px) {
+  body:has(.selection-bar) .strip-area {
+    right: 408px;
+  }
+}
+
+@media (max-width: 899px) {
+  .pitch-page {
+    grid-template-areas: 'about' 'booking' 'reviews';
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pitch-booking {
+    position: static;
+    max-height: none;
+    border: 0;
+    background: none;
+  }
+
+  .slot-picker {
+    overflow: visible;
+    padding: 0;
+  }
+
+  /* Günler ekranın kenarına kadar uzanır ve yana kayar */
+  .day-picker {
+    display: flex;
+    overflow-x: auto;
+    margin: -4px -18px;
+    padding: 4px 18px;
+    scrollbar-width: none;
+  }
+
+  .slot-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .selection-bar {
+    position: fixed;
+    inset: auto 0 var(--menu-height);
+    z-index: 9;
+    padding: 12px 18px 14px;
+    background: var(--surface);
+  }
+
+  /* Son yorum seçim çubuğunun altında kalmaz, şerit çubuğun üstünde çıkar */
+  .pitch-page:has(.selection-bar) {
+    padding-bottom: 116px;
+  }
+
+  body:has(.selection-bar) .strip-area {
+    bottom: calc(var(--menu-height) + 128px);
+  }
+}

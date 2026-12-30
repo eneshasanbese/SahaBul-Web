@@ -1,5 +1,6 @@
 import type { Province } from '../../api/provinces'
 import { hourText, money, moneyRange, shortDate } from '../../format/formats'
+import { isDay } from '../../format/hourOptions'
 
 /** Aramada seçilen filtreler; seçilmeyen `null`'dır (FR-22). */
 export interface PitchFilter {
@@ -92,9 +93,4 @@ function priceText(min: number | null, max: number | null): string {
 
 function numberOf(text: string | null, format: RegExp): number | null {
   return text !== null && format.test(text) ? Number(text) : null
-}
-
-function isDay(text: string): boolean {
-  const time = /^\d{4}-\d{2}-\d{2}$/.test(text) ? Date.parse(`${text}T00:00:00Z`) : NaN
-  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(text)
 }

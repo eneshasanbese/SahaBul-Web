@@ -12,10 +12,38 @@ export function hasStarted(day: string, hour: number): boolean {
 
 /** Bugün ve sonraki 14 gün; hiç saati kalmayan bugün listede yoktur. */
 export function selectableDays(): string[] {
-  const now = Date.now() + TURKEY_OFFSET_MS
-  return Array.from({ length: DAYS_AHEAD + 1 }, (_, index) =>
-    new Date(now + index * DAY_MS).toISOString().slice(0, 10),
-  ).filter((day) => !hasStarted(day, 23))
+  return daysFrom(turkeyToday()).filter((day) => !hasStarted(day, 23))
+}
+
+/** Verilen gün ve sonraki 14 gün. */
+export function daysFrom(today: string): string[] {
+  const first = Date.parse(`${today}T00:00:00Z`)
+  return Array.from({ length: DAYS_AHEAD + 1 }, (_, index) => dayOf(first + index * DAY_MS))
+}
+
+/** Türkiye'de şu anki gün. */
+export function turkeyToday(): string {
+  return dayOf(Date.now() + TURKEY_OFFSET_MS)
+}
+
+/** Backend'den gelen anın Türkiye'deki günü. */
+export function turkeyDay(instant: string): string {
+  return dayOf(Date.parse(instant) + TURKEY_OFFSET_MS)
+}
+
+/** Backend'den gelen anın Türkiye'deki saati. */
+export function turkeyHour(instant: string): number {
+  return new Date(Date.parse(instant) + TURKEY_OFFSET_MS).getUTCHours()
+}
+
+/** Metin "2026-12-26" biçiminde, takvimde olan bir gün mü? */
+export function isDay(text: string): boolean {
+  const time = /^\d{4}-\d{2}-\d{2}$/.test(text) ? Date.parse(`${text}T00:00:00Z`) : NaN
+  return !Number.isNaN(time) && dayOf(time) === text
+}
+
+function dayOf(time: number): string {
+  return new Date(time).toISOString().slice(0, 10)
 }
 
 /** Günün başlamamış saatleri; gün seçilmediyse bütün saatler. */

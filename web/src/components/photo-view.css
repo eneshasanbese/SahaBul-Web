@@ -1,0 +1,101 @@
+.photo-view {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  height: 340px;
+  border-radius: 14px;
+  background: var(--surface-secondary);
+}
+
+.photo-view-list {
+  display: flex;
+  overflow-x: auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.photo-view-list li {
+  display: grid;
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.photo-view-list img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.photo-view-empty {
+  place-self: center;
+  color: var(--hint);
+}
+
+.round-button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.photo-view-previous,
+.photo-view-next {
+  top: calc(50% - 19px);
+}
+
+.photo-view-previous {
+  left: 14px;
+}
+
+.photo-view-next {
+  right: 14px;
+}
+
+.photo-view-dots {
+  position: absolute;
+  inset: auto 0 10px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.photo-view-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 50%);
+}
+
+.photo-view-dots .photo-view-dot-shown {
+  background: #fff;
+}
+
+@media (max-width: 899px) {
+  .photo-view {
+    height: 230px;
+  }
+}
+
+/* Parmakla kaydırılan ekranda ok gerekmez */
+@media (hover: none) {
+  .photo-view-previous,
+  .photo-view-next {
+    display: none;
+  }
+}

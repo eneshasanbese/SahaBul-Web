@@ -25,6 +25,7 @@ export const paths = {
   employees: '/account/employees',
   notifications: '/notifications',
   pitches: '/pitches',
+  pitch: '/pitches/:pitchId',
   bookings: '/bookings',
   ads: '/ads',
   business: '/business',
@@ -63,7 +64,7 @@ export const pages: Page[] = [
     visitors: ['player', 'pendingOwner', 'owner', 'employee'],
   },
   { screen: 7, title: 'Sahalar', path: paths.pitches, visitors: ['guest', 'player'] },
-  { screen: 8, title: 'Saha', path: '/pitches/:pitchId', visitors: ['guest', 'player'] },
+  { screen: 8, title: 'Saha', path: paths.pitch, visitors: ['guest', 'player'] },
   {
     screen: 9,
     title: 'Saha yorumları',

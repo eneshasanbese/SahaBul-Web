@@ -31,9 +31,26 @@ export function shortDate(day: string): string {
   return `${weekday} ${date} ${month.slice(0, 3)}`
 }
 
+/** "20 Aralık"; bu yıl değilse "20 Aralık 2025" */
+export function dateText(day: string, today: string): string {
+  const { date, month } = partsOf(day)
+  const year = day.slice(0, 4)
+  return year === today.slice(0, 4) ? `${date} ${month}` : `${date} ${month} ${year}`
+}
+
+/** "Cmt" */
+export function weekdayText(day: string): string {
+  return partsOf(day).weekday
+}
+
 /** "09:00" */
 export function hourText(hour: number): string {
   return `${String(hour).padStart(2, '0')}:00`
+}
+
+/** `hour` ile başlayan bir saat: "21:00–22:00", "23:00–00:00" */
+export function hourRange(hour: number): string {
+  return `${hourText(hour)}–${hourText((hour + 1) % 24)}`
 }
 
 /** "1.500 TL", "1.250,50 TL" */
