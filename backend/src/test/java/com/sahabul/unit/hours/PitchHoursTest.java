@@ -103,6 +103,15 @@ class PitchHoursTest {
 		assertThat(slots.get(2)).isEqualTo(new OpenSlot(TurkeyTime.at(MONDAY, 16), 16, MONDAY, MONDAY));
 	}
 
+	@Test
+	@DisplayName("İlk gün, en eski çalışma saatinin başladığı gündür; saat girilmemişse yoktur (FR-59)")
+	void findsFirstDay() {
+		PitchHours hours = new PitchHours(everyDay(16, 2, MONDAY)).with(everyDay(10, 20, FIRST_DAY));
+
+		assertThat(hours.firstDay()).contains(FIRST_DAY);
+		assertThat(new PitchHours(List.of()).firstDay()).isEmpty();
+	}
+
 	// Saatlerin değişmesi
 
 	@Test
