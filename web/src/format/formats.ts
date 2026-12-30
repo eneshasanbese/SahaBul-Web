@@ -24,6 +24,7 @@ const MONTHS = [
 /** Sayının okunuşuna uyan "-da" eki: son hanesine, o 0 ise onlar basamağına göre. */
 const AT_ONES = ['', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da']
 const AT_TENS = ['', 'da', 'de', 'da', 'ta', 'de']
+const MONTHS_AT = ['ta', 'ta', 'ta', 'da', 'ta', 'da', 'da', 'ta', 'de', 'de', 'da', 'ta']
 
 const whole = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 })
 const withKurus = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -45,6 +46,13 @@ export function dateText(day: string, today: string): string {
   const { date, month } = partsOf(day)
   const year = day.slice(0, 4)
   return year === today.slice(0, 4) ? `${date} ${month}` : `${date} ${month} ${year}`
+}
+
+/** "22 Aralık'ta"; bu yıl değilse "20 Aralık 2025'te" */
+export function dateAt(day: string, today: string): string {
+  const year = day.slice(0, 4)
+  const suffix = year === today.slice(0, 4) ? MONTHS_AT[Number(day.slice(5, 7)) - 1] : atSuffix(Number(year) % 100)
+  return `${dateText(day, today)}'${suffix}`
 }
 
 /** "Cmt" */
@@ -81,9 +89,7 @@ export function shortDateTime(startsAt: string): string {
 export function timeAt(instant: string): string {
   const hour = turkeyHour(instant)
   const minute = turkeyMinute(instant)
-  const spoken = minute === 0 ? hour : minute
-  const suffix = spoken === 0 ? 'da' : spoken % 10 === 0 ? AT_TENS[spoken / 10] : AT_ONES[spoken % 10]
-  return `${twoDigits(hour)}:${twoDigits(minute)}'${suffix}`
+  return `${twoDigits(hour)}:${twoDigits(minute)}'${atSuffix(minute === 0 ? hour : minute)}`
 }
 
 /** "+905001112233" → "+90 500 111 22 33" */
@@ -119,6 +125,12 @@ export function mapUrl(address: string, districtName: string, provinceName: stri
 
 function amountText(amount: number): string {
   return (Number.isInteger(amount) ? whole : withKurus).format(amount)
+}
+
+/** 0–59 arası sayının eki. */
+function atSuffix(value: number): string | undefined {
+  if (value === 0) return 'da'
+  return value % 10 === 0 ? AT_TENS[value / 10] : AT_ONES[value % 10]
 }
 
 function twoDigits(value: number): string {

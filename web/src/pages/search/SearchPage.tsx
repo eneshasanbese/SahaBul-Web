@@ -1,5 +1,5 @@
-import { Heart, Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Heart, SearchX, SlidersHorizontal, X } from 'lucide-react'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { AppError } from '../../api/errors'
 import { removeFavorite, type PitchCardData } from '../../api/pitches'
@@ -9,10 +9,12 @@ import { usePagedList } from '../../api/usePagedList'
 import { Dialog } from '../../components/Dialog'
 import { PagedList } from '../../components/PagedList'
 import { PitchCard } from '../../components/PitchCard'
+import { SearchField } from '../../components/SearchField'
 import { Skeleton } from '../../components/Skeleton'
 import { StatusView } from '../../components/StatusView'
 import { useStrip } from '../../components/StripProvider'
 import { Tabs } from '../../components/Tabs'
+import { useSearchText } from '../../components/useSearchText'
 import { useWideScreen } from '../../components/useWideScreen'
 import { countText, hourText, money, moneyRange } from '../../format/formats'
 import { paths } from '../../routing/pages'
@@ -21,8 +23,6 @@ import { useSession } from '../../session/SessionProvider'
 import { FilterForm } from './FilterForm'
 import { chipsOf, readFilter, toParams, type PitchFilter } from './pitchFilter'
 import './search.css'
-
-const TYPING_DELAY_MS = 400
 
 const tabs = [
   { value: 'all' as const, label: 'Tüm sahalar' },
@@ -56,41 +56,20 @@ function AllPitches() {
   const [params, setParams] = useSearchParams()
   const filter = readFilter(params)
   const search = params.get('search')?.trim() ?? ''
-  const [text, setText] = useState(search)
   const [filterOpen, setFilterOpen] = useState(false)
   const wide = useWideScreen()
   const provinces = useLoad('provinces', loadProvinces)
   const pitches = usePagedList<PitchCardData>('/api/pitches', { search, ...filter })
-  const appliedSearch = useRef(search)
 
   const apply = (newFilter: PitchFilter) => {
-    const newSearch = text.trim()
+    const newSearch = take()
     const next = toParams(newFilter, newSearch)
-    appliedSearch.current = newSearch
     setFilterOpen(false)
     if (next.toString() === toParams(filter, search).toString()) void pitches.reload()
     else setParams(next, { replace: true })
   }
 
-  // Zamanlayıcı, yazmaya başlandıktan sonra değişen filtreyi de görsün
-  const applyText = useRef(() => {})
-  applyText.current = () => apply(filter)
-
-  useEffect(() => {
-    if (text.trim() === appliedSearch.current) return
-    const timer = setTimeout(() => {
-      // Bu sırada filtre uygulandıysa metin onunla birlikte gitti
-      if (text.trim() !== appliedSearch.current) applyText.current()
-    }, TYPING_DELAY_MS)
-    return () => clearTimeout(timer)
-  }, [text])
-
-  // Adres dışarıdan değişti (ör. menüden Sahalar'a basıldı)
-  useEffect(() => {
-    if (search === appliedSearch.current) return
-    appliedSearch.current = search
-    setText(search)
-  }, [search])
+  const { text, setText, take } = useSearchText(search, () => apply(filter))
 
   const chips = chipsOf(filter, provinces.load.status === 'ready' ? provinces.load.data : [])
   const totalItems = pitches.load.status === 'ready' ? pitches.load.data.totalItems : 0
@@ -122,18 +101,7 @@ function AllPitches() {
             if (text.trim() !== search) apply(filter)
           }}
         >
-          <div className="search-box">
-            <Search size={18} aria-hidden />
-            <input
-              type="search"
-              enterKeyHint="search"
-              placeholder="Saha veya işletme adı"
-              aria-label="Saha veya işletme adı"
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              data-testid="search"
-            />
-          </div>
+          <SearchField label="Saha veya işletme adı" value={text} onChange={setText} />
           {!wide && (
             <button
               type="button"

@@ -2,9 +2,11 @@ import { LogOut } from 'lucide-react'
 import { useLayoutEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router'
 import type { AppError } from '../api/errors'
+import { countText } from '../format/formats'
 import { homePaths, menus } from '../routing/pages'
 import { visitorOf } from '../routing/visitor'
 import { useSession } from '../session/SessionProvider'
+import { useMenuBadges } from './MenuBadgeProvider'
 import { useStrip } from './StripProvider'
 import './layout.css'
 
@@ -12,6 +14,7 @@ import './layout.css'
 export function Layout() {
   const { user, logout } = useSession()
   const { showError } = useStrip()
+  const { counts } = useMenuBadges()
   const [leaving, setLeaving] = useState(false)
   const visitor = visitorOf(user)
 
@@ -46,7 +49,14 @@ export function Layout() {
           <nav className="menu" aria-label="Ana menü">
             {menus[visitor].map(({ label, path, icon: Icon }) => (
               <NavLink key={path} to={path} className="menu-item" data-testid={`menu-${path.slice(1)}`}>
-                <Icon size={20} aria-hidden />
+                <span className="menu-icon">
+                  <Icon size={20} aria-hidden />
+                  {(counts[path] ?? 0) > 0 && (
+                    <span className="menu-badge" data-testid={`badge-${path.slice(1)}`}>
+                      {countText(counts[path]!)}
+                    </span>
+                  )}
+                </span>
                 <span>{label}</span>
               </NavLink>
             ))}

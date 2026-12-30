@@ -46,6 +46,12 @@ html:has(.dialog[open]) {
   cursor: pointer;
 }
 
+.dialog-note {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.confirm-field,
 .confirm-info {
   margin-top: 12px;
 }

@@ -47,6 +47,17 @@ export function RowButton({ icon: Icon, label, testId, onClick }: RowProps & { o
   )
 }
 
+/** Basılmayan satır; sağında durum etiketi durur. */
+export function TagRow({ icon: Icon, label, testId, tag }: RowProps & { tag: ReactNode }) {
+  return (
+    <div className="row row-static" data-testid={testId}>
+      <Icon size={18} aria-hidden />
+      <span>{label}</span>
+      {tag}
+    </div>
+  )
+}
+
 /** İptal gibi, önce onay soran tehlikeli işlemin satırı. */
 export function DangerRow({ icon: Icon, label, testId, onClick }: RowProps & { onClick: () => void }) {
   return (

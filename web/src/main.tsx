@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { App } from './App'
+import { MenuBadgeProvider } from './components/MenuBadgeProvider'
 import { StripProvider } from './components/StripProvider'
 import { SessionProvider } from './session/SessionProvider'
 import './styles/theme.css'
@@ -15,7 +16,9 @@ const router = createBrowserRouter([
     element: (
       <StripProvider>
         <SessionProvider>
-          <App />
+          <MenuBadgeProvider>
+            <App />
+          </MenuBadgeProvider>
         </SessionProvider>
       </StripProvider>
     ),

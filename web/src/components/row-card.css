@@ -21,7 +21,7 @@
   border-top: 1px solid var(--border);
 }
 
-.row:hover {
+.row:not(.row-static):hover {
   background: var(--surface-secondary);
 }
 
@@ -29,8 +29,18 @@
   outline-offset: -2px;
 }
 
-.row span {
+.row-static {
+  cursor: default;
+}
+
+.row > span:not(.tag) {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row > .tag {
+  flex-shrink: 0;
 }
 
 .row svg {

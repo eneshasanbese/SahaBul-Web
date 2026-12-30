@@ -29,7 +29,7 @@ Klasörler `web/src/` içindedir:
 | `api/` | `api.get`, `api.post` gibi istekler, hata türleri, sayfa verisini yükleyen `useLoad`, ekrandaki veriyi arka planda yenileyebilen `useLiveLoad`, 20'şer yüklenen liste için `usePagedList` |
 | `session/` | Oturum: `useSession()` açık olan kişiyi, giriş ve çıkışı verir |
 | `forms/` | Alan kuralları (`fieldRules`, kart için `cardRules`), formu gönderip hataları alanlara yazan `useForm`, geri sayım (`useCountdown`) |
-| `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü, şerit, sekmeler, pencere (`Dialog`), onay penceresi (`ConfirmDialog`), kart listesi (`PagedList`), saha kartı, fotoğraflar (`PhotoView`), yorum kartı (`ReviewCard`), rezervasyon kartı (`BookingCard`), gün kutuları (`DayPicker`), geri düğmeli başlık (`PageHeader`), etiket ve değerler (`InfoCard`), satırlar (`RowCard`), durum etiketi (`Tag`) |
+| `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü, şerit, sekmeler, pencere (`Dialog`), onay penceresi (`ConfirmDialog`), gerekçe penceresi (`ReasonDialog`), arama alanı (`SearchField`, `useSearchText`), menü rozetleri (`MenuBadgeProvider`), kart listesi (`PagedList`), saha kartı, fotoğraflar (`PhotoView`), yorum kartı (`ReviewCard`), rezervasyon kartı (`BookingCard`), gün kutuları (`DayPicker`), geri düğmeli başlık (`PageHeader`), etiket ve değerler (`InfoCard`), satırlar (`RowCard`), durum etiketi (`Tag`) |
 | `format/` | Tarih, saat, para ve puanın yazılışı; tutar okuma; seçilebilen gün ve saatler |
 | `styles/` | Renkler (`theme.css`) ve temel yazı ayarları |
 
@@ -60,7 +60,7 @@ Klasörler `web/src/` içindedir:
 | 1.5 | Ödeme ve geri sayım | 10 | Oyuncu | Bitti |
 | 1.6 | Rezervasyonlarım: solda liste, sağda ayrıntı ve iptal | 11, 12 | Oyuncu | Bitti |
 | 1.7 | Takvim: saat kapatma ve açma, telefon rezervasyonu; takvimden açılan rezervasyon ayrıntısı ve gerekçeyle iptal | 17, 12 | Sahip, çalışan, yönetici | Bitti |
-| 1.8 | İşletme başvuruları: onay ve ret | 22 | Yönetici | Bekliyor |
+| 1.8 | İşletme başvuruları: onay ve ret, menüde bekleyen başvuru sayısı | 22 | Yönetici | Bitti |
 
 ## 2. aşama: testler
 

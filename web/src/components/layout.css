@@ -50,6 +50,31 @@
   white-space: nowrap;
 }
 
+.menu-icon {
+  position: relative;
+  display: grid;
+}
+
+/* Yazı simgenin yanındayken rozet üstüne gelmesin */
+.menu-icon:has(.menu-badge) {
+  margin-right: 12px;
+}
+
+.menu-badge {
+  position: absolute;
+  top: -5px;
+  left: 13px;
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--badge);
+  color: var(--on-badge);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
 .menu-item:hover {
   color: var(--text);
 }
@@ -155,6 +180,10 @@
     max-width: 120px;
     padding: 0 2px;
     font-size: 10px;
+  }
+
+  .menu-icon:has(.menu-badge) {
+    margin-right: 0;
   }
 
   .menu-item.active::after {
