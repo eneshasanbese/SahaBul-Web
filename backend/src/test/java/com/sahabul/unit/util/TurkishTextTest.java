@@ -70,4 +70,18 @@ class TurkishTextTest {
 		assertThat(searchKey).isEmpty();
 	}
 
+	@Test
+	@DisplayName("E-posta aranırken I ve İ harfleri i olur, ı harfi değişmez (FR-61)")
+	void lowersEmailSearch() {
+		assertThat(TurkishText.emailKey(" ILGAZ@Example.com ")).isEqualTo("ilgaz@example.com");
+		assertThat(TurkishText.emailKey("İLGAZ")).isEqualTo("ilgaz");
+		assertThat(TurkishText.emailKey("ılgaz")).isEqualTo("ılgaz");
+	}
+
+	@Test
+	@DisplayName("Aranan e-posta hiç verilmemişse sonuç boş metindir (FR-61)")
+	void returnsEmptyEmailKeyForNull() {
+		assertThat(TurkishText.emailKey(null)).isEmpty();
+	}
+
 }
