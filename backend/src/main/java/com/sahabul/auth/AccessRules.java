@@ -88,7 +88,30 @@ public class AccessRules {
 				open(GET, "/api/pitches/{id}/reviews"),
 				allow(GET, "/api/favorites", PLAYER),
 				allow(PUT, "/api/favorites/{pitchId}", PLAYER),
-				allow(DELETE, "/api/favorites/{pitchId}", PLAYER));
+				allow(DELETE, "/api/favorites/{pitchId}", PLAYER),
+
+				// Saat ayırma ve ödeme
+				allow(POST, "/api/bookings", PLAYER),
+				allow(DELETE, "/api/bookings/{id}/hold", PLAYER),
+				allow(POST, "/api/bookings/{id}/payments", PLAYER),
+				allow(GET, "/api/bookings/{id}/payments/{requestId}", PLAYER),
+
+				// Rezervasyon
+				allow(GET, "/api/bookings", PLAYER),
+				allow(GET, "/api/bookings/{id}", UserRole.values()),
+				allow(POST, "/api/bookings/{id}/cancel", PLAYER),
+				allow(POST, "/api/bookings/{id}/staff-cancel", OWNER, EMPLOYEE, ADMIN),
+
+				// Değerlendirme
+				allow(POST, "/api/bookings/{id}/review", PLAYER),
+				allow(POST, "/api/reviews/{id}/replies", PLAYER, OWNER),
+
+				// Oyuncu ilanı
+				allow(GET, "/api/ads", PLAYER),
+				allow(GET, "/api/ads/mine", PLAYER),
+				allow(GET, "/api/ads/{id}", PLAYER),
+				allow(POST, "/api/ads", PLAYER),
+				allow(POST, "/api/ads/{id}/close", PLAYER));
 	}
 
 }

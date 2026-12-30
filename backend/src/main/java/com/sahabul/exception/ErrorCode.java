@@ -47,7 +47,25 @@ public enum ErrorCode {
 	SLOT_NOT_BOOKABLE("Bu saat artık seçilemez. Başka bir saat seç."),
 	DATE_OUT_OF_RANGE("Bu tarih takvimde gösterilmez."),
 	PITCH_NOT_PUBLISHED("Yayında olmayan sahaya telefon rezervasyonu girilemez."),
-	PRICES_MISSING("Fiyatlar girilmeden telefon rezervasyonu girilemez.");
+	PRICES_MISSING("Fiyatlar girilmeden telefon rezervasyonu girilemez."),
+
+	// Ödeme
+	HOLD_EXPIRED("Süre doldu."),
+	BOOKING_ALREADY_PAID("Bu saatin ödemesi alındı."),
+	NON_REFUNDABLE_NOT_ACCEPTED("Ödemek için bu kutuyu işaretle."),
+
+	// İptal
+	BOOKING_ALREADY_CANCELLED("Bu rezervasyon zaten iptal edilmiş."),
+	CANCEL_WINDOW_CLOSED("Maça 3 saatten az kaldığı için iptal edilemez."),
+	MATCH_STARTED("Maç başladığı için iptal edilemez."),
+
+	// Değerlendirme
+	REVIEW_NOT_ALLOWED("Bu rezervasyon değerlendirilemez."),
+	ALREADY_REVIEWED("Bu rezervasyonu zaten değerlendirdin.", "uk_reviews_booking_id", null),
+
+	// Oyuncu ilanı
+	AD_ALREADY_OPEN("Bu rezervasyonun zaten açık bir ilanı var.", "uk_player_ads_booking_id", null),
+	AD_WINDOW_CLOSED("Maça 30 dakikadan az kaldığı için ilan açılamaz.");
 
 	private final String detail;
 

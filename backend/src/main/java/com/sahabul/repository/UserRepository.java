@@ -22,6 +22,16 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	@Query("select u from User u where u.id = :id")
 	Optional<User> lockById(Long id);
 
+	/**
+	 * Kullanıcı aktif ve askıda olmayan bir oyuncuysa satırını okur, değilse boş döner. Kilit paylaşımlıdır:
+	 * oyuncunun rolünü veya askısını değiştiren işlem bitene kadar bekler, sonra yeni hâline bakar.
+	 */
+	@Lock(LockModeType.PESSIMISTIC_READ)
+	@Query("""
+			select u from User u
+			where u.id = :id and u.role = PLAYER and u.status = ACTIVE and u.suspendedAt is null""")
+	Optional<User> lockActivePlayer(Long id);
+
 	/** Numara, e-postası doğrulanmış bir hesapta mı? {@code exceptUserId} doluysa o hesaba bakılmaz. */
 	@Query("""
 			select count(u) > 0 from User u

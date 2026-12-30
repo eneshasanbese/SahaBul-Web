@@ -1,13 +1,51 @@
 package com.sahabul.repository;
 
 import com.sahabul.entity.Booking;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
+
+	/** Liste kartında gereken saha, işletme ve ilçe rezervasyonla birlikte okunur. */
+	String SELECT_WITH_PLACE = """
+			select b from Booking b join fetch b.pitch p join fetch p.business z join fetch z.district
+			""";
+
+	String IS_UPCOMING = " where b.player.id = :playerId and b.status = CONFIRMED and b.startsAt > :lastEndedStart ";
+
+	String IS_PAST = " where b.player.id = :playerId and b.status = CONFIRMED and b.startsAt <= :lastEndedStart ";
+
+	String IS_CANCELLED = " where b.player.id = :playerId and b.status = CANCELLED ";
+
+	/** Oyuncunun maçı bitmemiş rezervasyonları. {@code lastEndedStart}: şimdi biten maçın başlangıcı. */
+	@Query(value = SELECT_WITH_PLACE + IS_UPCOMING + "order by b.startsAt, b.id",
+			countQuery = "select count(b) from Booking b" + IS_UPCOMING)
+	Page<Booking> findUpcomingOf(Long playerId, Instant lastEndedStart, Pageable pageable);
+
+	/** Oyuncunun maçı bitmiş rezervasyonları. */
+	@Query(value = SELECT_WITH_PLACE + IS_PAST + "order by b.startsAt desc, b.id desc",
+			countQuery = "select count(b) from Booking b" + IS_PAST)
+	Page<Booking> findPastOf(Long playerId, Instant lastEndedStart, Pageable pageable);
+
+	/** Oyuncunun iptal edilmiş rezervasyonları. */
+	@Query(value = SELECT_WITH_PLACE + IS_CANCELLED + "order by b.startsAt desc, b.id desc",
+			countQuery = "select count(b) from Booking b" + IS_CANCELLED)
+	Page<Booking> findCancelledOf(Long playerId, Pageable pageable);
+
+	/** Kaydı ayrıntı ekranında gereken her şeyle okur. Telefon rezervasyonunda oyuncu yoktur. */
+	@Query("""
+			select b from Booking b join fetch b.pitch p join fetch p.business z join fetch z.district d
+				join fetch d.province left join fetch b.player
+			where b.id = :id""")
+	Optional<Booking> findDetail(Long id);
 
 	/** Sahanın süresinde ödenmemiş ayırmalarını kapatır. */
 	@Modifying
@@ -15,6 +53,21 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 			update Booking b set b.status = EXPIRED
 			where b.pitch.id = :pitchId and b.status = HELD and b.holdExpiresAt <= :now""")
 	void expireHolds(Long pitchId, Instant now);
+
+	/** Oyuncunun ayırmasını, süresine bakmadan kapatır. */
+	@Modifying
+	@Query("update Booking b set b.status = EXPIRED where b.player.id = :playerId and b.status = HELD")
+	void releaseHolds(Long playerId);
+
+	/** Kaydı okur ve transaction bitene kadar kilitler. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select b from Booking b where b.id = :id")
+	Optional<Booking> lockById(Long id);
+
+	/** Oyuncunun kendi kaydını okur ve transaction bitene kadar kilitler. Kayıt başkasınınsa boş döner. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select b from Booking b where b.id = :id and b.player.id = :playerId")
+	Optional<Booking> lockOwn(Long id, Long playerId);
 
 	/** Sahanın, verilen andan sonra başlayan rezervasyonları ve ayrılmış saatleri; oyuncuları da okunur. */
 	@Query("""
