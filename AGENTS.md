@@ -51,7 +51,7 @@ backend/src/test/java/com/sahabul/
   unit/          Spring veya veritabanı açmayan testler
   integration/   Spring veya veritabanı açan testler; PostgreSQL'i Testcontainers verir
   e2e/           Selenium testleri
-  support/       ortak yardımcılar (sahte e-posta, ileri alınabilen saat); test içermez
+  support/       ortak yardımcılar (sahte e-posta, ileri alınabilen saat, tarayıcı); test içermez
 ```
 
 - Prompt'taki test yolu farklıysa **bu düzen geçerlidir**; prompt bunun için değiştirilmez. Prompt'ta `account/LoginTest.java` yazan API testi burada `integration/account/LoginTest.java` olur. Sınıf adı değişmez.
@@ -68,6 +68,15 @@ backend/src/test/java/com/sahabul/
 
 - `-Punit`, `integration/` ve `e2e/` dışında kalan her testi koşar; yanlış klasöre konan test atlanmaz.
 - Türün hiç testi yoksa profil hata verir; boş aşama başarılı sayılmaz.
+
+### E2E testleri
+
+- Test sınıfı `support/BrowserTestBase`'ten türer. Bu sınıf backend'i geçici veritabanı ve sahte e-postayla başlatır; her test boş veritabanı ve yeni bir Chrome ile başlar. Bilgisayarda Chrome ve Docker olmalıdır.
+- Testler `web/dist/` içindeki derlenmiş sayfaları açar. `web/` değiştiyse önce `web/` içinde `npm run build` çalıştırılır; sayfalar eskiyse testler hata verip bunu söyler.
+- Öğeler yazısıyla veya CSS sınıfıyla değil, `data-testid` adıyla bulunur. Beklemek için `Thread.sleep` kullanılmaz; `find`, `click` ve `waitForAddress` öğe veya sayfa gelene kadar bekler.
+- Konusu giriş olmayan test `loginAs` ile girişi hazır başlar.
+- Düşen testin ekran görüntüsü `backend/target/surefire-reports/screenshots/` klasörüne kaydedilir.
+- Tarayıcı görünmeden çalışır. İzlemek için: `./mvnw test -Pe2e -Dheadless=false`
 
 ### Pipeline
 

@@ -66,7 +66,7 @@ Klasörler `web/src/` içindedir:
 
 | No | İş | Durum |
 |---|---|---|
-| 2.1 | Selenium altyapısı: `e2e/` klasörü, test verisi, sahte e-posta, hata anında ekran görüntüsü | Bekliyor |
+| 2.1 | Selenium altyapısı: `e2e/` klasörü, test verisi, sahte e-posta, hata anında ekran görüntüsü | Bitti |
 | 2.2 | Selenium senaryoları: kayıt ve giriş; saha bulup ödeme; rezervasyon iptali; saat kapatma ve telefon rezervasyonu; başvuru onayı ve reddi; yetkisiz sayfanın açılmaması | Bekliyor |
 | 2.3 | Pipeline'a "E2E testleri" aşaması: integration ile deploy arasına | Bekliyor |
 | 2.4 | AI Agent testi: gereksinimleri okur, senaryo çıkarır, uygulamada dener, rapor yazar. Hangi yapay zekâ servisinin kullanılacağı bu adımda kullanıcıya sorulur | Bekliyor |
@@ -99,4 +99,4 @@ Süre yettikçe, bu sırayla eklenir. Önemli akışların Selenium testi sayfay
 - Sayfa tarayıcıda gerçek backend'le denendi; başarılı, hatalı, yükleniyor ve boş durumları görüldü.
 - Geniş ekranda ve telefon genişliğinde taşma yok.
 - Role kapalı sayfa açılmıyor; yetkiyi yine backend denetliyor.
-- `./mvnw test` geçiyor.
+- `./mvnw test` ve `./mvnw test -Pe2e` geçiyor.
