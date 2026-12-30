@@ -130,7 +130,12 @@ public class AccessRules {
 				allow(POST, "/api/join-requests/{id}/leave", PLAYER),
 				allow(POST, "/api/join-requests/{id}/accept", PLAYER),
 				allow(POST, "/api/join-requests/{id}/reject", PLAYER),
-				allow(POST, "/api/join-requests/{id}/remove", PLAYER));
+				allow(POST, "/api/join-requests/{id}/remove", PLAYER),
+
+				// Kullanıcı yönetimi
+				allow(GET, "/api/admin/users", ADMIN),
+				allow(POST, "/api/admin/users/{id}/suspend", ADMIN),
+				allow(POST, "/api/admin/users/{id}/reactivate", ADMIN));
 	}
 
 }

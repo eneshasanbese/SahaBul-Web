@@ -54,6 +54,27 @@ public class AdClosingServiceImpl implements IAdClosingService {
 		}
 	}
 
+	@Override
+	public void playerSuspended(Long playerId) {
+		Instant now = clock.instant();
+		for (PlayerAd ad : playerAdRepository.lockTouchedBy(playerId, AdRule.earliestMatch(now))) {
+			if (ad.getBooking().getPlayer().getId().equals(playerId)) {
+				close(ad, AdCloseReason.SUSPENDED);
+			} else {
+				dropRequest(ad, playerId, now);
+			}
+		}
+	}
+
+	/** İstek, ilanın kilidi beklenirken cevaplanmış olabilir; yalnız hâlâ bekliyorsa düşer. */
+	private void dropRequest(PlayerAd ad, Long playerId, Instant now) {
+		JoinRequest request = joinRequestRepository.findByAdIdAndPlayerId(ad.getId(), playerId).orElseThrow();
+		if (request.getStatus() == JoinRequestStatus.PENDING) {
+			request.setStatus(JoinRequestStatus.DROPPED);
+			request.setStatusChangedAt(now);
+		}
+	}
+
 	/**
 	 * İlanı kapatır, cevap bekleyen istekleri düşürür ve bildirim alacak sahiplerini döndürür. Maça 30 dakikadan az
 	 * kaldıysa istekler zaten düşmüş sayılır; kimse bildirim almaz.

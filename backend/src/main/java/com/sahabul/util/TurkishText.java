@@ -14,4 +14,12 @@ public final class TurkishText {
 		return text == null ? "" : text.strip().toLowerCase(TURKISH);
 	}
 
+	/**
+	 * Aranan metni, küçük harfle saklanan e-postayla karşılaştırılacak biçime getirir. E-postada "ı" bulunmaz; "I"
+	 * yazılırsa "i" sayılır.
+	 */
+	public static String emailKey(String text) {
+		return text == null ? "" : searchKey(text.replace('I', 'i'));
+	}
+
 }

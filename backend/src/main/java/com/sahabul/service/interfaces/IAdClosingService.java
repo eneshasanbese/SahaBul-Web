@@ -18,4 +18,10 @@ public interface IAdClosingService {
 	 */
 	void bookingCancelled(Long bookingId);
 
+	/**
+	 * Askıya alınan oyuncunun açık ve dolmuş ilanlarını kapatır, başkalarının ilanlarında cevap bekleyen isteklerini
+	 * düşürür (FR-71). Kullanıcıyı çağıran kilitlemiş olmalıdır.
+	 */
+	void playerSuspended(Long playerId);
+
 }
