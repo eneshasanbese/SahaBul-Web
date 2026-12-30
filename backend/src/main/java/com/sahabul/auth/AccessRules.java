@@ -145,7 +145,10 @@ public class AccessRules {
 				allow(GET, "/api/admin/complaints/pending-count", ADMIN),
 				allow(GET, "/api/admin/complaints/{id}", ADMIN),
 				allow(POST, "/api/admin/complaints/{id}/reject", ADMIN),
-				allow(POST, "/api/admin/complaints/{id}/remove-content", ADMIN));
+				allow(POST, "/api/admin/complaints/{id}/remove-content", ADMIN),
+
+				// Rapor
+				allow(GET, "/api/business/report", OWNER));
 	}
 
 }

@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +60,11 @@ public final class PitchHours {
 	/** Sahaya hiç çalışma saati girilmemiş. */
 	public boolean isEmpty() {
 		return rows.isEmpty();
+	}
+
+	/** Sahanın çalışma saatlerinin başladığı ilk gün; hiç saat girilmemişse boş. */
+	public Optional<LocalDate> firstDay() {
+		return rows.stream().map(Row::validFrom).min(Comparator.naturalOrder());
 	}
 
 	/** Verilen tarihte geçerli hafta, pazartesiden pazara. O tarihte geçerli saat yoksa boş liste. */

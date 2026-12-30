@@ -1,8 +1,11 @@
 package com.sahabul.repository;
 
 import com.sahabul.entity.Booking;
+import com.sahabul.enums.BookingSource;
 import jakarta.persistence.LockModeType;
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -13,6 +16,19 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
+
+	/** Rapora giren rezervasyonun yalnız gereken alanları. */
+	interface PlayedMatch {
+
+		Long getPitchId();
+
+		Instant getStartsAt();
+
+		BookingSource getSource();
+
+		BigDecimal getPrice();
+
+	}
 
 	/** Liste kartında gereken saha, işletme ve ilçe rezervasyonla birlikte okunur. */
 	String SELECT_WITH_PLACE = """
@@ -92,6 +108,14 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 			where b.pitch.id = :pitchId and b.startsAt >= :start and b.startsAt < :end
 				and (b.status = CONFIRMED or b.status = HELD and b.holdExpiresAt > :now)""")
 	List<Booking> findActiveBetween(Long pitchId, Instant start, Instant end, Instant now);
+
+	/** Sahaların {@code start} ile {@code end} arasında başlamış rezervasyonları; {@code end} dahil değildir. */
+	@Query("""
+			select b.pitch.id as pitchId, b.startsAt as startsAt, b.source as source, b.price as price
+			from Booking b
+			where b.pitch.id in :pitchIds and b.status = CONFIRMED
+				and b.startsAt >= :start and b.startsAt < :end and b.startsAt <= :now""")
+	List<PlayedMatch> findPlayed(Collection<Long> pitchIds, Instant start, Instant end, Instant now);
 
 	/** Saatte rezervasyon veya ayırma var mı? Ayırmanın süresine bakmaz; {@link #expireHolds}'tan sonra çağrılır. */
 	@Query("""
