@@ -70,4 +70,13 @@ public interface JoinRequestRepository extends JpaRepository<JoinRequest, Long> 
 			countQuery = "select count(r) from JoinRequest r where r.player.id = :playerId")
 	Page<JoinRequest> findOf(Long playerId, Instant earliestMatch, Instant lastEndedStart, Pageable pageable);
 
+	/** Oyuncunun cevap bekleyen istekleri ve kabul edildiği, başlamamış maçlar; saha ve işletmesiyle. */
+	@Query("""
+			select r from JoinRequest r join fetch r.ad a join fetch a.booking b join fetch b.pitch p
+				join fetch p.business
+			where r.player.id = :playerId
+				and (r.status = PENDING and b.startsAt >= :earliestMatch
+					or r.status = ACCEPTED and b.status = CONFIRMED and b.startsAt > :now)""")
+	List<JoinRequest> findBlockersOf(Long playerId, Instant earliestMatch, Instant now);
+
 }

@@ -34,6 +34,18 @@ public enum ErrorCode {
 	APPLICATION_ALREADY_DECIDED("Bu başvuru zaten sonuçlanmış."),
 	BUSINESS_NOT_APPROVED("İşletmen henüz onaylanmadı."),
 
+	// Çalışan
+	ALREADY_EMPLOYEE("Bu kişi zaten çalışanın."),
+	INVITATION_NOT_SENT("Davet gönderilemedi."),
+	INVITATION_CHANGED("Davetin durumu değişti."),
+	OWNER_CANNOT_JOIN("İşletme hesabı çalışan olamaz."),
+	ADMIN_CANNOT_JOIN("Yönetici hesabı çalışan olamaz."),
+	ALREADY_WORKING("Zaten bir işletmede çalışıyorsun."),
+	INVITATION_UNAVAILABLE("Bu davet şu an kabul edilemez. Davet eden işletmeyle görüş."),
+	INVITATION_FULL("Kontenjan doldu."),
+	LOGIN_REQUIRED("Önce giriş yap."),
+	INVITATION_BLOCKED("Daveti henüz kabul edemezsin."),
+
 	// Saha
 	OWNER_SUSPENDED("İşletme sahibinin hesabı askıda."),
 	PITCH_HAS_BOOKINGS("Sahada gelecek rezervasyon var."),

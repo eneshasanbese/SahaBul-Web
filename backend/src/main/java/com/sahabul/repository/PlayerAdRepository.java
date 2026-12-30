@@ -65,6 +65,10 @@ public interface PlayerAdRepository extends JpaRepository<PlayerAd, Long> {
 	@Query("select a from PlayerAd a join fetch a.booking b where b.id in :bookingIds and " + IS_ACTIVE)
 	List<PlayerAd> findActive(Collection<Long> bookingIds, Instant earliestMatch);
 
+	/** Oyuncunun süresi geçmemiş açık ilanları. */
+	@Query(SELECT_WITH_PLACE + "where b.player.id = :playerId and a.status = OPEN and b.startsAt >= :earliestMatch")
+	List<PlayerAd> findOpenOf(Long playerId, Instant earliestMatch);
+
 	@Query("select count(a) > 0 from PlayerAd a where a.booking.id = :bookingId and a.status <> CLOSED")
 	boolean existsNotClosed(Long bookingId);
 

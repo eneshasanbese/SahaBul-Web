@@ -73,6 +73,16 @@ public class AccessRules {
 				open(GET, "/api/photos/{id}"),
 				open(GET, "/api/photos/{id}/thumbnail"),
 
+				// Çalışan
+				allow(GET, "/api/business/staff", OWNER),
+				allow(POST, "/api/business/invitations", OWNER),
+				allow(POST, "/api/business/invitation-recipients/{id}/resend", OWNER),
+				allow(POST, "/api/business/invitation-recipients/{id}/cancel", OWNER),
+				allow(POST, "/api/business/employees/{id}/remove", OWNER),
+				open(POST, "/api/invitations/verify"),
+				open(POST, "/api/invitations/accept"),
+				allow(POST, "/api/invitations/accept-as-player", PLAYER),
+
 				// Takvim
 				allow(GET, "/api/business/calendar", OWNER, EMPLOYEE),
 				allow(GET, "/api/admin/businesses/{id}/calendar", ADMIN),

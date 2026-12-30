@@ -19,6 +19,10 @@ public interface VerificationCodeRepository extends JpaRepository<VerificationCo
 	Optional<VerificationCode> lockByUserAndPurpose(User user, CodePurpose purpose);
 
 	@Modifying
+	@Query("delete from VerificationCode c where c.user.id = :userId")
+	void deleteAllOfUser(Long userId);
+
+	@Modifying
 	@Query("delete from VerificationCode c where c.expiresAt <= :now")
 	void deleteExpired(Instant now);
 

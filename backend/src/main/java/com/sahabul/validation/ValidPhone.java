@@ -15,7 +15,9 @@ import java.lang.annotation.Target;
 @Constraint(validatedBy = ValidPhone.Rule.class)
 public @interface ValidPhone {
 
-	String message() default "Cep telefonu 5 ile başlar ve 10 hanedir.";
+	String MESSAGE = "Cep telefonu 5 ile başlar ve 10 hanedir.";
+
+	String message() default MESSAGE;
 
 	Class<?>[] groups() default {};
 

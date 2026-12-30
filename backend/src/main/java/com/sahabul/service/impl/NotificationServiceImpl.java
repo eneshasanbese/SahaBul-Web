@@ -8,8 +8,11 @@ import com.sahabul.dto.notification.NotificationResponse;
 import com.sahabul.dto.notification.UnreadCountResponse;
 import com.sahabul.entity.Notification;
 import com.sahabul.enums.NotificationTargetType;
+import com.sahabul.enums.NotificationType;
+import com.sahabul.enums.UserRole;
 import com.sahabul.exception.ErrorCode;
 import com.sahabul.exception.NotFoundException;
+import com.sahabul.repository.EmployeeRepository;
 import com.sahabul.repository.NotificationRepository;
 import com.sahabul.repository.NotificationRepository.NewestNotification;
 import com.sahabul.repository.NotificationRepository.ReviewPitch;
@@ -43,6 +46,8 @@ public class NotificationServiceImpl implements INotificationService {
 
 	private final UserRepository userRepository;
 
+	private final EmployeeRepository employeeRepository;
+
 	private final SessionProperties sessionProperties;
 
 	private final Clock clock;
@@ -72,7 +77,8 @@ public class NotificationServiceImpl implements INotificationService {
 	@Transactional(readOnly = true)
 	public List<Push> preparePushes(NotificationEvent event) {
 		Instant idleLimit = clock.instant().minus(Duration.ofDays(sessionProperties.idleDays()));
-		List<PushTarget> targets = sessionRepository.findPushTargets(event.recipientIds(), idleLimit);
+		List<PushTarget> targets = sessionRepository.findPushTargets(event.recipientIds(), event.type().getRoles(),
+				idleLimit);
 		if (targets.isEmpty()) {
 			return List.of();
 		}
@@ -104,8 +110,8 @@ public class NotificationServiceImpl implements INotificationService {
 	@Override
 	@Transactional(readOnly = true)
 	public PageResponse<NotificationResponse> list(CurrentUser currentUser, PageQuery query) {
-		Page<Notification> notifications = notificationRepository.findAllOfUser(currentUser.userId(),
-				query.toPageable());
+		Page<Notification> notifications = notificationRepository.findVisible(currentUser.userId(),
+				NotificationType.of(currentUser.role()), visibleSince(currentUser), query.toPageable());
 
 		List<Long> reviewIds = new ArrayList<>();
 		for (Notification notification : notifications) {
@@ -121,7 +127,8 @@ public class NotificationServiceImpl implements INotificationService {
 	@Override
 	@Transactional(readOnly = true)
 	public UnreadCountResponse countUnread(CurrentUser currentUser) {
-		return new UnreadCountResponse(notificationRepository.countUnread(currentUser.userId()));
+		return new UnreadCountResponse(notificationRepository.countUnread(currentUser.userId(),
+				NotificationType.of(currentUser.role()), visibleSince(currentUser)));
 	}
 
 	@Override
@@ -136,7 +143,16 @@ public class NotificationServiceImpl implements INotificationService {
 	@Override
 	@Transactional
 	public void markAllAsRead(CurrentUser currentUser) {
-		notificationRepository.markAllAsRead(currentUser.userId(), clock.instant());
+		notificationRepository.markAllAsRead(currentUser.userId(), NotificationType.of(currentUser.role()),
+				visibleSince(currentUser), clock.instant());
+	}
+
+	/** Çalışan yalnız şimdiki işine başladıktan sonraki bildirimleri görür; önceki işletmeninkileri görmez (FR-57). */
+	private Instant visibleSince(CurrentUser currentUser) {
+		if (currentUser.role() != UserRole.EMPLOYEE) {
+			return Instant.EPOCH;
+		}
+		return employeeRepository.findCurrentStart(currentUser.userId()).orElse(Instant.EPOCH);
 	}
 
 	/** Yorumun kimliğinden sahanın kimliğine; yorumların hepsi tek sorguda okunur. */

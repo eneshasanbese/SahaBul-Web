@@ -1,6 +1,7 @@
 package com.sahabul.repository;
 
 import com.sahabul.entity.Session;
+import com.sahabul.enums.UserRole;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -40,11 +41,12 @@ public interface SessionRepository extends JpaRepository<Session, Long> {
 	@Query("delete from Session s where s.lastUsedAt <= :limit")
 	void deleteUnusedSince(Instant limit);
 
-	/** Bu kişilerin, son kullanımı {@code limit}'ten sonra olan telefonları. */
+	/** Bu kişilerden rolü verilenlerden biri olanların, son kullanımı {@code limit}'ten sonra olan telefonları. */
 	@Query("""
 			select s.user.id as userId, s.fcmToken as fcmToken from Session s
-			where s.user.id in :userIds and s.fcmToken is not null and s.lastUsedAt > :limit""")
-	List<PushTarget> findPushTargets(Collection<Long> userIds, Instant limit);
+			where s.user.id in :userIds and s.user.role in :roles
+				and s.fcmToken is not null and s.lastUsedAt > :limit""")
+	List<PushTarget> findPushTargets(Collection<Long> userIds, Collection<UserRole> roles, Instant limit);
 
 	@Modifying
 	@Query("update Session s set s.fcmToken = :fcmToken where s.id = :id")

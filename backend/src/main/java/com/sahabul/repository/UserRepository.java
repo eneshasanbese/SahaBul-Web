@@ -32,6 +32,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
 			where u.id = :id and u.role = PLAYER and u.status = ACTIVE and u.suspendedAt is null""")
 	Optional<User> lockActivePlayer(Long id);
 
+	/**
+	 * Kullanıcının e-postası. Kullanıcı sonra kilitlenecekse nesnesi değil yalnız bu okunur; önceden okunmuş nesne
+	 * kilitten sonra da eski hâlinde kalır.
+	 */
+	@Query("select u.email from User u where u.id = :id")
+	Optional<String> findEmail(Long id);
+
 	/** Numara, e-postası doğrulanmış bir hesapta mı? {@code exceptUserId} doluysa o hesaba bakılmaz. */
 	@Query("""
 			select count(u) > 0 from User u

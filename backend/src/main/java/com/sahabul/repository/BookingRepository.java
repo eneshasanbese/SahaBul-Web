@@ -47,6 +47,13 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 			where b.id = :id""")
 	Optional<Booking> findDetail(Long id);
 
+	/** Oyuncunun süresi dolmamış ayırması ve başlamamış rezervasyonları, saha ve işletmesiyle. */
+	@Query("""
+			select b from Booking b join fetch b.pitch p join fetch p.business
+			where b.player.id = :playerId
+				and (b.status = CONFIRMED and b.startsAt > :now or b.status = HELD and b.holdExpiresAt > :now)""")
+	List<Booking> findBlockersOf(Long playerId, Instant now);
+
 	/** Sahanın süresinde ödenmemiş ayırmalarını kapatır. */
 	@Modifying
 	@Query("""
