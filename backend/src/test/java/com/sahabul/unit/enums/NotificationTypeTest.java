@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sahabul.enums.NotificationTargetType;
 import com.sahabul.enums.NotificationType;
+import com.sahabul.enums.UserRole;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -30,6 +32,24 @@ class NotificationTypeTest {
 	@DisplayName("Her bildirim türü, dokununca hangi kaydın açılacağını bilir (FR-57)")
 	void knowsTargetType(NotificationType type, NotificationTargetType expected) {
 		assertThat(type.getTargetType()).isEqualTo(expected);
+	}
+
+	@Test
+	@DisplayName("Çalışan yalnız rezervasyon, sahip ayrıca başvuru ve yorum bildirimlerini alır (FR-57)")
+	void knowsBusinessTypes() {
+		assertThat(NotificationType.of(UserRole.EMPLOYEE)).containsExactlyInAnyOrder(NotificationType.NEW_BOOKING,
+				NotificationType.BOOKING_CANCELLED_FOR_BUSINESS);
+		assertThat(NotificationType.of(UserRole.OWNER)).containsExactlyInAnyOrder(NotificationType.NEW_BOOKING,
+				NotificationType.BOOKING_CANCELLED_FOR_BUSINESS, NotificationType.APPLICATION_DECIDED,
+				NotificationType.NEW_REVIEW);
+	}
+
+	@Test
+	@DisplayName("Oyuncu, işletmeye gitmeyen bütün bildirimleri alır; yönetici bildirim almaz (FR-57)")
+	void knowsPlayerTypes() {
+		assertThat(NotificationType.of(UserRole.PLAYER)).hasSize(10)
+				.doesNotContainAnyElementsOf(NotificationType.of(UserRole.OWNER));
+		assertThat(NotificationType.of(UserRole.ADMIN)).isEmpty();
 	}
 
 }

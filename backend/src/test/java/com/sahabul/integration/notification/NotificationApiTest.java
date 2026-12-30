@@ -279,7 +279,10 @@ class NotificationApiTest {
 	void acceptsRolesWithNotifications(UserRole role) throws Exception {
 		player = testUsers.create(role);
 		authorization = testUsers.login(player);
-		Notification notification = saveNotification(player, MONDAY);
+		// Kişi yalnız kendi rolünün bildirim türlerini görür
+		Notification notification = newNotification(player, MONDAY);
+		notification.setType(NotificationType.of(role).getFirst());
+		notificationRepository.save(notification);
 
 		list("").andExpect(status().isOk());
 		assertUnreadCount(authorization, 1);
