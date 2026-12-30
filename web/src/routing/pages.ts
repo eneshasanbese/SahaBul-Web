@@ -35,6 +35,7 @@ export const paths = {
   myPitches: '/my-pitches',
   reports: '/reports',
   businesses: '/businesses',
+  businessCalendar: '/businesses/:businessId/calendar',
   users: '/users',
   complaints: '/complaints',
 }
@@ -87,7 +88,7 @@ export const pages: Page[] = [
   { screen: 16, title: 'İşletmem', path: paths.business, visitors: ['pendingOwner'] },
   { screen: 16, title: 'İşletmem', path: paths.accountBusiness, visitors: ['owner'] },
   { screen: 17, title: 'Takvim', path: paths.calendar, visitors: ['owner', 'employee'] },
-  { screen: 17, title: 'Takvim', path: '/businesses/:businessId/calendar', visitors: ['admin'] },
+  { screen: 17, title: 'Takvim', path: paths.businessCalendar, visitors: ['admin'] },
   { screen: 18, title: 'Sahalar', path: paths.myPitches, visitors: ['owner', 'employee'] },
   { screen: 19, title: 'Yeni saha', path: '/my-pitches/new', visitors: ['owner'] },
   { screen: 19, title: 'Saha düzenle', path: '/my-pitches/:pitchId', visitors: ['owner', 'employee'] },

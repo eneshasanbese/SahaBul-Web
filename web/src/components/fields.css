@@ -78,6 +78,41 @@
   color: var(--hint);
 }
 
+.field-area {
+  height: 104px;
+}
+
+.field-area textarea {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  outline: none;
+  resize: none;
+}
+
+.field-area textarea::placeholder {
+  color: var(--hint);
+  opacity: 1;
+}
+
+.field-area-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.field-area-foot span {
+  margin-top: 4px;
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
 .select-arrow {
   flex-shrink: 0;
   margin-left: -30px;

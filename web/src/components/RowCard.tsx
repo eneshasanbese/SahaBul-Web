@@ -36,6 +36,17 @@ export function RowExternalLink({ icon: Icon, label, testId, href }: RowProps & 
   )
 }
 
+/** Pencere açan satır. */
+export function RowButton({ icon: Icon, label, testId, onClick }: RowProps & { onClick: () => void }) {
+  return (
+    <button type="button" className="row" onClick={onClick} data-testid={testId}>
+      <Icon size={18} aria-hidden />
+      <span>{label}</span>
+      <ChevronRight size={16} aria-hidden />
+    </button>
+  )
+}
+
 /** İptal gibi, önce onay soran tehlikeli işlemin satırı. */
 export function DangerRow({ icon: Icon, label, testId, onClick }: RowProps & { onClick: () => void }) {
   return (

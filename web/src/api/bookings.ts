@@ -65,10 +65,14 @@ export interface BookingCardData {
   adStatus: 'OPEN' | 'FULL' | null
 }
 
-/** Rezervasyonun, oyuncunun gördüğü ayrıntısı. Maçın hâline bilgisayarın saatiyle değil, buradaki alanlarla bakılır. */
+/**
+ * Rezervasyonun, soran kişinin rolüne göre doldurulan ayrıntısı. Maçın hâline bilgisayarın saatiyle değil, buradaki
+ * alanlarla bakılır.
+ */
 export interface BookingDetail {
   id: number
   status: 'CONFIRMED' | 'CANCELLED'
+  source: 'APP' | 'PHONE'
   startsAt: string
   price: number
   pitchId: number
@@ -79,10 +83,13 @@ export interface BookingDetail {
   address: string
   started: boolean
   ended: boolean
-  /** Şu an iptal edilebilir mi (FR-41)? */
+  /** Soran kişi şu an iptal edebilir mi? */
   cancellable: boolean
-  /** `reason`, oyuncu kendisi iptal ettiyse `null`. */
-  cancellation: { cancelledAt: string; role: UserRole; reason: string | null } | null
+  /** Oyuncuya gelmez. `enteredByName`: telefon rezervasyonunu giren kişi. */
+  customer: { fullName: string; phone: string; enteredByName: string | null } | null
+  /** `name` oyuncuya gelmez. `reason`, oyuncu kendisi iptal ettiyse `null`. */
+  cancellation: { cancelledAt: string; role: UserRole; name: string | null; reason: string | null } | null
+  /** Bundan sonrası yalnız oyuncuya gelir. */
   refund: { amount: number; refundedAt: string } | null
   review: PitchReview | null
   /** Açık veya dolmuş ilanı; yoksa `null`. */
@@ -93,3 +100,7 @@ export const loadBooking = (id: number) => api.get<BookingDetail>(`/api/bookings
 
 /** Oyuncunun kendi rezervasyonunu iptal eder; cevap, iptal edilmiş hâlidir. */
 export const cancelBooking = (id: number) => api.post<BookingDetail>(`/api/bookings/${id}/cancel`)
+
+/** İşletmenin veya yöneticinin gerekçeyle iptali; cevap, iptal edilmiş hâlidir. */
+export const cancelBookingAsStaff = (id: number, reason: string) =>
+  api.post<BookingDetail>(`/api/bookings/${id}/staff-cancel`, { reason })

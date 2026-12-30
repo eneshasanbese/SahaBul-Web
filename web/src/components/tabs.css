@@ -1,4 +1,5 @@
 .tabs {
+  position: relative;
   display: flex;
   gap: 22px;
   overflow-x: auto;
@@ -32,4 +33,11 @@
 
 .tab:focus-visible {
   outline-offset: -2px;
+}
+
+/* Dokunarak kaydırılan ekranda kaydırma çubuğu, seçili sekmenin çizgisiyle karışır */
+@media (max-width: 899px) {
+  .tabs {
+    scrollbar-width: none;
+  }
 }

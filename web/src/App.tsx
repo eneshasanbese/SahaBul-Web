@@ -4,6 +4,7 @@ import { Layout } from './components/Layout'
 import { LoginPage } from './pages/account/LoginPage'
 import { RegisterPage } from './pages/account/RegisterPage'
 import { BookingsPage } from './pages/bookings/BookingsPage'
+import { CalendarPage } from './pages/calendar/CalendarPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PaymentPage } from './pages/payment/PaymentPage'
@@ -24,6 +25,8 @@ const contents: Record<string, ReactNode> = {
   [paths.bookings]: <BookingsPage />,
   [paths.booking]: <BookingsPage />,
   [paths.payment]: <PaymentPage />,
+  [paths.calendar]: <CalendarPage />,
+  [paths.businessCalendar]: <CalendarPage />,
 }
 
 export function App() {

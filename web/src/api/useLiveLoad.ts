@@ -36,9 +36,10 @@ export function useLiveLoad<T>(key: string, request: () => Promise<T>) {
     lastRequest.current++
   }
 
-  const run = async (inBackground: boolean) => {
+  /** `background`: ekrandaki veri dururken. `keepOnError`: bağlantı kurulamazsa eski veri kalır. */
+  const run = async (background: boolean, keepOnError = background) => {
     const number = ++lastRequest.current
-    if (!inBackground) update({ status: 'loading' })
+    if (!background) update({ status: 'loading' })
     try {
       const data = await request()
       if (number === lastRequest.current) update({ status: 'ready', data })
@@ -46,14 +47,30 @@ export function useLiveLoad<T>(key: string, request: () => Promise<T>) {
       if (number !== lastRequest.current) return
       // Backend isteği reddettiyse (ör. saha yayından kalktı) eski veri artık geçerli değildir
       const rejected = error instanceof ApiError && error.status !== 401
-      if (!inBackground || rejected) update({ status: 'error', error: error as AppError })
+      if (!keepOnError || rejected) update({ status: 'error', error: error as AppError })
     }
   }
 
   const isReady = () => latest.current.key === key && latest.current.load.status === 'ready'
 
+  /** `afterChange`'in süren isteği, hangi anahtar için olduğuyla. */
+  const changingKey = useRef<string | null>(null)
+
   /** Ekrandaki veri dururken yeniler; henüz veri yoksa baştan yükler. */
-  const refresh = () => void run(isReady())
+  const refresh = () => {
+    // Araya giren istek, işlemin sonucunu bekleyen pencereyi eski veriyle kapatırdı
+    if (changingKey.current !== key) void run(isReady())
+  }
+
+  /**
+   * Veriyi değiştiren bir işlemden sonra yeniler; dönüşü beklenince veri günceldir. Yenilenemezse eski veri
+   * kalmaz, yerine hata gelir; yoksa kişi yaptığı işlemi olmamış sanırdı.
+   */
+  const afterChange = async () => {
+    changingKey.current = key
+    await run(isReady(), false)
+    if (changingKey.current === key) changingKey.current = null
+  }
 
   const setData = (change: (data: T) => T) => {
     const { load } = latest.current
@@ -90,5 +107,5 @@ export function useLiveLoad<T>(key: string, request: () => Promise<T>) {
   )
 
   const load: Load<T> = state.key === key ? state.load : { status: 'loading' }
-  return { load, reload: () => void run(false), refresh, cancel, setData, setError, dataNow }
+  return { load, reload: () => void run(false), refresh, afterChange, cancel, setData, setError, dataNow }
 }

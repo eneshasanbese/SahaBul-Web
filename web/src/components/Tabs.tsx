@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import './tabs.css'
 
 interface Props<T extends string> {
@@ -9,8 +10,17 @@ interface Props<T extends string> {
 
 /** Sayfanın başlığı altındaki sekme çubuğu. */
 export function Tabs<T extends string>({ label, tabs, value, onChange }: Props<T>) {
+  const bar = useRef<HTMLDivElement>(null)
+
+  // Sığmayan sekmelerde seçili olan görünür açılır
+  useLayoutEffect(() => {
+    const element = bar.current!
+    const tab = element.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (tab) element.scrollLeft = tab.offsetLeft + tab.offsetWidth - element.clientWidth
+  }, [])
+
   return (
-    <div className="tabs" role="tablist" aria-label={label}>
+    <div ref={bar} className="tabs" role="tablist" aria-label={label}>
       {tabs.map((tab) => (
         <button
           key={tab.value}

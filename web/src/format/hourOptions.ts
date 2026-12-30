@@ -15,10 +15,10 @@ export function selectableDays(): string[] {
   return daysFrom(turkeyToday()).filter((day) => !hasStarted(day, 23))
 }
 
-/** Verilen gün ve sonraki 14 gün. */
-export function daysFrom(today: string): string[] {
-  const first = Date.parse(`${today}T00:00:00Z`)
-  return Array.from({ length: DAYS_AHEAD + 1 }, (_, index) => dayOf(first + index * DAY_MS))
+/** Verilen gün ve sonraki 14 gün; `daysBack` verilirse o kadar gün önceden başlar. */
+export function daysFrom(today: string, daysBack = 0): string[] {
+  const first = Date.parse(`${today}T00:00:00Z`) - daysBack * DAY_MS
+  return Array.from({ length: daysBack + DAYS_AHEAD + 1 }, (_, index) => dayOf(first + index * DAY_MS))
 }
 
 /** Türkiye'de şu anki gün. */
@@ -34,6 +34,11 @@ export function turkeyDay(instant: string): string {
 /** Backend'den gelen anın Türkiye'deki saati. */
 export function turkeyHour(instant: string): number {
   return new Date(Date.parse(instant) + TURKEY_OFFSET_MS).getUTCHours()
+}
+
+/** Backend'den gelen anın Türkiye'deki dakikası. */
+export function turkeyMinute(instant: string): number {
+  return new Date(Date.parse(instant) + TURKEY_OFFSET_MS).getUTCMinutes()
 }
 
 /** Metin "2026-12-26" biçiminde, takvimde olan bir gün mü? */

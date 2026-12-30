@@ -9,6 +9,13 @@ export const fieldRules = {
     return length > 100 ? 'Ad en çok 100 karakter olabilir.' : null
   },
 
+  /** Telefon rezervasyonundaki müşteri. */
+  customerName(name: string) {
+    const length = name.trim().length
+    if (length === 0) return 'Müşterinin adını yaz.'
+    return length > 100 ? 'Müşterinin adı en çok 100 karakter olabilir.' : null
+  },
+
   email(email: string) {
     const trimmed = email.trim()
     const valid = trimmed.length <= 254 && /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(trimmed)

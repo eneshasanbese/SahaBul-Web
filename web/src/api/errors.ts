@@ -24,12 +24,22 @@ export class ApiError extends Error {
 
 export type AppError = ConnectionError | ServerError | ApiError
 
+export function hasCode(error: unknown, code: string): error is ApiError {
+  return error instanceof ApiError && error.code === code
+}
+
 /** Aranan kayıt yok veya bu kişiye görünmüyor. */
 export function isNotFound(error: AppError): boolean {
-  return error instanceof ApiError && error.code === 'NOT_FOUND'
+  return hasCode(error, 'NOT_FOUND')
 }
 
 /** Hatanın şeritte ve pencerede yazan kısa hâli; tanınmayan hata sunucu hatası gibi yazılır. */
 export function shortErrorText(error: AppError): string {
   return error instanceof ConnectionError ? 'Bağlantı kurulamadı.' : 'Bir sorun oluştu.'
+}
+
+/** Pencerede, düğmenin üstünde yazan hata. `texts`: hata kodu → o işleme özel yazı. */
+export function dialogErrorText(error: AppError, texts: Record<string, string> = {}): string {
+  const text = error instanceof ApiError ? texts[error.code] : undefined
+  return text ?? `${shortErrorText(error)} Yeniden dene.`
 }

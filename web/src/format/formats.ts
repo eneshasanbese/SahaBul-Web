@@ -1,4 +1,9 @@
-/** Tarih, saat, para ve puanın sayfadaki yazılışı (docs/05, Yazım biçimleri). Gün "2026-12-26" biçimindedir. */
+import { turkeyDay, turkeyHour, turkeyMinute } from './hourOptions'
+
+/**
+ * Tarih, saat, para ve puanın sayfadaki yazılışı (docs/05, Yazım biçimleri). Gün "2026-12-26" biçimindedir;
+ * `startsAt` gibi anlar backend'den geldiği hâliyle verilir ve Türkiye saatiyle yazılır.
+ */
 
 const WEEKDAYS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt']
 const MONTHS = [
@@ -15,6 +20,10 @@ const MONTHS = [
   'Kasım',
   'Aralık',
 ]
+
+/** Sayının okunuşuna uyan "-da" eki: son hanesine, o 0 ise onlar basamağına göre. */
+const AT_ONES = ['', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da']
+const AT_TENS = ['', 'da', 'de', 'da', 'ta', 'de']
 
 const whole = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 })
 const withKurus = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -50,12 +59,36 @@ export function monthText(day: string): string {
 
 /** "09:00" */
 export function hourText(hour: number): string {
-  return `${String(hour).padStart(2, '0')}:00`
+  return `${twoDigits(hour)}:00`
 }
 
 /** `hour` ile başlayan bir saat: "21:00–22:00", "23:00–00:00" */
 export function hourRange(hour: number): string {
   return `${hourText(hour)}–${hourText((hour + 1) % 24)}`
+}
+
+/** Bir saatlik rezervasyonun günü ve saati: "Cmt 26 Aralık, 20:00–21:00" */
+export function slotTime(startsAt: string): string {
+  return `${dayDate(turkeyDay(startsAt))}, ${hourRange(turkeyHour(startsAt))}`
+}
+
+/** "Cmt 26 Ara, 21:00" */
+export function shortDateTime(startsAt: string): string {
+  return `${shortDate(turkeyDay(startsAt))}, ${hourText(turkeyHour(startsAt))}`
+}
+
+/** "18:07'de", "10:00'da" */
+export function timeAt(instant: string): string {
+  const hour = turkeyHour(instant)
+  const minute = turkeyMinute(instant)
+  const spoken = minute === 0 ? hour : minute
+  const suffix = spoken === 0 ? 'da' : spoken % 10 === 0 ? AT_TENS[spoken / 10] : AT_ONES[spoken % 10]
+  return `${twoDigits(hour)}:${twoDigits(minute)}'${suffix}`
+}
+
+/** "+905001112233" → "+90 500 111 22 33" */
+export function phoneText(phone: string): string {
+  return phone.replace(/^\+90(\d{3})(\d{3})(\d{2})(\d{2})$/, '+90 $1 $2 $3 $4')
 }
 
 /** "1.500 TL", "1.250,50 TL" */
@@ -86,6 +119,10 @@ export function mapUrl(address: string, districtName: string, provinceName: stri
 
 function amountText(amount: number): string {
   return (Number.isInteger(amount) ? whole : withKurus).format(amount)
+}
+
+function twoDigits(value: number): string {
+  return String(value).padStart(2, '0')
 }
 
 function partsOf(day: string) {

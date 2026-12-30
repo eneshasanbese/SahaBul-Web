@@ -6,25 +6,26 @@ import { Tabs } from '../../components/Tabs'
 import { useWideScreen } from '../../components/useWideScreen'
 import { visitorOf } from '../../routing/visitor'
 import { useSession } from '../../session/SessionProvider'
-import { ComingSoonPage } from '../ComingSoonPage'
 import { BookingDetailView, MissingBooking } from './BookingDetailView'
 import { BookingList } from './BookingList'
 import { bookingsPath, readTab, tabs, type BookingTab } from './bookingTabs'
+import { StaffBookingPage } from './StaffBookingPage'
 import './bookings.css'
 
-/**
- * Ekran 11 ve 12: Rezervasyonlarım ve Rezervasyon ayrıntısı. Geniş ekranda liste solda, seçilen rezervasyon
- * sağdadır; dar ekranda ayrıntı listenin yerine açılır. Seçili sekme adreste durur.
- */
+/** Ekran 11 ve 12: Rezervasyonlarım ve Rezervasyon ayrıntısı. */
 export function BookingsPage() {
   const { user } = useSession()
-  // İşletme ve yönetici ayrıntıyı Takvim'den açar; onların görünümü takvimle birlikte yazılacak (WEB-PLAN 1.7)
-  if (visitorOf(user) !== 'player') return <ComingSoonPage title="Rezervasyon" />
-  return <PlayerBookings />
+  const { bookingId } = useParams()
+  const id = bookingId !== undefined && /^[1-9]\d{0,17}$/.test(bookingId) ? Number(bookingId) : null
+  if (visitorOf(user) !== 'player') return <StaffBookingPage id={id} />
+  return <PlayerBookings bookingId={bookingId} id={id} />
 }
 
-function PlayerBookings() {
-  const { bookingId } = useParams()
+/**
+ * Geniş ekranda liste solda, seçilen rezervasyon sağdadır; dar ekranda ayrıntı listenin yerine açılır. Seçili sekme
+ * adreste durur. `id`, adresteki kimlik geçersizse `null`.
+ */
+function PlayerBookings({ bookingId, id }: { bookingId: string | undefined; id: number | null }) {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const wide = useWideScreen()
@@ -32,8 +33,6 @@ function PlayerBookings() {
   const [cancelledId, setCancelledId] = useState<number | null>(null)
   const onCancelled = useCallback((id: number) => setCancelledId(id), [])
 
-  const validId = bookingId !== undefined && /^[1-9]\d{0,17}$/.test(bookingId)
-  const id = validId ? Number(bookingId) : null
   const detail =
     bookingId === undefined ? null : id === null ? (
       <MissingBooking tab={tab} />

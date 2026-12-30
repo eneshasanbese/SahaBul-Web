@@ -75,8 +75,8 @@ export function FieldMessage({ name, helper, error }: { name: string; helper?: s
 
 interface SelectFieldProps extends FieldProps {
   options: { value: string; label: string }[]
-  /** Hiçbir şey seçilmemişken görünen satır. */
-  placeholder?: string
+  /** Hiçbir şey seçilmemişken görünen satır; her zaman bir seçim varsa `null`. */
+  placeholder?: string | null
   disabled?: boolean
 }
 
@@ -107,7 +107,7 @@ export function SelectField({
           aria-describedby={error || helper ? `${name}-message` : undefined}
           data-testid={`field-${name}`}
         >
-          <option value="">{placeholder}</option>
+          {placeholder !== null && <option value="">{placeholder}</option>}
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -162,6 +162,44 @@ export function PasswordField(props: FieldProps & InputProps) {
         </button>
       }
     />
+  )
+}
+
+/** Birkaç satırlık metin; altında yazılan karakter sayısı durur. */
+export function TextAreaField({
+  name,
+  label,
+  value,
+  onChange,
+  error,
+  maxLength,
+  placeholder,
+  ref,
+}: FieldProps & { maxLength: number; placeholder?: string; ref?: Ref<HTMLTextAreaElement> }) {
+  return (
+    <div className="field">
+      <label htmlFor={name}>{label}</label>
+      <div className={error === undefined ? 'field-box field-area' : 'field-box field-area field-box-error'}>
+        <textarea
+          ref={ref}
+          id={name}
+          name={name}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          maxLength={maxLength}
+          placeholder={placeholder}
+          aria-invalid={error !== undefined}
+          aria-describedby={error ? `${name}-message` : undefined}
+          data-testid={`field-${name}`}
+        />
+      </div>
+      <div className="field-area-foot">
+        <FieldMessage name={name} error={error} />
+        <span data-testid={`count-${name}`}>
+          {value.length}/{maxLength}
+        </span>
+      </div>
+    </div>
   )
 }
 
@@ -277,10 +315,10 @@ export function PhoneField({ onChange, ...props }: FieldProps & InputProps) {
     )
   return (
     <TextField
+      autoComplete="tel-national"
       {...props}
       type="tel"
       inputMode="numeric"
-      autoComplete="tel-national"
       placeholder="5XX XXX XX XX"
       onChange={change}
       before={<span className="field-prefix">+90</span>}

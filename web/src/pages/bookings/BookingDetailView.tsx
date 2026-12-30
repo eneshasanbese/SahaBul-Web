@@ -9,9 +9,7 @@ import { InfoCard, type Info } from '../../components/InfoCard'
 import { PageHeader } from '../../components/PageHeader'
 import { ReviewCard } from '../../components/ReviewCard'
 import { DangerRow, RowCard, RowExternalLink, RowLink } from '../../components/RowCard'
-import { Skeleton } from '../../components/Skeleton'
 import { StatusView } from '../../components/StatusView'
-import { Tag } from '../../components/Tag'
 import { useWideScreen } from '../../components/useWideScreen'
 import { dateText, dayDate, hourRange, mapUrl, money } from '../../format/formats'
 import { turkeyDay, turkeyHour, turkeyToday } from '../../format/hourOptions'
@@ -19,6 +17,7 @@ import { paths } from '../../routing/pages'
 import { useOnReturn } from '../../routing/useOnReturn'
 import { useRememberedScroll } from '../../routing/useRememberedScroll'
 import type { UserRole } from '../../session/user'
+import { BookingHeading, BookingSkeleton } from './BookingHeading'
 import { bookingsPath, type BookingTab } from './bookingTabs'
 import { CancelDialog } from './CancelDialog'
 
@@ -46,12 +45,7 @@ export function BookingDetailView({ id, tab, onCancelled }: Props) {
   if (load.status === 'loading') {
     return (
       <Frame tab={tab}>
-        <div className="booking-detail" role="status" aria-label="Yükleniyor" data-testid="booking-loading">
-          <Skeleton height={22} width={90} radius={6} />
-          <Skeleton height={26} width={200} radius={6} />
-          <Skeleton height={140} />
-          <Skeleton height={97} />
-        </div>
+        <BookingSkeleton />
       </Frame>
     )
   }
@@ -68,13 +62,7 @@ export function BookingDetailView({ id, tab, onCancelled }: Props) {
   return (
     <Frame tab={tab}>
       <div className="booking-detail" data-testid="booking-detail">
-        <div>
-          <StatusTag booking={data} />
-          <h2 className="booking-detail-title">{data.businessName}</h2>
-          <p className="booking-detail-subtitle">
-            {data.pitchName} · {data.districtName}, {data.provinceName}
-          </p>
-        </div>
+        <BookingHeading booking={data} />
         {cancelled ? (
           <CancelledInfo booking={data} />
         ) : (
@@ -97,12 +85,6 @@ export function BookingDetailView({ id, tab, onCancelled }: Props) {
       )}
     </Frame>
   )
-}
-
-function StatusTag({ booking }: { booking: BookingDetail }) {
-  if (booking.status === 'CANCELLED') return <Tag tone="negative" testId="status">İptal edildi</Tag>
-  if (booking.ended) return <Tag tone="neutral" testId="status">Oynandı</Tag>
-  return <Tag tone="positive" testId="status">Kesinleşti</Tag>
 }
 
 /** Gelecek, süren veya oynanmış maç. */

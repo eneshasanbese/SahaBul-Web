@@ -2,7 +2,7 @@ import { ChevronLeft, Heart, LandPlot } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { holdSlot, releaseHold } from '../../api/bookings'
-import { ApiError, isNotFound, type AppError } from '../../api/errors'
+import { ApiError, hasCode, isNotFound, type AppError } from '../../api/errors'
 import { addFavorite, loadPitch, loadSlots, removeFavorite, type Slot } from '../../api/pitches'
 import { useLiveLoad } from '../../api/useLiveLoad'
 import { ErrorView } from '../../components/ErrorView'
@@ -80,8 +80,7 @@ function Pitch({ id }: { id: number }) {
   // Eski bir bağlantıdaki geçmiş gün yerine bugün açılır
   useEffect(() => {
     const { load } = slots
-    const outOfRange =
-      load.status === 'error' && load.error instanceof ApiError && load.error.code === 'DATE_OUT_OF_RANGE'
+    const outOfRange = load.status === 'error' && hasCode(load.error, 'DATE_OUT_OF_RANGE')
     if (outOfRange && day !== null) choose(null, null)
   }, [slots.load])
 

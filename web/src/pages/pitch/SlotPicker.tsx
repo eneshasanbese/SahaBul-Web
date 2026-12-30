@@ -2,8 +2,9 @@ import { useLayoutEffect, useRef } from 'react'
 import { shortErrorText } from '../../api/errors'
 import type { DaySlots, Slot } from '../../api/pitches'
 import type { Load } from '../../api/useLoad'
+import { DayPicker } from '../../components/DayPicker'
 import { Spinner } from '../../components/Spinner'
-import { hourText, weekdayText } from '../../format/formats'
+import { hourText } from '../../format/formats'
 import { daysFrom, turkeyHour } from '../../format/hourOptions'
 
 interface Props {
@@ -20,16 +21,8 @@ interface Props {
 
 /** "Saat seç": gün kutuları ve seçili günün saatleri. Saatler gelmezse sayfanın kalanı durur. */
 export function SlotPicker({ load, onReload, today, day, onDay, selected, onSlot, disabled }: Props) {
-  const days = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const lastHeight = useRef(0)
-
-  // Dar ekranda yana kayan günlerde seçili gün ortada açılır
-  useLayoutEffect(() => {
-    const list = days.current!
-    const box = list.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (box) list.scrollLeft = box.offsetLeft - (list.clientWidth - box.clientWidth) / 2
-  }, [])
 
   // Gün değişirken sayfanın altı yerinden oynamasın
   useLayoutEffect(() => {
@@ -39,22 +32,7 @@ export function SlotPicker({ load, onReload, today, day, onDay, selected, onSlot
   return (
     <div className="slot-picker">
       <h2 className="section-title">Saat seç</h2>
-      <div ref={days} className="day-picker" role="group" aria-label="Gün">
-        {daysFrom(today).map((date) => (
-          <button
-            key={date}
-            type="button"
-            className="day-box"
-            aria-pressed={date === day}
-            disabled={disabled}
-            onClick={() => date !== day && onDay(date)}
-            data-testid={`day-${date}`}
-          >
-            <span>{date === today ? 'Bugün' : weekdayText(date)}</span>
-            <strong>{Number(date.slice(8))}</strong>
-          </button>
-        ))}
-      </div>
+      <DayPicker days={daysFrom(today)} today={today} value={day} onChange={onDay} disabled={disabled} />
       {load.status === 'ready' ? (
         <div ref={content}>
           <DayHours day={load.data} selected={selected} onSlot={onSlot} disabled={disabled} />
