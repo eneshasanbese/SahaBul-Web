@@ -65,6 +65,11 @@ public class ReviewServiceImpl implements IReviewService {
 		return toResponses(reviewRepository.findVisible(pitch.getId(), PageRequest.of(0, count)).getContent(), pitch);
 	}
 
+	@Override
+	public ReviewResponse toResponse(Review review) {
+		return toResponses(List.of(review), review.getBooking().getPitch()).getFirst();
+	}
+
 	/** Sahip ve çalışan dışındakiler için görünmeyen saha yok sayılır. */
 	private void requireOwnPitch(CurrentUser currentUser, Long pitchId) {
 		if (currentUser == null || currentUser.role() != UserRole.OWNER && currentUser.role() != UserRole.EMPLOYEE) {

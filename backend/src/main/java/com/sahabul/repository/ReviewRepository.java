@@ -1,12 +1,15 @@
 package com.sahabul.repository;
 
 import com.sahabul.entity.Review;
+import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 public interface ReviewRepository extends JpaRepository<Review, Long> {
@@ -40,5 +43,16 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 			order by r.createdAt desc, r.id desc""", countQuery = """
 			select count(r) from Review r where r.booking.pitch.id = :pitchId and r.removedAt is null""")
 	Page<Review> findVisible(Long pitchId, Pageable pageable);
+
+	/** Verilen rezervasyonların yorumları, yazan oyuncularıyla. Kaldırılanlar da gelir: hak onlarla da biter. */
+	@Query("select r from Review r join fetch r.booking b join fetch b.player where b.id in :bookingIds")
+	List<Review> findOfBookings(Collection<Long> bookingIds);
+
+	boolean existsByBookingId(Long bookingId);
+
+	/** Kaldırılmamış yorumu okur ve transaction bitene kadar kilitler. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select r from Review r where r.id = :id and r.removedAt is null")
+	Optional<Review> lockVisible(Long id);
 
 }

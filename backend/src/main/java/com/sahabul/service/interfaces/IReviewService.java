@@ -5,6 +5,7 @@ import com.sahabul.dto.PageQuery;
 import com.sahabul.dto.discovery.PitchReviewsResponse;
 import com.sahabul.dto.discovery.ReviewResponse;
 import com.sahabul.entity.Pitch;
+import com.sahabul.entity.Review;
 import java.util.List;
 
 /** Yorumları okuma. Kaldırılan yorum, onun cevapları ve kaldırılan cevap hiçbir metottan dönmez. */
@@ -18,5 +19,8 @@ public interface IReviewService {
 
 	/** Sahanın en yeni {@code count} yorumu. Sahanın işletmesi okunmuş olmalıdır. */
 	List<ReviewResponse> latest(Pitch pitch, int count);
+
+	/** Tek yorum, kaldırılmamış cevaplarıyla. Yorumun kaldırılmamış olduğuna çağıran bakar. */
+	ReviewResponse toResponse(Review review);
 
 }
