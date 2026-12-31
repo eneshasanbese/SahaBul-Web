@@ -68,7 +68,7 @@ Klasörler `web/src/` içindedir:
 |---|---|---|
 | 2.1 | Selenium altyapısı: `e2e/` klasörü, test verisi, sahte e-posta, hata anında ekran görüntüsü | Bitti |
 | 2.2 | Selenium senaryoları: kayıt ve giriş; saha bulup ödeme; rezervasyon iptali; saat kapatma ve telefon rezervasyonu; başvuru onayı ve reddi; yetkisiz sayfanın açılmaması | Bitti |
-| 2.3 | Pipeline'a "E2E testleri" aşaması: integration ile deploy arasına | Bekliyor |
+| 2.3 | Pipeline'a "E2E testleri" aşaması: integration ile deploy arasına | Bitti |
 | 2.4 | AI Agent testi: gereksinimleri okur, senaryo çıkarır, uygulamada dener, rapor yazar. Hangi yapay zekâ servisinin kullanılacağı bu adımda kullanıcıya sorulur | Bekliyor |
 | 2.5 | Pipeline'a "AI Agent testi" aşaması: E2E ile deploy arasına | Bekliyor |
 | 2.6 | Pipeline denemesi: test düşünce yayının durduğu görülür | Bekliyor |

@@ -82,7 +82,8 @@ backend/src/test/java/com/sahabul/
 
 - Sıra: Build → Unit testleri → Integration testleri → E2E testleri → AI Agent testi → Deploy. Her aşama **ayrı job'dır** ve bir öncekini bekler (`needs`). Biri düşerse sonrakiler çalışmaz ve yayın yapılmaz.
 - Build, web arayüzünü derler; derleme hatası varsa testler başlamaz.
-- E2E ve AI Agent aşamaları boş eklenmez. İlk testleri yazılınca (WEB-PLAN 2.3 ve 2.5) sıradaki yerlerine eklenir ve job adlarındaki numaralar güncellenir. O zamana kadar sıra Build → Unit → Integration → Deploy'dur.
+- AI Agent aşaması boş eklenmez. İlk testi yazılınca (WEB-PLAN 2.5) sıradaki yerine eklenir ve job adlarındaki numaralar güncellenir. O zamana kadar sıra Build → Unit → Integration → E2E → Deploy'dur.
+- E2E aşaması web arayüzünü kendi içinde yeniden derler, çünkü her aşama boş bir bilgisayarda başlar. Düşen testin ekran görüntüsü `e2e-raporu` dosyasındadır.
 - Yayını yalnız pipeline başlatır; Render'ın kendi otomatik yayını kapalı durur.
 - Render imajı depo kökünden derler: Root Directory boş, Dockerfile Path `./Dockerfile`. Prompt 03'teki `backend` kök klasörü bu depoda geçerli değildir; `web/` onun dışında kalır.
 - `main` dalında `backend/`, `web/`, `.github/` veya imaj dosyaları değişince başlar; Actions sekmesinden elle de başlatılabilir.

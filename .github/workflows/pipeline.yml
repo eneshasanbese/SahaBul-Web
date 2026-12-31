@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 # "needs" sırayı kurar: her aşama bir öncekini bekler, biri düşerse ondan sonrakiler hiç başlamaz.
-# E2E ve AI Agent aşamaları ilk testleriyle birlikte integration ile deploy arasına eklenir (WEB-PLAN 2.3 ve 2.5).
+# AI Agent aşaması ilk testiyle birlikte E2E ile deploy arasına eklenir (WEB-PLAN 2.5).
 jobs:
   build:
     name: 1. Build
@@ -96,9 +96,47 @@ jobs:
           name: integration-raporu
           path: backend/target/surefire-reports/
 
-  deploy:
-    name: 4. Deploy
+  e2e:
+    name: 4. E2E testleri
     needs: integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # Her aşama boş bir bilgisayarda başlar; testlerin açacağı sayfalar burada yeniden derlenir
+      - name: Web arayüzünü derle
+        working-directory: web
+        run: npm ci && npm run build
+      # Chrome bu bilgisayarda kurulu gelir; backend'i ve veritabanını test kendisi açar
+      - name: Testleri çalıştır
+        run: ./mvnw -B test -Pe2e
+      - name: Sonucu özet sayfasına yaz
+        if: always()
+        run: grep -h "Tests run" target/surefire-reports/*.txt >> "$GITHUB_STEP_SUMMARY" || true
+      # Düşen testlerin ekran görüntüleri de bu klasördedir
+      - name: Test raporunu sakla
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-raporu
+          path: backend/target/surefire-reports/
+
+  deploy:
+    name: 5. Deploy
+    needs: e2e
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
