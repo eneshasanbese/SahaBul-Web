@@ -137,6 +137,19 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+			<!-- Testlerin çalıştırdığı satırları target/jacoco.exec dosyasında biriktirir; rapor: ./mvnw jacoco:report -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.16</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
@@ -151,6 +164,8 @@
 					<environmentVariables>
 						<!-- Selenium kullanım istatistiği göndermesin -->
 						<SE_AVOID_STATS>true</SE_AVOID_STATS>
+						<!-- Chrome sürücüsü sorulurken internet cevap vermezse 5 dakika değil, 20 saniye beklenir -->
+						<SE_TIMEOUT>20</SE_TIMEOUT>
 					</environmentVariables>
 				</configuration>
 			</plugin>

@@ -2,6 +2,7 @@ package com.sahabul.support;
 
 import com.sahabul.entity.User;
 import com.sahabul.repository.UserRepository;
+import java.io.File;
 import java.time.Duration;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
@@ -13,7 +14,9 @@ import org.openqa.selenium.ElementNotInteractableException;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeDriverService;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.remote.service.DriverFinder;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -64,6 +67,10 @@ public abstract class BrowserTestBase {
 	@Autowired
 	private JdbcTemplate jdbc;
 
+	/** Chrome sürücüsü her testte değil, koşu başına bir kez aranır; internet yavaşsa bile testler beklemez. */
+	private static final File DRIVER = new File(
+			new DriverFinder(ChromeDriverService.createDefaultService(), new ChromeOptions()).getDriverPath());
+
 	protected ChromeDriver driver;
 
 	private WebDriverWait wait;
@@ -87,7 +94,8 @@ public abstract class BrowserTestBase {
 		if (!"false".equals(System.getProperty("headless"))) {
 			options.addArguments("--headless");
 		}
-		driver = new ChromeDriver(options);
+		ChromeDriverService service = new ChromeDriverService.Builder().usingDriverExecutable(DRIVER).build();
+		driver = new ChromeDriver(service, options);
 		wait = new WebDriverWait(driver, MAX_WAIT);
 		// Beklerken sayfa yeniden çizilirse veya öğe henüz tıklanamıyorsa bir daha denenir
 		wait.ignoring(StaleElementReferenceException.class, ElementNotInteractableException.class);
