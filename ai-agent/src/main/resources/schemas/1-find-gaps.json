@@ -1,0 +1,70 @@
+{
+  "type": "object",
+  "properties": {
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "requirement": {
+            "type": "string"
+          },
+          "requirementQuote": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "integration",
+              "e2e"
+            ]
+          },
+          "topic": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "sourceFiles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6
+          },
+          "exampleTest": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "requirement",
+          "requirementQuote",
+          "expected",
+          "type",
+          "topic",
+          "className",
+          "reason",
+          "sourceFiles",
+          "exampleTest"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 5
+    }
+  },
+  "required": [
+    "gaps"
+  ],
+  "additionalProperties": false
+}

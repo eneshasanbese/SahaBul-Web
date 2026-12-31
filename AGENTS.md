@@ -25,6 +25,7 @@ Gereksinimler, mimari, tablolar, yetkiler, ekranlar ve prompt'lar [SahaBul](http
 ```text
 backend/                         Spring Boot API; klasörleri ../SahaBul/docs/03, 3. bölümdedir
 web/                             web arayüzü (React); derlenen sayfaları backend sunar
+ai-agent/                        eksik testleri yazan yapay zekâ ajanının Java programı; yayına girmez
 Dockerfile                       yayınlanan tek imaj: web/ derlenir, backend/ ile birleşir
 .github/workflows/pipeline.yml   testler ve yayın, sırayla (GitHub Actions)
 .github/scripts/deploy.sh        Render'da yayını başlatır, sonucunu bekler
@@ -66,6 +67,7 @@ backend/src/test/java/com/sahabul/
 | Unit ve integration | `./mvnw test` |
 | Seçilen sınıflar, türü ne olursa olsun | `./mvnw test -Dtest=LoginTest` |
 
+- Testler koşarken JaCoCo, çalışan satırları `backend/target/jacoco.exec` dosyasında biriktirir. Rapor `./mvnw jacoco:report` ile çıkar: `backend/target/site/jacoco/index.html`. Baştan ölçmek için önce bu dosya silinir.
 - `-Punit`, `integration/` ve `e2e/` dışında kalan her testi koşar; yanlış klasöre konan test atlanmaz.
 - Türün hiç testi yoksa profil hata verir; boş aşama başarılı sayılmaz.
 
@@ -77,6 +79,16 @@ backend/src/test/java/com/sahabul/
 - Konusu giriş olmayan test `loginAs` ile girişi hazır başlar.
 - Düşen testin ekran görüntüsü `backend/target/surefire-reports/screenshots/` klasörüne kaydedilir.
 - Tarayıcı görünmeden çalışır. İzlemek için: `./mvnw test -Pe2e -Dheadless=false`
+
+### AI Agent
+
+Eksik testleri Gemini'ye buldurup yazdırır, çalıştırır ve raporlar. Akışı, sınırları ve yayını ne zaman durdurduğu [WEB-PLAN.md](WEB-PLAN.md#ai-agent-testi)'dedir.
+
+- Programı `ai-agent/`, prompt'ları ve raporları `backend/src/test/resources/agent/` içindedir. Yazdığı testler `unit/agent/`, `integration/agent/` ve `e2e/agent/` klasörlerine gider.
+- Başlatma (`backend/` içinde): `./mvnw -q -f ../ai-agent/pom.xml compile exec:java`. Docker ve Chrome açık, `web/` derlenmiş, `backend/.env` dosyasında `GEMINI_API_KEY` dolu olmalıdır. JaCoCo ipucu için önce testler koşulur.
+- Ajan çalışırken projede başka dosya değiştirilmez; değişirse ajan bunu izinsiz değişiklik sayar.
+- Programın kendi testleri: `./mvnw -f ../ai-agent/pom.xml test`
+- Sınırlar ve yasaklar yalnız prompt'ta değil, programda da korunur (`AgentFiles`, `CodeRules`, `ChangeGuard`, `Limits`). Biri değişirse WEB-PLAN.md de değişir.
 
 ### Pipeline
 

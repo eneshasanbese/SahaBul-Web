@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "properties": {
+    "cause": {
+      "type": "string",
+      "enum": [
+        "TEST",
+        "APP",
+        "UNCLEAR"
+      ]
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "likelyPlace": {
+      "type": "string"
+    },
+    "fixedCode": {
+      "type": "string"
+    },
+    "fixSummary": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cause",
+    "explanation",
+    "evidence",
+    "likelyPlace",
+    "fixedCode",
+    "fixSummary"
+  ],
+  "additionalProperties": false
+}

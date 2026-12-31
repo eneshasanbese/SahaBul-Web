@@ -69,11 +69,48 @@ Klasörler `web/src/` içindedir:
 | 2.1 | Selenium altyapısı: `e2e/` klasörü, test verisi, sahte e-posta, hata anında ekran görüntüsü | Bitti |
 | 2.2 | Selenium senaryoları: kayıt ve giriş; saha bulup ödeme; rezervasyon iptali; saat kapatma ve telefon rezervasyonu; başvuru onayı ve reddi; yetkisiz sayfanın açılmaması | Bitti |
 | 2.3 | Pipeline'a "E2E testleri" aşaması: integration ile deploy arasına | Bitti |
-| 2.4 | AI Agent testi: gereksinimleri okur, senaryo çıkarır, uygulamada dener, rapor yazar. Hangi yapay zekâ servisinin kullanılacağı bu adımda kullanıcıya sorulur | Bekliyor |
-| 2.5 | Pipeline'a "AI Agent testi" aşaması: E2E ile deploy arasına | Bekliyor |
+| 2.4 | AI Agent testi: eksik testleri bulur, yazar, çalıştırır ve raporlar; JaCoCo ölçümü ona ipucu verir. Kararlar [aşağıdadır](#ai-agent-testi) | Yapılıyor |
+| 2.5 | Pipeline'a "AI Agent testi" aşaması: E2E ile deploy arasına; geçen testler ve rapor pull request olarak açılır | Bekliyor |
 | 2.6 | Pipeline denemesi: test düşünce yayının durduğu görülür | Bekliyor |
 
 2.5 bitince YDG'nin istediği zincir tamamlanır: commit → build → unit → integration → E2E → AI Agent → deploy.
+
+### AI Agent testi
+
+Ajan, testi olmayan kuralları bulur ve testlerini yazar. Yapay zekâ servisi Google Gemini 3.5 Flash-Lite'tır; anahtarı `GEMINI_API_KEY` değerindedir. Programı `ai-agent/`, prompt'ları `backend/src/test/resources/agent/` klasöründedir.
+
+**Akış**
+
+1. E2E testleri geçince başlar. Kaynak kodu, gereksinimleri, mevcut testleri ve JaCoCo'nun çalışmayan satırlar listesini okur.
+2. Eksik testleri seçer, yazar, derleyip çalıştırır.
+3. Test kendi hatası yüzünden düşerse bir kez düzeltir; yine olmazsa siler ve nedenini rapora yazar.
+4. Raporu `backend/src/test/resources/agent/raporlar/rapor-YYYY-AA-GG-SSDD.md` dosyasına yazar.
+5. Pipeline'da geçen testleri ve raporu ayrı bir dala koyup pull request açar. `main`'e kullanıcı merge ederse girer.
+
+**Sınırlar** (bir çalışma için)
+
+| Sınır | Değer |
+|---|---|
+| Yeni test | En çok 5 |
+| Düzeltme | Test başına 1 |
+| Gemini'ye istek | En çok 50 |
+| Süre | En çok 15 dakika |
+
+Sınır dolunca ajan yeni teste başlamaz; o ana kadar geçen testlerle raporunu yazar.
+
+- Yalnız `unit/agent/`, `integration/agent/` ve `e2e/agent/` içine yeni test, `raporlar/` içine yeni rapor yazar. Kaynak koda, mevcut testlere, kabul edilmiş ajan testlerine, `support/`'a ve ayarlara dokunamaz.
+- Bu sınırları prompt'a ek olarak program da korur: başka yere yazdırmaz, iş bitince başka dosya değiştiyse aşamayı düşürür.
+- `.env` ve gizli değerler yapay zekâya gönderilmez; ajanın yazdığı test çalışırken bunları göremez.
+
+**Yayın ne zaman durur**
+
+- Test, uygulamanın gereksinime uymadığını gösterirse. Bu testin kodu projeye eklenmez, raporda durur.
+- Yazılan testlerin hiçbiri çalışmazsa.
+- Gemini cevap vermezse veya ajan izinli klasörlerin dışına yazarsa.
+
+Eksik test bulunmazsa aşama geçer. Testler bittikten sonra yalnız rapordaki yorum veya yeni JaCoCo yüzdesi alınamazsa da geçer; rapora yazılır. Son değişiklik yalnız ajanın dosyalarıysa ajan yeni test yazmadan geçer. Kapatılan pull request'lerdeki testler yeniden önerilmez.
+
+JaCoCo'nun yüzdesi yalnız bilgi verir; yayını durdurmaz.
 
 ## 3. aşama: kalan ekranlar
 

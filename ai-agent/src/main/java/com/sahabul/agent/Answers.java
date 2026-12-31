@@ -1,0 +1,34 @@
+package com.sahabul.agent;
+
+import java.util.List;
+
+/** Yapay zekânın dört prompt'a verdiği cevaplar; biçimleri resources/schemas/ klasöründedir. */
+final class Answers {
+
+	private Answers() {
+	}
+
+	record GapList(List<Gap> gaps) {
+	}
+
+	record WrittenTest(String code, String explanation) {
+	}
+
+	enum Cause {
+		TEST, APP, UNCLEAR
+	}
+
+	record Diagnosis(Cause cause, String explanation, String evidence, String likelyPlace, String fixedCode,
+			String fixSummary) {
+	}
+
+	record Comments(String summary, List<TestComment> tests, List<Problem> problems, List<String> remainingGaps) {
+	}
+
+	record TestComment(String className, String why) {
+	}
+
+	record Problem(String title, String whatHappened, String likelyCause, String suggestion) {
+	}
+
+}

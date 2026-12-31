@@ -1,0 +1,68 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "className",
+          "why"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "whatHappened": {
+            "type": "string"
+          },
+          "likelyCause": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "whatHappened",
+          "likelyCause",
+          "suggestion"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "remainingGaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 3
+    }
+  },
+  "required": [
+    "summary",
+    "tests",
+    "problems",
+    "remainingGaps"
+  ],
+  "additionalProperties": false
+}
