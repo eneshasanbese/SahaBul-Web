@@ -61,6 +61,8 @@ export interface BookingCardData {
   cancelledByRole: UserRole | null
   /** Oyuncunun verdiği puan; yoksa veya yorumu kaldırıldıysa `null`. */
   rating: number | null
+  /** Oyuncu maçı şu an değerlendirebilir. */
+  reviewable: boolean
   /** Gelecek maçın açık veya dolmuş ilanı; yoksa `null`. */
   adStatus: 'OPEN' | 'FULL' | null
 }
@@ -91,7 +93,10 @@ export interface BookingDetail {
   cancellation: { cancelledAt: string; role: UserRole; name: string | null; reason: string | null } | null
   /** Bundan sonrası yalnız oyuncuya gelir. */
   refund: { amount: number; refundedAt: string } | null
+  /** Yazmadıysa veya kaldırıldıysa `null`. */
   review: PitchReview | null
+  /** Oyuncu maçı şu an değerlendirebilir. */
+  reviewable: boolean
   /** Açık veya dolmuş ilanı; yoksa `null`. */
   ad: { id: number; status: 'OPEN' | 'FULL'; openCount: number } | null
 }
@@ -100,6 +105,10 @@ export const loadBooking = (id: number) => api.get<BookingDetail>(`/api/bookings
 
 /** Oyuncunun kendi rezervasyonunu iptal eder; cevap, iptal edilmiş hâlidir. */
 export const cancelBooking = (id: number) => api.post<BookingDetail>(`/api/bookings/${id}/cancel`)
+
+/** Oynanan maçı değerlendirir; cevap, rezervasyonun yorumlu hâlidir. */
+export const reviewBooking = (id: number, rating: number, comment: string) =>
+  api.post<BookingDetail>(`/api/bookings/${id}/review`, { rating, comment })
 
 /** İşletmenin veya yöneticinin gerekçeyle iptali; cevap, iptal edilmiş hâlidir. */
 export const cancelBookingAsStaff = (id: number, reason: string) =>

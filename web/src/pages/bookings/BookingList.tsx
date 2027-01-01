@@ -1,4 +1,4 @@
-import { Calendar } from 'lucide-react'
+import { Calendar, Star } from 'lucide-react'
 import { useEffect } from 'react'
 import type { BookingCardData } from '../../api/bookings'
 import { usePagedList } from '../../api/usePagedList'
@@ -32,10 +32,12 @@ interface Props {
   wide: boolean
   /** Ayrıntısı açıkken iptal edildiği görülen rezervasyon; Gelecek sekmesinden kalkar. */
   cancelledId: number | null
+  /** Ayrıntısı açıkken değerlendirildiği görülen rezervasyon; kartında puanı görünür. */
+  reviewed: { id: number; rating: number } | null
 }
 
 /** Seçili sekmenin rezervasyonları (FR-31). */
-export function BookingList({ tab, selectedId, wide, cancelledId }: Props) {
+export function BookingList({ tab, selectedId, wide, cancelledId, reviewed }: Props) {
   const bookings = usePagedList<BookingCardData>('/api/bookings', { tab: tab.toUpperCase() })
   useOnReturn(() => void bookings.refresh())
 
@@ -43,6 +45,13 @@ export function BookingList({ tab, selectedId, wide, cancelledId }: Props) {
     if (cancelledId !== null && tab === 'upcoming') bookings.remove(cancelledId)
     // Yalnız yeni bir iptalde bakılır
   }, [cancelledId])
+
+  useEffect(() => {
+    const booking = bookings.dataNow()?.items.find(({ id }) => id === reviewed?.id)
+    if (reviewed === null || booking === undefined || booking.rating === reviewed.rating) return
+    bookings.replace({ ...booking, rating: reviewed.rating, reviewable: false })
+    // Yalnız yeni bir değerlendirmede bakılır
+  }, [reviewed])
 
   return (
     <div className="bookings-list">
@@ -63,12 +72,24 @@ export function BookingList({ tab, selectedId, wide, cancelledId }: Props) {
             link={{ to: bookingsPath(tab, booking.id), state: wide ? { keepScroll: true } : undefined }}
             current={booking.id === selectedId}
             tag={tagOf(booking)}
-            extra={booking.rating === null ? undefined : <Stars count={booking.rating} size={12} />}
+            extra={ratingOf(booking)}
             testId={`booking-${booking.id}`}
           />
         )}
       </PagedList>
     </div>
+  )
+}
+
+/** Verilen puan; puan verilmediyse ve verilebiliyorsa "Değerlendir". */
+function ratingOf({ rating, reviewable }: BookingCardData) {
+  if (rating !== null) return <Stars count={rating} size={12} />
+  if (!reviewable) return undefined
+  return (
+    <span className="booking-reviewable">
+      <Star size={14} fill="currentColor" aria-hidden />
+      Değerlendir
+    </span>
   )
 }
 

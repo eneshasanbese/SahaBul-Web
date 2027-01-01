@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { loadBooking, type BookingDetail } from '../../api/bookings'
 import { isNotFound } from '../../api/errors'
 import { useLiveLoad } from '../../api/useLiveLoad'
+import { Button } from '../../components/Button'
 import { ErrorView } from '../../components/ErrorView'
 import { InfoCard, type Info } from '../../components/InfoCard'
 import { PageHeader } from '../../components/PageHeader'
@@ -20,6 +21,7 @@ import type { UserRole } from '../../session/user'
 import { BookingHeading, BookingSkeleton } from './BookingHeading'
 import { bookingsPath, type BookingTab } from './bookingTabs'
 import { CancelDialog } from './CancelDialog'
+import { ReviewDialog } from './ReviewDialog'
 
 interface Props {
   id: number
@@ -27,12 +29,14 @@ interface Props {
   tab: BookingTab
   /** Rezervasyonun iptal edilmiş olduğu görülünce çağrılır. */
   onCancelled: (id: number) => void
+  /** Rezervasyonun değerlendirilmiş olduğu görülünce çağrılır. */
+  onReviewed: (id: number, rating: number) => void
 }
 
-/** Ekran 12: oyuncunun tek bir rezervasyonu ve iptali. */
-export function BookingDetailView({ id, tab, onCancelled }: Props) {
+/** Ekran 12: oyuncunun tek bir rezervasyonu, iptali ve değerlendirmesi. */
+export function BookingDetailView({ id, tab, onCancelled, onReviewed }: Props) {
   const booking = useLiveLoad(`booking ${id}`, () => loadBooking(id))
-  const [asking, setAsking] = useState(false)
+  const [dialog, setDialog] = useState<'cancel' | 'review' | null>(null)
   useRememberedScroll()
   useOnReturn(booking.refresh)
 
@@ -41,6 +45,10 @@ export function BookingDetailView({ id, tab, onCancelled }: Props) {
   useEffect(() => {
     if (cancelled) onCancelled(id)
   }, [cancelled, id, onCancelled])
+  const rating = load.status === 'ready' ? load.data.review?.rating : undefined
+  useEffect(() => {
+    if (rating !== undefined) onReviewed(id, rating)
+  }, [rating, id, onReviewed])
 
   if (load.status === 'loading') {
     return (
@@ -59,6 +67,15 @@ export function BookingDetailView({ id, tab, onCancelled }: Props) {
   }
 
   const { data } = load
+  const finish = (result: BookingDetail) => {
+    setDialog(null)
+    booking.setData(() => result)
+  }
+  const close = (failed: boolean) => {
+    setDialog(null)
+    // Bağlantı koptuğunda işlem gerçekleşmiş olabilir
+    if (failed) booking.refresh()
+  }
   return (
     <Frame tab={tab}>
       <div className="booking-detail" data-testid="booking-detail">
@@ -66,30 +83,24 @@ export function BookingDetailView({ id, tab, onCancelled }: Props) {
         {cancelled ? (
           <CancelledInfo booking={data} />
         ) : (
-          <ConfirmedInfo booking={data} onCancel={() => setAsking(true)} />
+          <ConfirmedInfo booking={data} onCancel={() => setDialog('cancel')} onReview={() => setDialog('review')} />
         )}
       </div>
-      {asking && !cancelled && (
-        <CancelDialog
-          booking={data}
-          onDone={(result) => {
-            setAsking(false)
-            booking.setData(() => result)
-          }}
-          onClose={(failed) => {
-            setAsking(false)
-            // Bağlantı koptuğunda iptal gerçekleşmiş olabilir
-            if (failed) booking.refresh()
-          }}
-        />
-      )}
+      {dialog === 'cancel' && !cancelled && <CancelDialog booking={data} onDone={finish} onClose={close} />}
+      {dialog === 'review' && data.reviewable && <ReviewDialog booking={data} onDone={finish} onClose={close} />}
     </Frame>
   )
 }
 
+interface ConfirmedInfoProps {
+  booking: BookingDetail
+  onCancel: () => void
+  onReview: () => void
+}
+
 /** Gelecek, süren veya oynanmış maç. */
-function ConfirmedInfo({ booking, onCancel }: { booking: BookingDetail; onCancel: () => void }) {
-  const { pitchId, startsAt, address, districtName, provinceName, ended, review } = booking
+function ConfirmedInfo({ booking, onCancel, onReview }: ConfirmedInfoProps) {
+  const { pitchId, startsAt, address, districtName, provinceName, ended, review, reviewable } = booking
   return (
     <>
       <InfoCard
@@ -121,6 +132,14 @@ function ConfirmedInfo({ booking, onCancel }: { booking: BookingDetail; onCancel
             </RowCard>
           )}
         </div>
+      )}
+      {reviewable && (
+        <>
+          <p className="info-box">Maç nasıldı? Puanın ve yorumun diğer oyunculara yol gösterir.</p>
+          <Button onClick={onReview} data-testid="review">
+            Değerlendir
+          </Button>
+        </>
       )}
       {review !== null && (
         <>

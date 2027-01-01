@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import type { AppError } from '../api/errors'
 import type { PagedListState } from '../api/usePagedList'
 import { ErrorView } from './ErrorView'
 import { Spinner } from './Spinner'
@@ -9,11 +10,13 @@ interface Props<T extends { id: number }> {
   /** İlk sayfa gelene kadar görünen iskeletler. */
   skeleton: ReactNode
   empty: ReactNode
+  /** Listenin yerinde duran hata; verilmezse genel hata görünümü. */
+  errorView?: (error: AppError, retry: () => void) => ReactNode
   children: (item: T) => ReactNode
 }
 
 /** Kartların listesi: yükleniyor, hata ve boş durumları; sonuna gelince devamı yüklenir. */
-export function PagedList<T extends { id: number }>({ list, skeleton, empty, children }: Props<T>) {
+export function PagedList<T extends { id: number }>({ list, skeleton, empty, errorView, children }: Props<T>) {
   const { load, reload, loadMore } = list
   if (load.status === 'loading') {
     return (
@@ -22,7 +25,10 @@ export function PagedList<T extends { id: number }>({ list, skeleton, empty, chi
       </div>
     )
   }
-  if (load.status === 'error') return <ErrorView error={load.error} onRetry={() => void reload()} />
+  if (load.status === 'error') {
+    const retry = () => void reload()
+    return errorView?.(load.error, retry) ?? <ErrorView error={load.error} onRetry={retry} />
+  }
   const { items, hasNext, more } = load.data
   if (items.length === 0) return empty
   return (

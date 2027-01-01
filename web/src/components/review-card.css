@@ -56,6 +56,16 @@
   list-style: none;
 }
 
+/* .link-button'ın kenar boşluğundan daha güçlü olmalıdır */
+.review-card .review-reply-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 -8px;
+  padding: 0;
+  font-size: 13px;
+}
+
 .stars {
   display: inline-flex;
   gap: 1px;
@@ -82,10 +92,19 @@
 
 .rating-summary > div {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   color: var(--text-muted);
   font-size: 13px;
+}
+
+.rating-summary h2 {
+  flex-basis: 100%;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .rating-summary .stars {

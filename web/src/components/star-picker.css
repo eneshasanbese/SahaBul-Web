@@ -1,0 +1,38 @@
+.star-picker {
+  display: flex;
+  justify-content: center;
+  outline: none;
+}
+
+/* Alanların başlık kuralından daha güçlü olmalıdır */
+.field .star-picker label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border-radius: 10px;
+  color: var(--field-border);
+  cursor: pointer;
+}
+
+.field .star-picker .star-picker-filled {
+  color: var(--rating-star);
+}
+
+.star-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.star-picker label:has(:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+
+.star-picker-message {
+  text-align: center;
+}

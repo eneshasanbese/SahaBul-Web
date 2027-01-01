@@ -1,4 +1,4 @@
-import { ChevronLeft, Heart, LandPlot } from 'lucide-react'
+import { ChevronLeft, Heart } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { holdSlot, releaseHold } from '../../api/bookings'
@@ -7,9 +7,9 @@ import { addFavorite, loadPitch, loadSlots, removeFavorite, type Slot } from '..
 import { useLiveLoad } from '../../api/useLiveLoad'
 import { ErrorView } from '../../components/ErrorView'
 import { PhotoView } from '../../components/PhotoView'
+import { HiddenPitchView } from '../../components/PitchErrorView'
 import { RatingSummary, ReviewCard } from '../../components/ReviewCard'
 import { Skeleton } from '../../components/Skeleton'
-import { StatusView } from '../../components/StatusView'
 import { useStrip } from '../../components/StripProvider'
 import { countText } from '../../format/formats'
 import { isDay, turkeyDay, turkeyHour, turkeyToday } from '../../format/hourOptions'
@@ -277,12 +277,7 @@ function HiddenPitch() {
   return (
     <div className="pitch-status">
       <BackButton />
-      <StatusView
-        testId="pitch-hidden"
-        icon={LandPlot}
-        title="Saha şu an yayında değil"
-        text="Başka bir saha seçebilirsin."
-      />
+      <HiddenPitchView />
     </div>
   )
 }

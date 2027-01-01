@@ -1,7 +1,7 @@
 import { LandPlot, Lock } from 'lucide-react'
-import { hasCode, isNotFound, type AppError } from '../../api/errors'
-import { ErrorView } from '../../components/ErrorView'
-import { StatusView } from '../../components/StatusView'
+import { hasCode, isNotFound, type AppError } from '../api/errors'
+import { ErrorView } from './ErrorView'
+import { StatusView } from './StatusView'
 
 /** Sahaların yerinde duran hata. Sahip askıdaysa çalışan sahaları göremez ve değiştiremez (FR-70). */
 export function PitchErrorView({ error, onRetry }: { error: AppError; onRetry: () => void }) {
@@ -27,4 +27,16 @@ export function PitchErrorView({ error, onRetry }: { error: AppError; onRetry: (
     )
   }
   return <ErrorView error={error} onRetry={onRetry} />
+}
+
+/** Girişsiz kişinin ve oyuncunun gördüğü: saha yok veya yayında değil. */
+export function HiddenPitchView() {
+  return (
+    <StatusView
+      testId="pitch-hidden"
+      icon={LandPlot}
+      title="Saha şu an yayında değil"
+      text="Başka bir saha seçebilirsin."
+    />
+  )
 }

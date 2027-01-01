@@ -1,11 +1,18 @@
-import { Star } from 'lucide-react'
+import { Reply, Star } from 'lucide-react'
 import type { PitchReview } from '../api/pitches'
 import { countText, dateText, ratingText } from '../format/formats'
 import { turkeyDay } from '../format/hourOptions'
 import './review-card.css'
 
+interface Props {
+  review: PitchReview
+  today: string
+  /** Verilirse altında "Cevap yaz" durur. */
+  onReply?: () => void
+}
+
 /** Yorum ve altında cevapları, eskiden yeniye. */
-export function ReviewCard({ review, today }: { review: PitchReview; today: string }) {
+export function ReviewCard({ review, today, onReply }: Props) {
   return (
     <article className="card review-card" data-testid={`review-${review.id}`}>
       <p className="review-author">
@@ -28,16 +35,28 @@ export function ReviewCard({ review, today }: { review: PitchReview; today: stri
           ))}
         </ul>
       )}
+      {onReply && (
+        <button
+          type="button"
+          className="link-button review-reply-button"
+          onClick={onReply}
+          data-testid={`write-reply-${review.id}`}
+        >
+          <Reply size={16} aria-hidden />
+          Cevap yaz
+        </button>
+      )}
     </article>
   )
 }
 
-/** Büyük ortalama, yıldızlar ve yorum sayısı. */
-export function RatingSummary({ average, count }: { average: number; count: number }) {
+/** Büyük ortalama, yıldızlar ve yorum sayısı; `title` verilirse üstünde sahanın adı durur. */
+export function RatingSummary({ average, count, title }: { average: number; count: number; title?: string }) {
   return (
     <div className="card rating-summary" data-testid="rating-summary">
       <strong>{ratingText(average)}</strong>
       <div>
+        {title !== undefined && <h2>{title}</h2>}
         {/* Dolu yıldız sayısı ortalamanın tam kısmıdır: "4,6" → 4 */}
         <Stars count={Math.floor(average)} size={16} />
         <span>{countText(count)} yorum</span>

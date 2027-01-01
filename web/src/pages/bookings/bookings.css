@@ -84,6 +84,15 @@
   gap: 10px;
 }
 
+.booking-reviewable {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--link);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .booking-note {
   color: var(--text-muted);
   font-size: 13px;

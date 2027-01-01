@@ -212,8 +212,7 @@ button.calendar-slot:hover {
   font-weight: 500;
 }
 
-.calendar-options,
-.calendar-form {
+.calendar-options {
   display: flex;
   flex-direction: column;
   gap: 12px;

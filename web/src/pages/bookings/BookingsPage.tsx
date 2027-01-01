@@ -32,12 +32,14 @@ function PlayerBookings({ bookingId, id }: { bookingId: string | undefined; id: 
   const tab = readTab(params)
   const [cancelledId, setCancelledId] = useState<number | null>(null)
   const onCancelled = useCallback((id: number) => setCancelledId(id), [])
+  const [reviewed, setReviewed] = useState<{ id: number; rating: number } | null>(null)
+  const onReviewed = useCallback((id: number, rating: number) => setReviewed({ id, rating }), [])
 
   const detail =
     bookingId === undefined ? null : id === null ? (
       <MissingBooking tab={tab} />
     ) : (
-      <BookingDetailView key={id} id={id} tab={tab} onCancelled={onCancelled} />
+      <BookingDetailView key={id} id={id} tab={tab} onCancelled={onCancelled} onReviewed={onReviewed} />
     )
   if (!wide && detail !== null) return detail
 
@@ -47,7 +49,7 @@ function PlayerBookings({ bookingId, id }: { bookingId: string | undefined; id: 
       <h1 className="page-title">Rezervasyonlarım</h1>
       <Tabs label="Rezervasyonlar" tabs={tabs} value={tab} onChange={changeTab} />
       <div className="bookings-layout">
-        <BookingList tab={tab} selectedId={id} wide={wide} cancelledId={cancelledId} />
+        <BookingList tab={tab} selectedId={id} wide={wide} cancelledId={cancelledId} reviewed={reviewed} />
         {wide && (
           <aside key={bookingId} className="bookings-detail" aria-label="Rezervasyon ayrıntısı">
             {detail ?? (

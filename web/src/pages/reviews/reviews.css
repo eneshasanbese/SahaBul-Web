@@ -1,0 +1,36 @@
+.reviews-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Yorumlar yan yana değil, yeniden eskiye alt alta okunur */
+.reviews-page .paged-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.quote-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* En çok 2 satır görünür */
+.quote-box p {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.quote-box strong {
+  color: var(--text);
+  font-weight: 600;
+}

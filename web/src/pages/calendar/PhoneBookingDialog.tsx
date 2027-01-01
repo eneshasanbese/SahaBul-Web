@@ -60,7 +60,7 @@ export function PhoneBookingDialog({ pitchName, slot, onSave, onClose }: Props) 
       <p className="dialog-note">
         {pitchName}, {slotTime(slot.startsAt)}
       </p>
-      <form ref={formRef} className="calendar-form" onSubmit={save} noValidate>
+      <form ref={formRef} className="dialog-form" onSubmit={save} noValidate>
         <TextField
           name="customerName"
           label="Müşterinin adı soyadı"

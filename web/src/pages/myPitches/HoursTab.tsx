@@ -26,7 +26,7 @@ import { dayName, hoursText, isSameHours, overlapText, upcomingChanges } from '.
 import { useForm } from '../../forms/useForm'
 import { useOnReturn } from '../../routing/useOnReturn'
 import { DayHoursDialog } from './DayHoursDialog'
-import { PitchErrorView } from './PitchErrorView'
+import { PitchErrorView } from '../../components/PitchErrorView'
 
 const WEEK = [1, 2, 3, 4, 5, 6, 7]
 

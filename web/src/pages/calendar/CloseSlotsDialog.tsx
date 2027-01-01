@@ -55,7 +55,7 @@ export function CloseSlotsDialog({ pitchName, day, slot, onSave, onClose }: Prop
       <p className="dialog-note">
         {pitchName}, {dayDate(day.date)}
       </p>
-      <form ref={formRef} className="calendar-form" onSubmit={save}>
+      <form ref={formRef} className="dialog-form" onSubmit={save}>
         <FieldPair name="hourCount" helper={`${hourCount} saat kapanacak.`}>
           <SelectField
             name="start"

@@ -8,7 +8,7 @@ import { StatusView } from '../../components/StatusView'
 import { paths } from '../../routing/pages'
 import { useOnReturn } from '../../routing/useOnReturn'
 import { useSession } from '../../session/SessionProvider'
-import { PitchErrorView } from './PitchErrorView'
+import { PitchErrorView } from '../../components/PitchErrorView'
 import '../../components/paged-list.css'
 import './my-pitches.css'
 

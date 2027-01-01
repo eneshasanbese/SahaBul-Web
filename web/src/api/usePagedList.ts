@@ -1,22 +1,25 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { api, toQueryString, type Query } from './client'
-import type { AppError } from './errors'
+import { hasCode, isNotFound, type AppError } from './errors'
 import type { Load } from './useLoad'
 
 const PAGE_SIZE = 20
 /** Geri dönülünce açılacak listelerden kaçı saklanır. */
 const REMEMBERED_LISTS = 10
 
-interface Page<T> {
+/** Backend'in `PageResponse` cevabı. */
+export interface Page<T> {
   items: T[]
   page: number
   totalItems: number
   hasNext: boolean
 }
 
-export interface PagedData<T> {
+export interface PagedData<T, A = unknown> {
   items: T[]
+  /** Son cevabın tamamı; listenin yanındaki bilgiler (ör. ortalama puan) buradan okunur. */
+  answer: A
   totalItems: number
   hasNext: boolean
   /** Yenilemede baştan istenecek sayfa sayısı. */
@@ -26,32 +29,36 @@ export interface PagedData<T> {
   more: 'idle' | 'loading' | 'failed'
 }
 
-interface State<T> {
+interface State<T, A> {
   /** Listenin adresi; değişince liste baştan yüklenir. */
   list: string
-  load: Load<PagedData<T>>
+  load: Load<PagedData<T, A>>
 }
 
 /** Bırakılan listeler, tarayıcı geçmişindeki yerlerine göre. Geri tuşuyla dönünce liste aynı yerinde açılır. */
-const remembered = new Map<string, { state: State<unknown>; scrollY: number }>()
+const remembered = new Map<string, { state: State<unknown, unknown>; scrollY: number }>()
 
 /**
  * 20'şer 20'şer yüklenen liste. Adres veya sorgu değişince baştan yüklenir; geç gelen eski cevap yok sayılır.
- * Yenileme ile devamı isteme aynı anda sürmez.
+ * Yenileme ile devamı isteme aynı anda sürmez. `pageOf`, sayfa cevabın içinde bir alansa onu verir.
  */
-export function usePagedList<T extends { id: number }>(path: string, query?: Query) {
+export function usePagedList<T extends { id: number }, A = Page<T>>(
+  path: string,
+  query?: Query,
+  pageOf: (answer: A) => Page<T> = (answer) => answer as unknown as Page<T>,
+) {
   const list = path + toQueryString(query)
   const visit = useLocation().key
-  const [state, setState] = useState<State<T>>(() => {
+  const [state, setState] = useState<State<T, A>>(() => {
     const saved = remembered.get(visit)?.state
-    return saved?.list === list ? (saved as State<T>) : { list, load: { status: 'loading' } }
+    return saved?.list === list ? (saved as State<T, A>) : { list, load: { status: 'loading' } }
   })
   const [hidden, setHidden] = useState<ReadonlySet<number>>(new Set())
   const latest = useRef(state)
   const lastRequest = useRef(0)
   const refreshing = useRef(false)
 
-  const update = (load: Load<PagedData<T>>) => {
+  const update = (load: Load<PagedData<T, A>>) => {
     latest.current = { list, load }
     setState(latest.current)
   }
@@ -63,22 +70,30 @@ export function usePagedList<T extends { id: number }>(path: string, query?: Que
     refreshing.current = false
     update({ status: 'loading' })
     try {
-      const data = await fetchPages<T>(list, 1)
+      const data = await fetchPages(list, 1, pageOf)
       if (request === lastRequest.current) update({ status: 'ready', data })
     } catch (error) {
       if (request === lastRequest.current) update({ status: 'error', error: error as AppError })
     }
   }
 
-  /** Ekrandaki liste dururken yeniler; yenilenemezse eski liste kalır. */
+  /** Ekrandaki liste dururken yeniler; yenilenemezse eski liste kalır. Liste artık kişiye kapalıysa yerine hata gelir. */
   const refresh = async () => {
     const data = dataNow()
     if (data === null || data.more === 'loading') return
     const request = ++lastRequest.current
     refreshing.current = true
-    const fresh = await fetchPages<T>(list, data.loadedPages).catch(() => null)
+    let closed: AppError | null = null
+    const fresh = await fetchPages(list, data.loadedPages, pageOf).catch((error: AppError) => {
+      if (isNotFound(error) || hasCode(error, 'OWNER_SUSPENDED')) closed = error
+      return null
+    })
     if (request !== lastRequest.current) return
     refreshing.current = false
+    if (closed !== null) {
+      update({ status: 'error', error: closed })
+      return
+    }
     // Yenilenemeyen liste de yeniden çizilir; bu sırada sonuna gelindiyse devamı şimdi istenir
     update({ status: 'ready', data: fresh ?? { ...data } })
   }
@@ -89,11 +104,22 @@ export function usePagedList<T extends { id: number }>(path: string, query?: Que
     const request = ++lastRequest.current
     update({ status: 'ready', data: { ...data, more: 'loading' } })
     try {
-      const next = append(data, await fetchPage<T>(list, data.nextPage))
+      const next = append(data, await fetchPage<A>(list, data.nextPage), pageOf)
       if (request === lastRequest.current) update({ status: 'ready', data: next })
     } catch {
       if (request === lastRequest.current) update({ status: 'ready', data: { ...data, more: 'failed' } })
     }
+  }
+
+  /** Aynı kimlikli kaydın yerine yenisini koyar; liste yeniden istenmez. */
+  const replace = (item: T) => {
+    const data = dataNow()
+    if (data === null || !data.items.some(({ id }) => id === item.id)) return
+    // Süren istek kaydın eski hâlini geri getirmesin
+    lastRequest.current++
+    refreshing.current = false
+    const items = data.items.map((old) => (old.id === item.id ? item : old))
+    update({ status: 'ready', data: { ...data, items, more: 'idle' } })
   }
 
   /** Kaydı listeden çıkarır, sonra listeyi arkada yeniler. */
@@ -146,16 +172,21 @@ export function usePagedList<T extends { id: number }>(path: string, query?: Que
     }
   }, [])
 
-  const load: Load<PagedData<T>> = state.list === list ? withoutHidden(state.load, hidden) : { status: 'loading' }
-  return { load, reload, refresh, loadMore, remove, hide, unhide }
+  const load: Load<PagedData<T, A>> = state.list === list ? withoutHidden(state.load, hidden) : { status: 'loading' }
+  return { load, reload, refresh, loadMore, replace, remove, hide, unhide, dataNow }
 }
 
-export type PagedListState<T extends { id: number }> = ReturnType<typeof usePagedList<T>>
+/** Listeyi çizen parçanın kullandıkları. */
+export interface PagedListState<T> {
+  load: Load<PagedData<T>>
+  reload: () => Promise<void>
+  loadMore: () => Promise<void>
+}
 
-function withoutHidden<T extends { id: number }>(
-  load: Load<PagedData<T>>,
+function withoutHidden<T extends { id: number }, A>(
+  load: Load<PagedData<T, A>>,
   hidden: ReadonlySet<number>,
-): Load<PagedData<T>> {
+): Load<PagedData<T, A>> {
   if (load.status !== 'ready' || hidden.size === 0) return load
   const items = load.data.items.filter((item) => !hidden.has(item.id))
   if (items.length === 0 && load.data.hasNext) return { status: 'loading' }
@@ -163,24 +194,34 @@ function withoutHidden<T extends { id: number }>(
   return { status: 'ready', data: { ...load.data, items, totalItems } }
 }
 
-function fetchPage<T>(list: string, page: number): Promise<Page<T>> {
-  return api.get<Page<T>>(`${list}${list.includes('?') ? '&' : '?'}page=${page}&size=${PAGE_SIZE}`)
+function fetchPage<A>(list: string, page: number): Promise<A> {
+  return api.get<A>(`${list}${list.includes('?') ? '&' : '?'}page=${page}&size=${PAGE_SIZE}`)
 }
 
-async function fetchPages<T extends { id: number }>(list: string, count: number): Promise<PagedData<T>> {
-  let data = append(null, await fetchPage<T>(list, 0))
+async function fetchPages<T extends { id: number }, A>(
+  list: string,
+  count: number,
+  pageOf: (answer: A) => Page<T>,
+): Promise<PagedData<T, A>> {
+  let data = append(null, await fetchPage<A>(list, 0), pageOf)
   while (data.hasNext && data.loadedPages < count) {
-    data = append(data, await fetchPage<T>(list, data.nextPage))
+    data = append(data, await fetchPage<A>(list, data.nextPage), pageOf)
   }
   return data
 }
 
 /** Liste bu arada değiştiyse aynı kayıt iki sayfada gelebilir; ikincisi eklenmez. */
-function append<T extends { id: number }>(loaded: PagedData<T> | null, page: Page<T>): PagedData<T> {
+function append<T extends { id: number }, A>(
+  loaded: PagedData<T, A> | null,
+  answer: A,
+  pageOf: (answer: A) => Page<T>,
+): PagedData<T, A> {
+  const page = pageOf(answer)
   const items = loaded?.items ?? []
   const known = new Set(items.map((item) => item.id))
   return {
     items: [...items, ...page.items.filter((item) => !known.has(item.id))],
+    answer,
     totalItems: page.totalItems,
     hasNext: page.hasNext,
     loadedPages: page.page + 1,

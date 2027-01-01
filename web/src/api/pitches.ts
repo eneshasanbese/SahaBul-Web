@@ -1,4 +1,5 @@
 import { api } from './client'
+import type { Page } from './usePagedList'
 
 /** Arama ve favori listesindeki saha. */
 export interface PitchCardData {
@@ -33,6 +34,17 @@ export interface ReviewReply {
   businessReply: boolean
   createdAt: string
   text: string
+}
+
+/** Saha yorumlarının bir sayfası ve sahanın puanı. */
+export interface PitchReviews {
+  businessName: string
+  pitchName: string
+  /** Yorum yoksa `null`. */
+  averageRating: number | null
+  reviewCount: number
+  /** Yeniden eskiye. */
+  reviews: Page<PitchReview>
 }
 
 /** Saha sayfasındaki bilgiler. */
@@ -82,6 +94,10 @@ export const loadPitch = (id: number) => api.get<PitchPageData>(`/api/pitches/${
 /** Gün verilmezse bugünün saatleri gelir. */
 export const loadSlots = (id: number, date: string | null) =>
   api.get<DaySlots>(`/api/pitches/${id}/slots`, { date })
+
+/** Cevap, yorumun bütün cevaplarıyla son hâlidir. */
+export const replyToReview = (reviewId: number, text: string) =>
+  api.post<PitchReview>(`/api/reviews/${reviewId}/replies`, { text })
 
 export const photoUrl = (photoId: number) => `/api/photos/${photoId}`
 

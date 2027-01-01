@@ -14,6 +14,7 @@ import { NewPitchPage } from './pages/myPitches/NewPitchPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PaymentPage } from './pages/payment/PaymentPage'
 import { PitchPage } from './pages/pitch/PitchPage'
+import { PitchReviewsPage } from './pages/reviews/PitchReviewsPage'
 import { SearchPage } from './pages/search/SearchPage'
 import { homePaths, pages, paths } from './routing/pages'
 import { PageGate } from './routing/PageGate'
@@ -26,6 +27,7 @@ const contents: Record<string, ReactNode> = {
   [paths.register]: <RegisterPage />,
   [paths.pitches]: <SearchPage />,
   [paths.pitch]: <PitchPage />,
+  [paths.pitchReviews]: <PitchReviewsPage />,
   // İki adres tek sayfadır; geniş ekranda liste ve ayrıntı yan yana durur
   [paths.bookings]: <BookingsPage />,
   [paths.booking]: <BookingsPage />,
