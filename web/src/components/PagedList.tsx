@@ -12,7 +12,8 @@ interface Props<T extends { id: number }> {
   empty: ReactNode
   /** Listenin yerinde duran hata; verilmezse genel hata görünümü. */
   errorView?: (error: AppError, retry: () => void) => ReactNode
-  children: (item: T) => ReactNode
+  /** `previous`, listede bir öncekidir; araya başlık koymak için. */
+  children: (item: T, previous: T | undefined) => ReactNode
 }
 
 /** Kartların listesi: yükleniyor, hata ve boş durumları; sonuna gelince devamı yüklenir. */
@@ -34,8 +35,8 @@ export function PagedList<T extends { id: number }>({ list, skeleton, empty, err
   return (
     <>
       <ul className="paged-list" data-testid="list">
-        {items.map((item) => (
-          <li key={item.id}>{children(item)}</li>
+        {items.map((item, index) => (
+          <li key={item.id}>{children(item, items[index - 1])}</li>
         ))}
       </ul>
       {hasNext && more === 'failed' && (

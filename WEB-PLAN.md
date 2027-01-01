@@ -24,12 +24,12 @@ Klasörler `web/src/` içindedir:
 
 | Klasör | İçinde |
 |---|---|
-| `pages/` | Sayfalar. Yeni sayfa `App.tsx`'teki `contents` listesine adresiyle eklenir; eklenmemiş sayfada "Bu sayfa hazırlanıyor" yazar |
+| `pages/` | Sayfalar. Yeni sayfa `App.tsx`'teki `contents` listesine adresiyle eklenir |
 | `routing/` | Adresler, hangi sayfanın hangi role açık olduğu, menüler; sekmeye dönünce yenileme (`useOnReturn`), geri dönünce kaldığı yeri açma (`useRememberedScroll`), geri düğmesi (`useGoBack`) |
 | `api/` | `api.get`, `api.post` gibi istekler, hata türleri, sayfa verisini yükleyen `useLoad`, ekrandaki veriyi arka planda yenileyebilen `useLiveLoad`, 20'şer yüklenen liste için `usePagedList` |
 | `session/` | Oturum: `useSession()` açık olan kişiyi, giriş ve çıkışı verir; rol adları (`roleTexts`); giriş yapılana kadar bellekte bekleyen davet kodu (`pendingInvitation`) |
 | `forms/` | Alan kuralları (`fieldRules`, kart için `cardRules`, işletme için `businessRules`, saha için `pitchRules`), formu gönderip hataları alanlara yazan `useForm`, geri sayım (`useCountdown`) |
-| `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü (açılamayan saha için `PitchErrorView`), şerit, sekmeler, pencere (`Dialog`), onay penceresi (`ConfirmDialog`), gerekçe penceresi (`ReasonDialog`), arama alanı (`SearchField`, `useSearchText`), menü rozetleri (`MenuBadgeProvider`), kart listesi (`PagedList`), filtre paneli ve etiketleri (`filters.tsx`), saha kartı, fotoğraflar (`PhotoView`), yorum kartı (`ReviewCard`), şikâyet bayrağı ve penceresi (`ComplaintFlag`, `ComplainDialog`), alıntı kutusu (`QuoteBox`), yıldız seçici (`StarPicker`), alt alta seçenekler (`OptionRows`), rezervasyon kartı (`BookingCard`), gün kutuları (`DayPicker`), geri düğmeli başlık (`PageHeader`), etiket ve değerler (`InfoCard`), kişi satırı ve baş harfler (`PersonRow`), satırlar ve açma kapama düğmesi (`RowCard`), durum etiketi (`Tag`, saha için `PitchStatusTag`), aylık takvim, gün veya aralık seçimi (`MonthCalendar`), işlemi engelleyen kayıtlar (`RecordRow`, rezervasyonlar için `ConflictDialog`), kaydedilmemiş değişiklik sorusu (`LeaveGuard`) |
+| `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü (açılamayan saha için `PitchErrorView`), şerit, sekmeler, pencere (`Dialog`), onay penceresi (`ConfirmDialog`), gerekçe penceresi (`ReasonDialog`), arama alanı (`SearchField`, `useSearchText`), menü rozetleri (`MenuBadgeProvider`: okunmamış bildirim, bekleyen başvuru ve şikâyet), kart listesi (`PagedList`), filtre paneli ve etiketleri (`filters.tsx`), saha kartı, fotoğraflar (`PhotoView`), yorum kartı (`ReviewCard`), şikâyet bayrağı ve penceresi (`ComplaintFlag`, `ComplainDialog`), alıntı kutusu (`QuoteBox`), yıldız seçici (`StarPicker`), alt alta seçenekler (`OptionRows`), rezervasyon kartı (`BookingCard`), gün kutuları (`DayPicker`), geri düğmeli başlık (`PageHeader`), etiket ve değerler (`InfoCard`), kişi satırı ve baş harfler (`PersonRow`), satırlar ve açma kapama düğmesi (`RowCard`), durum etiketi (`Tag`, saha için `PitchStatusTag`), aylık takvim, gün veya aralık seçimi (`MonthCalendar`), işlemi engelleyen kayıtlar (`RecordRow`, rezervasyonlar için `ConflictDialog`), kaydedilmemiş değişiklik sorusu (`LeaveGuard`) |
 | `format/` | Tarih, saat, para ve puanın yazılışı; tutar okuma; seçilebilen gün ve saatler; haftalık çalışma saatleri (`weekText`) |
 | `styles/` | Renkler (`theme.css`), tema seçimi (`theme.ts`) ve temel yazı ayarları |
 
@@ -129,7 +129,7 @@ Süre yettikçe, bu sırayla eklenir. Önemli akışların Selenium testi sayfay
 | 3.7 | Şikâyetler; yorumlarda ve ilan ayrıntısında şikâyet bayrağı | 24, 9, 14 | Yönetici; şikâyet eden: oyuncu, sahip, çalışan | Bitti |
 | 3.8 | Raporlar | 21 | Sahip | Bitti |
 | 3.9 | Çalışanlar ve daveti kabul etme | 20, 4 | Sahip, davetli | Bitti |
-| 3.10 | Bildirimler | 6 | Oyuncu, sahip, çalışan | Bekliyor |
+| 3.10 | Bildirimler; menüde okunmamış sayısı | 6 | Oyuncu, sahip, çalışan | Bitti |
 
 Onaylı sahip İşletmem'i ve Çalışanlar'ı, oyuncu "Çalışan davetini kabul et"i Hesabım'dan açar. Girişsiz kişi daveti Giriş'teki "Davet kodum var" ile açar.
 

@@ -13,12 +13,12 @@ import { BookingsPage } from './pages/bookings/BookingsPage'
 import { BusinessPage } from './pages/business/BusinessPage'
 import { BusinessesPage } from './pages/businesses/BusinessesPage'
 import { CalendarPage } from './pages/calendar/CalendarPage'
-import { ComingSoonPage } from './pages/ComingSoonPage'
 import { EmployeesPage } from './pages/employees/EmployeesPage'
 import { EditPitchPage } from './pages/myPitches/EditPitchPage'
 import { MyPitchesPage } from './pages/myPitches/MyPitchesPage'
 import { NewPitchPage } from './pages/myPitches/NewPitchPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { NotificationsPage } from './pages/notifications/NotificationsPage'
 import { PaymentPage } from './pages/payment/PaymentPage'
 import { PitchPage } from './pages/pitch/PitchPage'
 import { PitchReviewsPage } from './pages/reviews/PitchReviewsPage'
@@ -31,7 +31,7 @@ import { PageGate } from './routing/PageGate'
 import { visitorOf } from './routing/visitor'
 import { useSession } from './session/SessionProvider'
 
-/** Sayfa adresi → içeriği. Burada olmayan sayfanın yerinde "hazırlanıyor" yazar. */
+/** Sayfa adresi → içeriği. */
 const contents: Record<string, ReactNode> = {
   [paths.login]: <LoginPage />,
   [paths.register]: <RegisterPage />,
@@ -39,6 +39,7 @@ const contents: Record<string, ReactNode> = {
   [paths.invitation]: <InvitationPage />,
   [paths.account]: <AccountPage />,
   [paths.employees]: <EmployeesPage />,
+  [paths.notifications]: <NotificationsPage />,
   [paths.pitches]: <SearchPage />,
   [paths.pitch]: <PitchPage />,
   [paths.pitchReviews]: <PitchReviewsPage />,
@@ -73,7 +74,7 @@ export function App() {
           <Route
             key={page.path}
             path={page.path}
-            element={<PageGate page={page}>{contents[page.path] ?? <ComingSoonPage title={page.title} />}</PageGate>}
+            element={<PageGate page={page}>{contents[page.path]}</PageGate>}
           />
         ))}
         <Route path="*" element={<NotFoundPage />} />

@@ -2,13 +2,20 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { useLocation } from 'react-router'
 import { countPendingBusinesses } from '../api/businesses'
 import { countPendingComplaints } from '../api/complaints'
+import { countUnreadNotifications } from '../api/notifications'
 import { paths } from '../routing/pages'
 import { useOnReturn } from '../routing/useOnReturn'
 import { visitorOf, type Visitor } from '../routing/visitor'
 import { useSession } from '../session/SessionProvider'
 
+const unread = { [paths.notifications]: countUnreadNotifications }
+
 /** Kişinin türü → menü düğmesinin adresi → üstündeki sayıyı getiren istek (docs/05, Alt menü). */
 const sources: Partial<Record<Visitor, Record<string, () => Promise<number>>>> = {
+  player: unread,
+  pendingOwner: unread,
+  owner: unread,
+  employee: unread,
   admin: { [paths.businesses]: countPendingBusinesses, [paths.complaints]: countPendingComplaints },
 }
 

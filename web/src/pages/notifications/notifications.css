@@ -1,0 +1,116 @@
+.notifications-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Bağlantı sığmazsa başlığın altına iner */
+.notifications-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-height: 44px;
+}
+
+.notifications-header .link-button:disabled {
+  color: var(--hint);
+  cursor: default;
+}
+
+/* Zaman sırası bozulmasın diye geniş ekranda da tek sütun */
+.notifications-page .paged-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.notifications-loading-day {
+  display: grid;
+  gap: 8px;
+}
+
+.notifications-day {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+li:not(:first-child) > .notifications-day {
+  margin-top: 3px;
+}
+
+.notification {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 12px;
+  color: var(--text);
+}
+
+.notification:hover {
+  border-color: var(--field-border);
+}
+
+.notification-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface-secondary);
+  color: var(--link);
+}
+
+.notification-texts {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notification-texts strong {
+  font-weight: 600;
+}
+
+.notification-texts > span {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.notification-texts time {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Zemini `.card` da verir; onun önüne geçer */
+.notification.notification-unread {
+  border-color: var(--unread-border);
+  background: var(--unread-background);
+}
+
+.notification-unread .notification-icon {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.notification-unread strong {
+  font-weight: 700;
+}
+
+/* Rengi göremeyen kişiye ekran okuyucu söyler */
+.notification-unread-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

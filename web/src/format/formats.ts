@@ -1,4 +1,4 @@
-import { turkeyDay, turkeyHour, turkeyMinute } from './hourOptions'
+import { daysFrom, turkeyDay, turkeyHour, turkeyMinute } from './hourOptions'
 
 /**
  * Tarih, saat, para ve puanın sayfadaki yazılışı (docs/05, Yazım biçimleri). Gün "2026-12-26" biçimindedir;
@@ -59,6 +59,12 @@ export function dateText(day: string, today: string): string {
   const { date, month } = partsOf(day)
   const year = day.slice(0, 4)
   return year === today.slice(0, 4) ? `${date} ${month}` : `${date} ${month} ${year}`
+}
+
+/** "Bugün", "Dün", sonra tarih. */
+export function dayName(day: string, today: string): string {
+  if (day === today) return 'Bugün'
+  return daysFrom(day)[1] === today ? 'Dün' : dateText(day, today)
 }
 
 /** "22 Aralık'ta"; bu yıl değilse "20 Aralık 2025'te" */
@@ -129,11 +135,16 @@ export function shortDateTime(startsAt: string): string {
   return `${shortDate(turkeyDay(startsAt))}, ${hourText(turkeyHour(startsAt))}`
 }
 
+/** "18:07" */
+export function timeText(instant: string): string {
+  return `${twoDigits(turkeyHour(instant))}:${twoDigits(turkeyMinute(instant))}`
+}
+
 /** "18:07'de", "10:00'da" */
 export function timeAt(instant: string): string {
   const hour = turkeyHour(instant)
   const minute = turkeyMinute(instant)
-  return `${twoDigits(hour)}:${twoDigits(minute)}'${atSuffix(minute === 0 ? hour : minute)}`
+  return `${timeText(instant)}'${atSuffix(minute === 0 ? hour : minute)}`
 }
 
 /** "11:00'de" */

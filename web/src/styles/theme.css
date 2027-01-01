@@ -15,6 +15,8 @@
   --text-muted: light-dark(#5c6b62, #a3b2a9);
   --hint: light-dark(#6b7970, #93a399);
   --info-box: light-dark(#e0eee5, #1f3a2b);
+  --unread-background: light-dark(#eaf4ee, #1c3024);
+  --unread-border: light-dark(#b9d6c5, #335843);
   --danger: light-dark(#b3261e, #ff9a92);
   --badge: light-dark(#b3261e, #f2b632);
   --on-badge: light-dark(#ffffff, #1c1606);
