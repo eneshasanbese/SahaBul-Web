@@ -21,6 +21,7 @@ import { PaymentPage } from './pages/payment/PaymentPage'
 import { PitchPage } from './pages/pitch/PitchPage'
 import { PitchReviewsPage } from './pages/reviews/PitchReviewsPage'
 import { SearchPage } from './pages/search/SearchPage'
+import { UsersPage } from './pages/users/UsersPage'
 import { homePaths, pages, paths } from './routing/pages'
 import { PageGate } from './routing/PageGate'
 import { visitorOf } from './routing/visitor'
@@ -51,6 +52,7 @@ const contents: Record<string, ReactNode> = {
   [paths.editPitch]: <EditPitchPage />,
   [paths.businesses]: <BusinessesPage />,
   [paths.businessCalendar]: <CalendarPage />,
+  [paths.users]: <UsersPage />,
 }
 
 export function App() {

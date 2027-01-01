@@ -10,17 +10,10 @@ import { phoneText } from '../../format/formats'
 import { paths } from '../../routing/pages'
 import { useOnReturn } from '../../routing/useOnReturn'
 import { useSession } from '../../session/SessionProvider'
-import type { SessionUser, UserRole } from '../../session/user'
+import { roleTexts, type SessionUser } from '../../session/user'
 import { savedTheme, selectTheme } from '../../styles/theme'
 import { NameDialog, PasswordDialog, PhoneDialog, ThemeDialog, themeTexts } from './AccountDialogs'
 import './account.css'
-
-const roleTexts: Record<UserRole, string> = {
-  PLAYER: 'Oyuncu',
-  OWNER: 'İşletme sahibi',
-  EMPLOYEE: 'Çalışan',
-  ADMIN: 'Yönetici',
-}
 
 /** Ekran 5: Hesabım. Çıkış, her sayfada görünen üst menüdedir. */
 export function AccountPage() {
