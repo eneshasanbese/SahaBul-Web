@@ -1,13 +1,13 @@
 package com.sahabul.e2e.agent.booking;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import com.sahabul.entity.Pitch;
 import com.sahabul.enums.UserRole;
 import com.sahabul.support.BrowserTestBase;
 import com.sahabul.support.MutableClock;
 import com.sahabul.util.TurkeyTime;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,7 +19,8 @@ class NonRefundablePaymentE2ETest extends BrowserTestBase {
 
 	private static final String GOOD_CARD = "4111111111111111";
 
-	private final LocalDate today = LocalDate.now(TurkeyTime.ZONE);
+	/** Hafta sonu fiyatı farklıdır; test hangi gün koşarsa koşsun maç hafta içidir. */
+	private final LocalDate tuesday = LocalDate.now(TurkeyTime.ZONE).with(TemporalAdjusters.next(DayOfWeek.TUESDAY));
 
 	@Autowired
 	private MutableClock clock;
@@ -34,10 +35,11 @@ class NonRefundablePaymentE2ETest extends BrowserTestBase {
 	@Test
 	@DisplayName("Maça 3 saatten az kalındığında onay kutusu işaretlenmeden ödenemez, kutu işaretlenince ödeme tamamlanır (FR-29)")
 	void requiresAcceptanceForNonRefundablePayment() {
-		clock.set(today.atTime(20, 0).atZone(TurkeyTime.ZONE).toInstant());
+		// Saat 20:00, maç 22:00
+		clock.set(TurkeyTime.at(tuesday, 20));
 
 		loginAs(testUsers.create(UserRole.PLAYER));
-		open("/pitches/" + pitch.getId() + "?date=" + today);
+		open("/pitches/" + pitch.getId() + "?date=" + tuesday);
 		click("slot-22");
 		waitForText("selection", "1.500 TL");
 		click("hold");
