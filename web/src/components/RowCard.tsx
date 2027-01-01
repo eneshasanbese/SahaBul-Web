@@ -38,12 +38,19 @@ export function RowExternalLink({ icon: Icon, label, testId, href }: RowProps & 
   )
 }
 
-/** Pencere açan satır. */
-export function RowButton({ icon: Icon, label, testId, onClick }: RowProps & { onClick: () => void }) {
+/** Pencere açan satır; `value` sağda yazar. */
+export function RowButton({
+  icon: Icon,
+  label,
+  testId,
+  onClick,
+  value,
+}: RowProps & { onClick: () => void; value?: string }) {
   return (
     <button type="button" className="row" onClick={onClick} data-testid={testId}>
       <Icon size={18} aria-hidden />
       <span>{label}</span>
+      {value !== undefined && <span className="row-value">{value}</span>}
       <ChevronRight size={16} aria-hidden />
     </button>
   )

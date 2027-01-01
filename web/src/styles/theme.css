@@ -1,4 +1,4 @@
-/* Renkler docs/05'in Temalar tablosundandır: önce açık, sonra karanlık. Tarayıcının temasına uyar. */
+/* Renkler docs/05'in Temalar tablosundandır: önce açık, sonra karanlık. Kişi seçmediyse cihazın temasına uyar. */
 :root {
   color-scheme: light dark;
 
@@ -30,4 +30,13 @@
 
   --content-width: 1120px;
   --menu-height: 62px;
+}
+
+/* Kişinin seçtiği tema (theme.ts). `color-scheme` koddan verilmez: derlenen renkler yalnız buradaki kurallarla değişir. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }

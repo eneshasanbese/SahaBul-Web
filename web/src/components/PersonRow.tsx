@@ -16,9 +16,7 @@ interface Props {
 export function PersonRow({ name, description, phone, action, testId }: Props) {
   return (
     <div className="person" data-testid={testId}>
-      <span className="person-initials" aria-hidden>
-        {initialsOf(name)}
-      </span>
+      <Initials name={name} />
       <div className="person-text">
         <strong>{name}</strong>
         {description !== undefined && <span>{description}</span>}
@@ -29,7 +27,15 @@ export function PersonRow({ name, description, phone, action, testId }: Props) {
   )
 }
 
-/** İlk ve son adın baş harfi. */
+/** Yuvarlak içinde ilk ve son adın baş harfi. */
+export function Initials({ name }: { name: string }) {
+  return (
+    <span className="person-initials" aria-hidden>
+      {initialsOf(name)}
+    </span>
+  )
+}
+
 function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/)
   const letters = words.length > 1 ? [words[0]!, words.at(-1)!] : words

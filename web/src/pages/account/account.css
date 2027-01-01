@@ -1,0 +1,46 @@
+.account-page {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.account-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.account-profile > div {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.account-profile h2 {
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.account-profile .person-initials {
+  width: 56px;
+  height: 56px;
+  font-size: 18px;
+}
+
+.theme-options {
+  margin: 6px -18px 0;
+}
+
+.theme-options .row {
+  padding: 0 18px;
+}
+
+.theme-options .row[aria-pressed='true'],
+.theme-options .row[aria-pressed='true'] svg {
+  color: var(--link);
+}

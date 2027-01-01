@@ -75,7 +75,12 @@ export function LoginPage() {
           }}
           error={errors.password}
         />
-        <Link to={paths.passwordReset} className="auth-small-link">
+        <Link
+          to={withReturnTo(paths.passwordReset, search.get('returnTo'))}
+          state={{ goBack: state?.goBack }}
+          className="auth-small-link"
+          data-testid="open-password-reset"
+        >
           Parolamı unuttum
         </Link>
         <Button type="submit" busy={busy} data-testid="submit">

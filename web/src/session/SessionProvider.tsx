@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import { loadAccount } from '../api/account'
 import { api, setExpiredHandler, setToken } from '../api/client'
 import { ApiError, type AppError } from '../api/errors'
 import { ErrorView } from '../components/ErrorView'
@@ -16,6 +17,8 @@ interface Session {
   user: SessionUser | null
   /** Giriş veya kayıt başarılı olunca oturumu başlatır. */
   start: (token: string, user: SessionUser) => void
+  /** Kişinin değişen bilgilerini yazar; oturum bu arada kapandıysa bir şey yapmaz. */
+  updateUser: (user: SessionUser) => void
   /** Başvurusu onaylanan sahibin oturumu, yeniden giriş yapmadan onaylı sahibinki olur. */
   markApproved: () => void
   /** Oturum önce backend'de kapanır; kapanamazsa tarayıcıdan da silinmez (FR-06). */
@@ -47,7 +50,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setToken(token)
     setState({ status: 'loading' })
     try {
-      setState({ status: 'ready', user: await api.get<SessionUser>('/api/account') })
+      setState({ status: 'ready', user: await loadAccount() })
     } catch (error) {
       // 401'de oturum zaten silindi ve Giriş açıldı
       if (error instanceof ApiError && error.status === 401) return
@@ -88,6 +91,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setToken(token)
         setState({ status: 'ready', user: startedUser })
       },
+      updateUser: (changedUser) =>
+        setState((current) =>
+          current.status === 'ready' && current.user !== null ? { status: 'ready', user: changedUser } : current,
+        ),
       markApproved: () =>
         setState((current) =>
           current.status === 'ready' && current.user !== null

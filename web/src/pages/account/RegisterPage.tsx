@@ -1,4 +1,3 @@
-import { ChevronLeft } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { register, verifyRegistration, type Registration } from '../../api/auth'
@@ -11,6 +10,8 @@ import { useForm } from '../../forms/useForm'
 import { paths, withReturnTo } from '../../routing/pages'
 import { useSession } from '../../session/SessionProvider'
 import { AuthCard } from './AuthCard'
+import { NewCodeButton } from './NewCodeButton'
+import { StepHeader } from './StepHeader'
 
 const roles = [
   { value: 'PLAYER' as const, label: 'Oyuncu' },
@@ -98,7 +99,7 @@ export function RegisterPage() {
           noValidate
           data-testid="verify-form"
         >
-          <StepHeader title="E-postanı doğrula" step={2} onBack={() => navigate(-1)} disabled={busy} />
+          <StepHeader title="E-postanı doğrula" step={2} steps={2} onBack={() => navigate(-1)} disabled={busy} />
           <p className="auth-text">
             6 haneli kodu <strong>{sent.email}</strong> adresine gönderdik.
           </p>
@@ -113,17 +114,7 @@ export function RegisterPage() {
             error={errors.code}
           />
           <p className="auth-note">Kod 10 dakika geçerlidir. Gelmediyse spam klasörüne bak.</p>
-          <p className="auth-centered">
-            <button
-              type="button"
-              className="auth-link-button"
-              disabled={busy || countdown.seconds > 0}
-              onClick={() => requestNewCode(sent)}
-              data-testid="new-code"
-            >
-              {countdown.seconds > 0 ? `Yeni kod iste (${countdown.label})` : 'Yeni kod iste'}
-            </button>
-          </p>
+          <NewCodeButton countdown={countdown} busy={busy} onClick={() => requestNewCode(sent)} />
           <Button type="submit" busy={busy} data-testid="submit">
             Doğrula
           </Button>
@@ -138,6 +129,7 @@ export function RegisterPage() {
         <StepHeader
           title="Kayıt ol"
           step={1}
+          steps={2}
           onBack={() =>
             navigate(withReturnTo(paths.login, search.get('returnTo')), { state: { goBack: location.state?.goBack } })
           }
@@ -197,38 +189,5 @@ export function RegisterPage() {
         </Button>
       </form>
     </AuthCard>
-  )
-}
-
-interface StepHeaderProps {
-  title: string
-  step: 1 | 2
-  onBack: () => void
-  /** İstek sürerken geri dönülmez. */
-  disabled: boolean
-}
-
-function StepHeader({ title, step, onBack, disabled }: StepHeaderProps) {
-  return (
-    <>
-      <div className="auth-step-header">
-        <button
-          type="button"
-          className="auth-back"
-          onClick={onBack}
-          disabled={disabled}
-          aria-label="Geri"
-          data-testid="back"
-        >
-          <ChevronLeft size={22} aria-hidden />
-        </button>
-        <h1 className="auth-title">{title}</h1>
-        <span className="auth-step-count">{step}/2</span>
-      </div>
-      <div className="auth-steps" aria-hidden>
-        <span className="auth-step-done" />
-        <span className={step === 2 ? 'auth-step-done' : undefined} />
-      </div>
-    </>
   )
 }

@@ -130,7 +130,8 @@
 
 .auth-steps {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   gap: 6px;
 }
 

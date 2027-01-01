@@ -25,3 +25,13 @@ export const register = (registration: Registration) =>
 
 export const verifyRegistration = (email: string, code: string, password: string) =>
   api.post<OpenedSession>('/api/auth/register/verify', { email, code, password })
+
+/** Parola sıfırlama kodu ister. E-posta kayıtlı olmasa da başarılı döner (FR-05). */
+export const requestPasswordReset = (email: string) => api.post<void>('/api/auth/password-reset', { email })
+
+export const verifyPasswordReset = (email: string, code: string) =>
+  api.post<void>('/api/auth/password-reset/verify', { email, code })
+
+/** Parolayı değiştirir; açık oturumların hepsi kapanır. */
+export const confirmPasswordReset = (email: string, code: string, password: string) =>
+  api.post<void>('/api/auth/password-reset/confirm', { email, code, password })

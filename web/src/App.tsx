@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
+import { AccountPage } from './pages/account/AccountPage'
 import { LoginPage } from './pages/account/LoginPage'
+import { PasswordResetPage } from './pages/account/PasswordResetPage'
 import { RegisterPage } from './pages/account/RegisterPage'
 import { AdDetailPage } from './pages/ads/AdDetailPage'
 import { AdsPage } from './pages/ads/AdsPage'
@@ -28,6 +30,8 @@ import { useSession } from './session/SessionProvider'
 const contents: Record<string, ReactNode> = {
   [paths.login]: <LoginPage />,
   [paths.register]: <RegisterPage />,
+  [paths.passwordReset]: <PasswordResetPage />,
+  [paths.account]: <AccountPage />,
   [paths.pitches]: <SearchPage />,
   [paths.pitch]: <PitchPage />,
   [paths.pitchReviews]: <PitchReviewsPage />,
