@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -33,6 +34,9 @@ class ProjectFiles {
 	private static final Pattern TEST_NAME = Pattern.compile("@DisplayName\\(\\s*\"(.*?)\"\\s*\\)");
 
 	private static final Pattern REQUIREMENT_NUMBER = Pattern.compile("FR-\\d+");
+
+	/** Benzer testlerden en çok bu kadarı gösterilir; istek Gemini'nin sınırına yaklaşmasın. */
+	private static final int SIMILAR_TESTS = 8;
 
 	private final Path root;
 
@@ -91,6 +95,37 @@ class ProjectFiles {
 			TEST_NAME.matcher(code).results().forEach(name -> text.append("- ").append(name.group(1)).append('\n'));
 		});
 		return text.toString();
+	}
+
+	/**
+	 * Önerilen teste en yakın mevcut testlerin kodu: önerinin nedeninde ve örneğinde adı geçenler, sonra aynı gereksinimi
+	 * sınayanlar. Ajanın önceki testleri de buna girer. Web sayfasının akışını backend testi sınamış sayılmaz.
+	 */
+	String similarTests(Gap gap) {
+		Map<String, String> tests = testFiles();
+		tests.keySet().removeIf(path -> path.startsWith(TESTS + "/support/")
+				|| path.startsWith(TESTS + "/e2e/") != gap.type().equals("e2e"));
+		List<String> numbers = REQUIREMENT_NUMBER.matcher(gap.requirement()).results().map(MatchResult::group).toList();
+
+		Stream<String> named = tests.keySet().stream()
+			.filter(path -> hasWord(gap.reason() + " " + gap.exampleTest(), className(path)));
+		Stream<String> sameRule = tests.keySet().stream()
+			.filter(path -> TEST_NAME.matcher(tests.get(path)).results()
+				.anyMatch(name -> numbers.stream().anyMatch(number -> hasWord(name.group(1), number))));
+		return Stream.concat(named, sameRule)
+			.distinct()
+			.limit(SIMILAR_TESTS)
+			.map(path -> show(path, withoutSpaces(tests.get(path))))
+			.collect(Collectors.joining("\n"));
+	}
+
+	private static String className(String path) {
+		return path.substring(path.lastIndexOf('/') + 1, path.length() - ".java".length());
+	}
+
+	/** "FR-2" ararken "FR-22" bulunmaz. */
+	private static boolean hasWord(String text, String word) {
+		return Pattern.compile("\\b" + Pattern.quote(word) + "\\b").matcher(text).find();
 	}
 
 	String supportCode() {

@@ -2,13 +2,17 @@ package com.sahabul.agent;
 
 import java.util.List;
 
-/** Yapay zekânın dört prompt'a verdiği cevaplar; biçimleri resources/schemas/ klasöründedir. */
+/** Yapay zekânın prompt'lara verdiği cevaplar; biçimleri resources/schemas/ klasöründedir. */
 final class Answers {
 
 	private Answers() {
 	}
 
 	record GapList(List<Gap> gaps) {
+	}
+
+	/** Önerilen davranışı zaten sınayan bir test var mı? */
+	record ExistingTest(boolean tested, String className, String reason) {
 	}
 
 	record WrittenTest(String code, String explanation) {

@@ -3,6 +3,7 @@ package com.sahabul.agent;
 import com.sahabul.agent.Answers.BugCheck;
 import com.sahabul.agent.Answers.Cause;
 import com.sahabul.agent.Answers.Diagnosis;
+import com.sahabul.agent.Answers.ExistingTest;
 import com.sahabul.agent.Answers.GapList;
 import com.sahabul.agent.Answers.WrittenTest;
 import com.sahabul.agent.Outcome.AddedTest;
@@ -104,7 +105,31 @@ class Agent {
 				gaps.add(web.get(i));
 			}
 		}
-		return gaps.stream().limit(budget.limits().tests()).toList();
+		// Sırayla bakılır: 5 yeni eksik bulununca kalanlar sorulmaz
+		return gaps.stream().filter(gap -> !alreadyTested(gap)).limit(budget.limits().tests()).toList();
+	}
+
+	/**
+	 * Eksik aranırken testlerin yalnız adları görülür; bu yüzden var olan bir davranış eksik sanılabilir. Test yazılmadan
+	 * önce benzer testlerin koduna baktırılır. Gösterilen test projede yoksa cevaba uyulmaz.
+	 */
+	private boolean alreadyTested(Gap gap) {
+		String similarTests = project.similarTests(gap);
+		if (similarTests.isEmpty()) {
+			return false;
+		}
+		ExistingTest existing = model.ask(prompts.fill("6-check-existing", Map.of(
+				"className", gap.className(),
+				"title", gap.title(),
+				"requirement", gap.requirement(),
+				"requirementQuote", gap.requirementQuote(),
+				"expected", gap.expected(),
+				"similarTests", similarTests)), "6-check-existing", ExistingTest.class);
+		if (!existing.tested() || !project.hasTestClass(existing.className())) {
+			return false;
+		}
+		remove(gap, "Zaten sınanıyor: `" + existing.className() + "`. " + existing.reason());
+		return true;
 	}
 
 	private List<Gap> askGaps(String part, String code, List<String> types, String uncoveredLines) {

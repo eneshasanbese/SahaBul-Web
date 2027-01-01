@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sahabul.agent.Answers.BugCheck;
 import com.sahabul.agent.Answers.Cause;
 import com.sahabul.agent.Answers.Diagnosis;
+import com.sahabul.agent.Answers.ExistingTest;
 import com.sahabul.agent.Answers.GapList;
 import com.sahabul.agent.Answers.WrittenTest;
 import com.sahabul.agent.TestRunner.Result;
@@ -51,6 +52,12 @@ class AgentTest {
 
 	/** Web arayüzü sorulduğunda verilen cevap; backend'in cevabı {@code answers} sırasındadır. */
 	private GapList webGaps = gaps();
+
+	/** Zaten sınandığı söylenen eksiklerin sınıf adları. */
+	private final List<String> alreadyTested = new ArrayList<>();
+
+	/** "Zaten sınanıyor" cevabında gösterilen test sınıfı. */
+	private String shownTest = "BookingTest";
 
 	@BeforeEach
 	void createProject() throws IOException {
@@ -223,6 +230,47 @@ class AgentTest {
 	}
 
 	@Test
+	@DisplayName("Mevcut bir testin sınadığı davranış için test yazılmaz; yerine sıradaki eksik alınır")
+	void skipsAlreadyTestedGap() {
+		answers.addAll(List.of(gaps("ATest", "BTest", "CTest", "DTest", "ETest", "FTest")));
+		alreadyTested.add("ATest");
+		for (String name : List.of("BTest", "CTest", "DTest", "ETest", "FTest")) {
+			answers.add(written(name));
+			results.add(PASSED);
+		}
+
+		Outcome outcome = runAgent();
+
+		assertThat(outcome.added).extracting(test -> test.gap().className())
+			.containsExactly("BTest", "CTest", "DTest", "ETest", "FTest");
+		assertThat(outcome.removed).singleElement()
+			.satisfies(test -> assertThat(test.reason()).contains("Zaten sınanıyor", "BookingTest"));
+	}
+
+	@Test
+	@DisplayName("Bulunan eksiklerin hepsi zaten sınanıyorsa aşama geçer")
+	void passesWhenEverythingIsTested() {
+		answers.add(gaps("FarDayTest"));
+		alreadyTested.add("FarDayTest");
+
+		Outcome outcome = runAgent();
+
+		assertThat(outcome.passed()).isTrue();
+		assertThat(outcome.added).isEmpty();
+	}
+
+	@Test
+	@DisplayName("Gösterilen test projede yoksa \"zaten sınanıyor\" cevabına uyulmaz")
+	void ignoresMadeUpExistingTest() {
+		answers.addAll(List.of(gaps("FarDayTest"), written("FarDayTest")));
+		results.add(PASSED);
+		alreadyTested.add("FarDayTest");
+		shownTest = "UydurmaTest";
+
+		assertThat(runAgent().added).hasSize(1);
+	}
+
+	@Test
 	@DisplayName("Gemini yarıda cevap vermezse aşama düşer, yarım test bırakılmaz")
 	void stopsWhenModelFails() {
 		answers.addAll(List.of(gaps("FarDayTest"), written("FarDayTest"), new Model.ModelException("cevap yok")));
@@ -317,6 +365,10 @@ class AgentTest {
 			prompts.add(prompt);
 			if (prompt.contains("yalnız **web arayüzü** incelenir")) {
 				return answerType.cast(webGaps);
+			}
+			if (answerType == ExistingTest.class) {
+				boolean tested = alreadyTested.stream().anyMatch(name -> prompt.contains("`" + name + "`"));
+				return answerType.cast(new ExistingTest(tested, tested ? shownTest : "", "Aynı adımlar"));
 			}
 			Object answer = answers.remove();
 			if (answer instanceof RuntimeException exception) {

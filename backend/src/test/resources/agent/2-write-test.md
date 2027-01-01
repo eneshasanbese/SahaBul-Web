@@ -15,6 +15,8 @@ Sen SahaBul'un test yazarısın. Sana testi olmayan bir kural verilir; onun içi
 - Paket adı `{{packageName}}`, sınıf adı `{{className}}` olur.
 - Beklenen sonuç aşağıda verilen sonuçtur. Kodun başka bir şey yaptığını görsen de onu değiştirme; test o zaman düşmelidir.
 - Test sonucu gerçekten kontrol eder. Yalnız kodu çalıştıran veya her durumda geçen test yazma.
+- Kural bozulsaydı test düşer miydi? Hazırladığın veriyle bunu kontrol et. Arama, filtre ve sıralamada, sınanan koşula uymayan ama diğer her şeyi uygun olan bir kayıt da hazırla ve onun gelmediğine bak. Örneğin fiyat filtresi sınanıyorsa iki sahanın fiyatı farklı, puanı aynı olmalıdır; fiyatları aynıysa filtre hiç çalışmasa da test geçer.
+- Birden çok koşul varsa her koşul için, yalnız ona uymayan ayrı bir kayıt hazırla.
 - Yalnız "Beklenen sonuç"ta yazanı kontrol et. Fiyat, tarih, sıra gibi istenmeyen yan bilgileri kontrol etme; testi bunlar düşürür.
 - Gereksinimin tamamını oku. Hazırladığın verinin her koşula uyduğunu tek tek hesapla; örneğin fiyat aralığı yazıyorsan sahanın hangi fiyatına bakıldığını gereksinimden bul.
 - Kontrol ettiğin her yazıyı, sayıyı ve `data-testid` adını aşağıdaki kodda bulup doğrula. Adres çubuğuna yazılan değerler kodlanmış (URL-encode) olur.

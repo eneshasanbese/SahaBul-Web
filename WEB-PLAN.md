@@ -82,10 +82,12 @@ Ajan, testi olmayan kuralları bulur ve testlerini yazar. Yapay zekâ servisi Go
 **Akış**
 
 1. E2E testleri geçince başlar. Kaynak kodu, gereksinimleri, mevcut testleri ve JaCoCo'nun çalışmayan satırlar listesini okur.
-2. Eksik testleri backend ve web için iki ayrı istekte arar, iki listeden sırayla seçer; yazar, derleyip çalıştırır.
-3. Test kendi hatası yüzünden düşerse bir kez düzeltir; yine olmazsa siler ve nedenini rapora yazar.
-4. Raporu `backend/src/test/resources/agent/raporlar/rapor-YYYY-AA-GG-SSDD.md` dosyasına yazar.
-5. Pipeline'da geçen testleri ve raporu ayrı bir dala koyup pull request açar. `main`'e kullanıcı merge ederse girer.
+2. Eksik testleri backend ve web için iki ayrı istekte arar, iki listeden sırayla seçer.
+3. Seçtiği davranışı zaten sınayan bir test var mı diye benzer testlerin koduna baktırır; kendi önceki testleri de buna girer. Varsa o testi yazmaz, rapora "Zaten sınanıyor" diye yazar ve sıradaki eksiğe geçer.
+4. Testi yazar, derleyip çalıştırır. Test, kural bozulsaydı düşecek veriyle hazırlanır; örneğin fiyat filtresi fiyatı farklı iki sahayla sınanır.
+5. Test kendi hatası yüzünden düşerse bir kez düzeltir; yine olmazsa siler ve nedenini rapora yazar.
+6. Raporu `backend/src/test/resources/agent/raporlar/rapor-YYYY-AA-GG-SSDD.md` dosyasına yazar.
+7. Pipeline'da geçen testleri ve raporu ayrı bir dala koyup pull request açar. `main`'e kullanıcı merge ederse girer.
 
 **Sınırlar** (bir çalışma için)
 
@@ -110,7 +112,7 @@ Sınır dolunca ajan yeni teste başlamaz; o ana kadar geçen testlerle raporunu
 - Yazılan testlerin hiçbiri çalışmazsa.
 - İki model de cevap vermezse veya ajan izinli klasörlerin dışına yazarsa.
 
-Eksik test bulunmazsa aşama geçer. Testler bittikten sonra yalnız rapordaki yorum veya yeni JaCoCo yüzdesi alınamazsa da geçer; rapora yazılır. Son değişiklik yalnız ajanın dosyalarıysa ajan yeni test yazmadan geçer. Kapatılan pull request'lerdeki testler yeniden önerilmez.
+Eksik test bulunmazsa veya bulunanların hepsi zaten sınanıyorsa aşama geçer. Testler bittikten sonra yalnız rapordaki yorum veya yeni JaCoCo yüzdesi alınamazsa da geçer; rapora yazılır. Son değişiklik yalnız ajanın dosyalarıysa ajan yeni test yazmadan geçer. Kapatılan pull request'lerdeki testler yeniden önerilmez.
 
 JaCoCo'nun yüzdesi yalnız bilgi verir; yayını durdurmaz.
 

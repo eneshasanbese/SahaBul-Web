@@ -63,6 +63,23 @@ class ProjectFilesTest {
 	}
 
 	@Test
+	@DisplayName("Benzer testlerin kodu verilir: adı geçen sınıflar ve aynı gereksinimi sınayanlar")
+	void showsSimilarTests() throws IOException {
+		project.write(ProjectFiles.TESTS + "/unit/booking/NamedTest.java", "class NamedTest { }\n");
+		project.write(ProjectFiles.TESTS + "/unit/agent/booking/SameRuleTest.java",
+				"class SameRuleTest {\n@DisplayName(\"Uzak gün (FR-26)\")\n}\n");
+		project.write(ProjectFiles.TESTS + "/unit/booking/OtherRuleTest.java",
+				"class OtherRuleTest {\n@DisplayName(\"Başka kural (FR-260)\")\n}\n");
+		project.write(ProjectFiles.TESTS + "/e2e/FarDayPageTest.java",
+				"class FarDayPageTest {\n@DisplayName(\"Sayfada uzak gün (FR-26)\")\n}\n");
+
+		String similar = files.similarTests(SampleProject.gap("FarDayTest", "NamedTest bunu sınamaz"));
+
+		assertThat(similar).contains("class NamedTest", "class SameRuleTest", "class BookingTest")
+			.doesNotContain("OtherRuleTest", "FarDayPageTest");
+	}
+
+	@Test
 	@DisplayName("Mevcut testlerin dosyası ve ne sınadığı listelenir")
 	void listsExistingTests() {
 		assertThat(files.existingTests()).contains("unit/booking/BookingTest.java\n- Geçmiş saat seçilemez");

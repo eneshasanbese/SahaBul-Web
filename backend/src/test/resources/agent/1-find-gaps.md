@@ -15,8 +15,8 @@ Proje iki parça hâlinde incelenir: backend ve web arayüzü. Bu soruda yalnız
 # Seçme kuralları
 
 - Önem sırası: para ve iade, yetki, rezervasyon çakışması, sonra diğerleri.
-- Her eksik tek bir davranıştır ve tek bir testle sınanabilir.
-- Mevcut testlerin sınadığı bir davranışı başka adla yeniden seçme. Seçmeden önce test listesinde aynı eylemi ve aynı sonucu anlatan cümleyi ara. Örneğin "Ödemeden çıkıp saati bırakınca saat boşalır" varsa, çıkışta saatin boşalmasını yeniden seçme.
+- Her eksik tek bir davranıştır ve tek bir testle sınanabilir. Birden çok koşulu birleştirme: "fiyata ve puana göre süzülür" iki ayrı eksiktir; en önemlisini seç.
+- Mevcut testlerin sınadığı bir davranışı başka adla yeniden seçme. `agent/` klasöründekiler senin önceki testlerindir, onlar da mevcut testtir. Seçmeden önce test listesinde aynı eylemi ve aynı sonucu anlatan cümleyi ara. Örneğin "Ödemeden çıkıp saati bırakınca saat boşalır" varsa, çıkışta saatin boşalmasını yeniden seçme.
 - Aynı gereksinimin sınanmayan başka bir davranışı eksiktir. Web arayüzü incelenirken kuralın backend testi olup hazır web sayfasındaki akışının E2E testi yoksa bu da eksiktir. Gereksinimleri tek tek geçip bu ikisine bak.
 - Reddedilen testler listesindekileri yeniden önerme.
 - Yalnız gereksinimde açıkça yazan bir sonucu bekle. Kodun bugün yaptığı şey, doğru olduğunun kanıtı değildir.
@@ -44,7 +44,7 @@ Yalnız istenen JSON'u yaz. Türkçe metinlerde Türkçe harfleri kullan (ç, ğ
 - `type`: yukarıdaki seçebileceğin türlerden biri
 - `topic`: konu klasörü, mevcut klasörlerden biri, örneğin "booking"
 - `className`: İngilizce, `Test` ile biten ve mevcut testlerde olmayan bir sınıf adı
-- `reason`: konuya en yakın mevcut testin cümlesi ve onun bu davranışı neden sınamadığı
+- `reason`: konuya en yakın mevcut testin sınıf adı, cümlesi ve onun bu davranışı neden sınamadığı; emin değilsen bunu da yaz, testin koduna ayrıca bakılır
 - `sourceFiles`: testi yazmak için okunması gereken kaynak dosyalar, en çok 6
 - `exampleTest`: aynı türden, örnek alınacak mevcut test dosyası
 

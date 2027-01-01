@@ -42,8 +42,12 @@ class SampleProject {
 
 	/** Gereksinime dayanan, kabul edilebilir bir eksik. */
 	static Gap gap(String className) {
+		return gap(className, "Sınır sınanmamış");
+	}
+
+	static Gap gap(String className, String reason) {
 		return new Gap("15 gün sonrasına rezervasyon yapılamaz", "FR-26", QUOTE, "İstek reddedilir", "unit", "booking",
-				className, "Sınır sınanmamış", List.of("backend/src/main/java/com/sahabul/Booking.java"),
+				className, reason, List.of("backend/src/main/java/com/sahabul/Booking.java"),
 				"unit/booking/BookingTest.java");
 	}
 

@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "reason": { "type": "string" },
+    "tested": { "type": "boolean" },
+    "className": { "type": "string" }
+  },
+  "required": ["reason", "tested", "className"],
+  "additionalProperties": false
+}
