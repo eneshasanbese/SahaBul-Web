@@ -56,6 +56,12 @@
   font-weight: 700;
 }
 
+/* Aralığın iki ucunun arası */
+.month-calendar-days .month-calendar-between {
+  border-radius: 0;
+  background: var(--info-box);
+}
+
 .month-calendar-days button[aria-pressed='true'] {
   background: var(--primary);
   color: var(--on-primary);

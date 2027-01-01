@@ -1,0 +1,231 @@
+.reports-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.reports-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.reports-fields {
+  flex: 0 1 460px;
+}
+
+/* Solda doluluk ve gelir, sağda tablo */
+.report {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.report-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+}
+
+.report-note {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.occupancy-card {
+  padding: 14px;
+}
+
+.occupancy-card > p:first-child {
+  color: var(--text-muted);
+}
+
+.occupancy-card strong {
+  margin-right: 4px;
+  color: var(--text);
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.occupancy-bar {
+  height: 8px;
+  margin: 10px 0 8px;
+  border-radius: 4px;
+  background: var(--surface-secondary);
+}
+
+.occupancy-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--primary);
+}
+
+.income-card {
+  margin: 0;
+  padding: 4px 14px;
+}
+
+.income-card > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  padding: 7px 0;
+}
+
+.income-card > div + div {
+  border-top: 1px solid var(--border);
+}
+
+.income-card dt {
+  font-weight: 500;
+}
+
+.income-card small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.income-card dd {
+  flex-shrink: 0;
+  margin: 0;
+  font-weight: 600;
+}
+
+.income-card .income-total dt,
+.income-card .income-total dd {
+  font-weight: 700;
+}
+
+.income-card .income-total dd {
+  font-size: 16px;
+}
+
+.occupancy-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.occupancy-title small {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.occupancy {
+  padding: 12px 12px 14px;
+}
+
+.occupancy table {
+  width: 100%;
+  border-spacing: 2px;
+  font-size: 11px;
+  table-layout: fixed;
+}
+
+.occupancy th,
+.occupancy td {
+  height: 24px;
+  padding: 0;
+  text-align: center;
+}
+
+.occupancy th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Saat sütunu */
+.occupancy tr > :first-child {
+  width: 36px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.occupancy tbody td {
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.occupancy tbody .occupancy-none {
+  color: var(--hint);
+  font-weight: 400;
+}
+
+.occupancy-1 {
+  background: var(--occupancy-1);
+}
+
+.occupancy-2 {
+  background: var(--occupancy-2);
+}
+
+.occupancy-3 {
+  background: var(--occupancy-3);
+}
+
+.occupancy-4 {
+  background: var(--occupancy-4);
+  color: var(--on-occupancy-high);
+}
+
+.occupancy-5 {
+  background: var(--occupancy-5);
+  color: var(--on-occupancy-high);
+}
+
+.occupancy-scale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 2px 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.occupancy-scale span {
+  display: flex;
+  gap: 2px;
+}
+
+.occupancy-scale i {
+  width: 22px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+@media (min-width: 900px) {
+  .occupancy table {
+    font-size: 12.5px;
+  }
+
+  .occupancy tr > :first-child {
+    width: 48px;
+  }
+
+  .occupancy th,
+  .occupancy td {
+    height: 28px;
+  }
+}
+
+@media (max-width: 899px) {
+  .report {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .reports-fields {
+    flex-basis: 100%;
+  }
+}

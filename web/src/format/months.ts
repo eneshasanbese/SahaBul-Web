@@ -5,6 +5,13 @@ export function weekdayNumber(day: string): number {
   return new Date(`${day}T00:00:00Z`).getUTCDay() || 7
 }
 
+/** Verilen kadar sonraki gün; eksi sayı önceki gündür. */
+export function addDays(day: string, count: number): string {
+  const date = new Date(`${day}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + count)
+  return date.toISOString().slice(0, 10)
+}
+
 export function monthOf(day: string): string {
   return day.slice(0, 7)
 }

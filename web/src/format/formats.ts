@@ -6,6 +6,10 @@ import { turkeyDay, turkeyHour, turkeyMinute } from './hourOptions'
  */
 
 const WEEKDAYS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt']
+
+/** Haftalık tabloların sütunları. */
+export const WEEKDAYS_FROM_MONDAY = [...WEEKDAYS.slice(1), WEEKDAYS[0]!]
+
 const MONTHS = [
   'Ocak',
   'Şubat',
@@ -24,6 +28,11 @@ const MONTHS = [
 /** Sayının okunuşuna uyan "-da" eki: son hanesine, o 0 ise onlar basamağına göre. */
 const AT_ONES = ['', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da']
 const AT_TENS = ['', 'da', 'de', 'da', 'ta', 'de']
+
+/** Sayının okunuşuna uyan "-i" eki: "184'ü". */
+const OF_ONES = ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u']
+const OF_TENS = ['', 'u', 'si', 'u', 'ı', 'si', 'ı', 'i', 'i', 'ı']
+
 const MONTHS_AT = ['ta', 'ta', 'ta', 'da', 'ta', 'da', 'da', 'ta', 'de', 'de', 'da', 'ta']
 
 const whole = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 })
@@ -53,6 +62,16 @@ export function dateAt(day: string, today: string): string {
   const year = day.slice(0, 4)
   const suffix = year === today.slice(0, 4) ? MONTHS_AT[Number(day.slice(5, 7)) - 1] : atSuffix(Number(year) % 100)
   return `${dateText(day, today)}'${suffix}`
+}
+
+/** "1–24 Aralık", "28 Kas – 24 Ara", "28 Ara 2025 – 5 Oca 2026"; tek günse yalnız tarih. */
+export function dayRange(from: string, to: string, today: string): string {
+  const shortDay = (day: string) => `${partsOf(day).date} ${monthText(day)}`
+  const year = to.slice(0, 4)
+  if (from === to) return dateText(to, today)
+  if (from.slice(0, 4) !== year) return `${shortDay(from)} ${from.slice(0, 4)} – ${shortDay(to)} ${year}`
+  if (from.slice(0, 7) === to.slice(0, 7)) return `${partsOf(from).date}–${dateText(to, today)}`
+  return `${shortDay(from)} – ${shortDay(to)}${year === today.slice(0, 4) ? '' : ` ${year}`}`
 }
 
 /** "Cmt" */
@@ -139,6 +158,11 @@ export function countText(count: number): string {
   return whole.format(count)
 }
 
+/** "184'ü", "50'si", "1.000'i" */
+export function countOf(count: number): string {
+  return `${countText(count)}'${ofSuffix(count)}`
+}
+
 /** Adresi Google Haritalar'da açan bağlantı. */
 export function mapUrl(address: string, districtName: string, provinceName: string): string {
   const query = encodeURIComponent(`${address}, ${districtName}, ${provinceName}`)
@@ -153,6 +177,13 @@ function amountText(amount: number): string {
 function atSuffix(value: number): string | undefined {
   if (value === 0) return 'da'
   return value % 10 === 0 ? AT_TENS[value / 10] : AT_ONES[value % 10]
+}
+
+function ofSuffix(value: number): string | undefined {
+  if (value === 0) return 'ı'
+  if (value % 1000 === 0) return 'i'
+  if (value % 100 === 0) return 'ü'
+  return value % 10 === 0 ? OF_TENS[(value % 100) / 10] : OF_ONES[value % 10]
 }
 
 function twoDigits(value: number): string {

@@ -25,6 +25,13 @@
   --brand-background: light-dark(#12633d, #14301f);
   --on-brand: light-dark(#ffffff, #eef4f0);
   --brand-line: light-dark(rgb(255 255 255 / 28%), rgb(242 182 50 / 75%));
+  /* Rapor tablosu: %0–20, %21–40, %41–60, %61–80, %81–100 */
+  --occupancy-1: light-dark(#e3ede7, #26332c);
+  --occupancy-2: light-dark(#bcd8c8, #254b38);
+  --occupancy-3: light-dark(#8abb9f, #2c6a4b);
+  --occupancy-4: light-dark(#3f8260, #3fa273);
+  --occupancy-5: light-dark(#12633d, #4cd08a);
+  --on-occupancy-high: light-dark(#ffffff, #08140d);
   --segment: light-dark(#ffffff, #4cd08a);
   --on-segment: light-dark(#12633d, #08140d);
 
