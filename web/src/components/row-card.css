@@ -63,7 +63,8 @@
   color: var(--link);
 }
 
-.row-action:disabled {
+.row-action:disabled,
+.row-danger:disabled {
   cursor: default;
 }
 

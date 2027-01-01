@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
+import { isInvited } from '../session/pendingInvitation'
 import { useSession } from '../session/SessionProvider'
 import { pathAfterLogin, paths, withReturnTo, type Page } from './pages'
 import { visitorOf } from './visitor'
@@ -20,7 +21,9 @@ export function PageGate({ page, children }: { page: Page; children: ReactNode }
     return <Navigate to={withReturnTo(paths.login, location.pathname + location.search)} replace />
   }
   if (location.state?.goBack) return <GoBack key={location.key} />
-  const returnTo = new URLSearchParams(location.search).get('returnTo')
+  // Davet için giriş yapan kişi davete kaldığı yerden devam eder
+  const returnTo =
+    user !== null && isInvited(user.email) ? paths.invitation : new URLSearchParams(location.search).get('returnTo')
   return <Navigate to={pathAfterLogin(visitor, returnTo)} replace />
 }
 

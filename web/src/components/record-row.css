@@ -1,0 +1,41 @@
+.record {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+}
+
+a.record:hover {
+  background: var(--surface-secondary);
+}
+
+.record-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--info-box);
+  color: var(--link);
+}
+
+.record-texts {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.record-texts span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.record > svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}

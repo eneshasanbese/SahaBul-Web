@@ -1,0 +1,158 @@
+.employees-page,
+.employees-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.employees-page {
+  flex: 1;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Çok dar ekranda düğme alt satıra iner */
+.employees-page .page-header {
+  flex-wrap: wrap;
+}
+
+.employees-page .page-header .button {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.employees-note {
+  color: var(--text-muted);
+}
+
+.icon-button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -10px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.icon-button:disabled {
+  color: var(--hint);
+  cursor: default;
+}
+
+.icon-button-danger {
+  color: var(--danger);
+}
+
+.invitation {
+  overflow: hidden;
+}
+
+.invitation-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.invitation-header h3 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.invitation-header p {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.invitation .tag {
+  flex-shrink: 0;
+}
+
+.recipient {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+button.recipient {
+  cursor: pointer;
+}
+
+button.recipient:hover {
+  background: var(--surface-secondary);
+}
+
+button.recipient:focus-visible {
+  outline-offset: -2px;
+}
+
+.recipient > svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.recipient-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.recipient-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recipient-text strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.recipient-text span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.invite-person {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px 14px;
+}
+
+.invite-person-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.invite-person-header .icon-button {
+  margin-block: -10px;
+}
+
+.invite-add {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 14px;
+}

@@ -36,7 +36,7 @@ import org.springframework.test.context.DynamicPropertySource;
  */
 @Tag("e2e")
 @Import({TestcontainersConfiguration.class, TestUsers.class, TestBusinesses.class, TestAds.class, TestComplaints.class,
-		FakeMailService.class, FakePushSender.class})
+		TestInvitations.class, FakeMailService.class, FakePushSender.class})
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @ExtendWith(ScreenshotOnFailure.class)
 public abstract class BrowserTestBase {
@@ -60,6 +60,9 @@ public abstract class BrowserTestBase {
 
 	@Autowired
 	protected TestComplaints testComplaints;
+
+	@Autowired
+	protected TestInvitations testInvitations;
 
 	@Autowired
 	protected FakeMailService mail;

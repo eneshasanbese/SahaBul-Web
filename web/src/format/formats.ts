@@ -35,6 +35,10 @@ const OF_TENS = ['', 'u', 'si', 'u', 'ı', 'si', 'ı', 'i', 'i', 'ı']
 
 const MONTHS_AT = ['ta', 'ta', 'ta', 'da', 'ta', 'da', 'da', 'ta', 'de', 'de', 'da', 'ta']
 
+/** Yılın okunuşuna uyan "-a" eki: "2027'ye". */
+const TO_ONES = ['', 'e', 'ye', 'e', 'e', 'e', 'ya', 'ye', 'e', 'a']
+const TO_TENS = ['e', 'a', 'ye', 'a', 'a', 'ye', 'a', 'e', 'e', 'a']
+
 const whole = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 })
 const withKurus = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -62,6 +66,22 @@ export function dateAt(day: string, today: string): string {
   const year = day.slice(0, 4)
   const suffix = year === today.slice(0, 4) ? MONTHS_AT[Number(day.slice(5, 7)) - 1] : atSuffix(Number(year) % 100)
   return `${dateText(day, today)}'${suffix}`
+}
+
+/** "10 Eylül'den beri"; bu yıl değilse "10 Eylül 2026'dan beri" */
+export function dateSince(day: string, today: string): string {
+  return `${dateAt(day, today)}n beri`
+}
+
+/** "29 Aralık'a kadar"; bu yıl değilse "3 Ocak 2027'ye kadar" */
+export function dateUntil(day: string, today: string): string {
+  const year = Number(day.slice(0, 4))
+  if (day.slice(0, 4) !== today.slice(0, 4)) {
+    const suffix = year % 10 === 0 ? TO_TENS[(year % 100) / 10] : TO_ONES[year % 10]
+    return `${dateText(day, today)}'${suffix} kadar`
+  }
+  // Ayın "-da" ekindeki ünlü: Aralık'ta → Aralık'a, Eylül'de → Eylül'e
+  return `${dateText(day, today)}'${MONTHS_AT[Number(day.slice(5, 7)) - 1]!.slice(1)} kadar`
 }
 
 /** "1–24 Aralık", "28 Kas – 24 Ara", "28 Ara 2025 – 5 Oca 2026"; tek günse yalnız tarih. */
@@ -161,6 +181,26 @@ export function countText(count: number): string {
 /** "184'ü", "50'si", "1.000'i" */
 export function countOf(count: number): string {
   return `${countText(count)}'${ofSuffix(count)}`
+}
+
+/** Son ünlüye uyan ekin ünlüsü. */
+const POSSESSIVE_VOWELS: Record<string, string> = {
+  a: 'ı',
+  ı: 'ı',
+  o: 'u',
+  u: 'u',
+  e: 'i',
+  i: 'i',
+  ö: 'ü',
+  ü: 'ü',
+}
+
+/** "Selin Ak'ın", "Can Su'nun" */
+export function possessive(name: string): string {
+  const letters = name.toLocaleLowerCase('tr').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u')
+  const lastVowel = letters.match(/[aıoueiöü](?=[^aıoueiöü]*$)/)?.[0] ?? 'i'
+  const vowel = POSSESSIVE_VOWELS[lastVowel]
+  return `${name}'${letters.endsWith(lastVowel) ? 'n' : ''}${vowel}n`
 }
 
 /** Adresi Google Haritalar'da açan bağlantı. */

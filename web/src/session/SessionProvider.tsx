@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { loadAccount } from '../api/account'
 import { api, setExpiredHandler, setToken } from '../api/client'
@@ -21,6 +21,8 @@ interface Session {
   updateUser: (user: SessionUser) => void
   /** Başvurusu onaylanan sahibin oturumu, yeniden giriş yapmadan onaylı sahibinki olur. */
   markApproved: () => void
+  /** Backend oturumu kapattıysa Giriş'i, nedenini yazarak açar. */
+  expire: () => void
   /** Oturum önce backend'de kapanır; kapanamazsa tarayıcıdan da silinmez (FR-06). */
   logout: () => Promise<void>
 }
@@ -58,17 +60,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const expire = () => {
+    localStorage.removeItem(TOKEN_KEY)
+    setToken(null)
+    setState({ status: 'ready', user: null })
+    navigate(paths.login, { replace: true })
+    showInfo('Oturumun kapandı. Yeniden giriş yap.')
+  }
+  const latestExpire = useRef(expire)
+  latestExpire.current = expire
+
   useEffect(() => {
     setExpiredHandler((token) => {
       // Eski oturumun geç gelen cevabı yeni oturumu kapatmaz
-      if (localStorage.getItem(TOKEN_KEY) !== token) return
-      localStorage.removeItem(TOKEN_KEY)
-      setToken(null)
-      setState({ status: 'ready', user: null })
-      navigate(paths.login, { replace: true })
-      showInfo('Oturumun kapandı. Yeniden giriş yap.')
+      if (localStorage.getItem(TOKEN_KEY) === token) latestExpire.current()
     })
-  }, [navigate, showInfo])
+  }, [])
 
   // Yukarıdakinden ayrıdır: navigate her sayfa değişiminde yenilenir, oturum ise yalnız açılışta sorulur
   useEffect(() => void restore(), [restore])
@@ -101,6 +108,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             ? { status: 'ready', user: { ...current.user, businessApproved: true } }
             : current,
         ),
+      expire: () => latestExpire.current(),
       logout: async () => {
         await api.post('/api/auth/logout')
         localStorage.removeItem(TOKEN_KEY)

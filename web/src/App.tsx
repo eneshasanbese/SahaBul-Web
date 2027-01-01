@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { AccountPage } from './pages/account/AccountPage'
+import { InvitationPage } from './pages/account/InvitationPage'
 import { LoginPage } from './pages/account/LoginPage'
 import { PasswordResetPage } from './pages/account/PasswordResetPage'
 import { RegisterPage } from './pages/account/RegisterPage'
@@ -13,6 +14,7 @@ import { BusinessPage } from './pages/business/BusinessPage'
 import { BusinessesPage } from './pages/businesses/BusinessesPage'
 import { CalendarPage } from './pages/calendar/CalendarPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
+import { EmployeesPage } from './pages/employees/EmployeesPage'
 import { EditPitchPage } from './pages/myPitches/EditPitchPage'
 import { MyPitchesPage } from './pages/myPitches/MyPitchesPage'
 import { NewPitchPage } from './pages/myPitches/NewPitchPage'
@@ -34,7 +36,9 @@ const contents: Record<string, ReactNode> = {
   [paths.login]: <LoginPage />,
   [paths.register]: <RegisterPage />,
   [paths.passwordReset]: <PasswordResetPage />,
+  [paths.invitation]: <InvitationPage />,
   [paths.account]: <AccountPage />,
+  [paths.employees]: <EmployeesPage />,
   [paths.pitches]: <SearchPage />,
   [paths.pitch]: <PitchPage />,
   [paths.pitchReviews]: <PitchReviewsPage />,

@@ -5,6 +5,8 @@ import './person-row.css'
 interface Props {
   name: string
   description?: string
+  /** Açıklamanın altındaki bilgi. */
+  note?: string
   /** Basınca arama uygulamasını açar. */
   phone?: string
   /** En sağdaki düğme. */
@@ -13,13 +15,14 @@ interface Props {
 }
 
 /** Kişinin baş harfleri, adı ve bilgisi. */
-export function PersonRow({ name, description, phone, action, testId }: Props) {
+export function PersonRow({ name, description, note, phone, action, testId }: Props) {
   return (
     <div className="person" data-testid={testId}>
       <Initials name={name} />
       <div className="person-text">
         <strong>{name}</strong>
         {description !== undefined && <span>{description}</span>}
+        {note !== undefined && <span>{note}</span>}
         {phone !== undefined && <a href={`tel:${phone}`}>{phoneText(phone)}</a>}
       </div>
       {action}

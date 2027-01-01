@@ -7,6 +7,7 @@ import { PasswordField, TextField } from '../../components/fields'
 import { fieldRules } from '../../forms/fieldRules'
 import { useForm } from '../../forms/useForm'
 import { paths, withReturnTo } from '../../routing/pages'
+import { invitedEmail } from '../../session/pendingInvitation'
 import { useSession } from '../../session/SessionProvider'
 import { AuthCard } from './AuthCard'
 
@@ -27,7 +28,7 @@ function blockedErrors(error: ApiError) {
 
 /** Ekran 1: Giriş. Girişten sonra açılacak sayfayı PageGate seçer. */
 export function LoginPage() {
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(invitedEmail)
   const [password, setPassword] = useState('')
   const [search] = useSearchParams()
   const { state } = useLocation()
@@ -97,7 +98,7 @@ export function LoginPage() {
           </Link>
         </p>
         <div className="auth-pair">
-          <ButtonLink variant="secondary" to={paths.invitation}>
+          <ButtonLink variant="secondary" to={paths.invitation} data-testid="open-invitation">
             Davet kodum var
           </ButtonLink>
           <ButtonLink variant="secondary" to={paths.pitches}>

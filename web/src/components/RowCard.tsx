@@ -116,9 +116,15 @@ export function SwitchRow({
 }
 
 /** İptal gibi, önce onay soran tehlikeli işlemin satırı. */
-export function DangerRow({ icon: Icon, label, testId, onClick }: RowProps & { onClick: () => void }) {
+export function DangerRow({
+  icon: Icon,
+  label,
+  testId,
+  onClick,
+  disabled,
+}: RowProps & { onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" className="row row-danger" onClick={onClick} data-testid={testId}>
+    <button type="button" className="row row-danger" onClick={onClick} disabled={disabled} data-testid={testId}>
       <Icon size={18} aria-hidden />
       <span>{label}</span>
     </button>

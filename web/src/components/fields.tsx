@@ -409,7 +409,14 @@ export function PhoneField({ onChange, ...props }: FieldProps & InputProps) {
 const CODE_LENGTH = 6
 
 /** E-postayla gelen 6 haneli kod. Kutuların üstünde tek, saydam bir alan durur; yapıştırma böyle çalışır. */
-export function CodeField({ name, label, value, onChange, error }: FieldProps) {
+export function CodeField({
+  name,
+  label,
+  value,
+  onChange,
+  error,
+  autoFocus = true,
+}: FieldProps & { autoFocus?: boolean }) {
   return (
     <div className="field">
       <div className={error === undefined ? 'code' : 'code code-error'}>
@@ -425,7 +432,7 @@ export function CodeField({ name, label, value, onChange, error }: FieldProps) {
           onChange={(event) => onChange(event.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH))}
           inputMode="numeric"
           autoComplete="one-time-code"
-          autoFocus
+          autoFocus={autoFocus}
           aria-label={label}
           aria-invalid={error !== undefined}
           aria-describedby={error ? `${name}-message` : undefined}
