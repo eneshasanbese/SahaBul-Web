@@ -29,6 +29,7 @@ ai-agent/                        eksik testleri yazan yapay zekâ ajanının Jav
 Dockerfile                       yayınlanan tek imaj: web/ derlenir, backend/ ile birleşir
 .github/workflows/pipeline.yml   testler ve yayın, sırayla (GitHub Actions)
 .github/scripts/deploy.sh        Render'da yayını başlatır, sonucunu bekler
+.github/scripts/agent-*.sh       AI Agent aşamasının hazırlığı ve pull request'i
 WEB-PLAN.md                      web arayüzünün iş sırası ve durumu; arayüz işinden önce okunur
 AGENTS.md                        bu kurallar
 ```
@@ -94,12 +95,13 @@ Eksik testleri Gemini'ye buldurup yazdırır, çalıştırır ve raporlar. Akı�
 
 - Sıra: Build → Unit testleri → Integration testleri → E2E testleri → AI Agent testi → Deploy. Her aşama **ayrı job'dır** ve bir öncekini bekler (`needs`). Biri düşerse sonrakiler çalışmaz ve yayın yapılmaz.
 - Build, web arayüzünü derler; derleme hatası varsa testler başlamaz.
-- AI Agent aşaması boş eklenmez. İlk testi yazılınca (WEB-PLAN 2.5) sıradaki yerine eklenir ve job adlarındaki numaralar güncellenir. O zamana kadar sıra Build → Unit → Integration → E2E → Deploy'dur.
+- AI Agent aşaması gereksinimleri SahaBul deposundan, JaCoCo ölçümlerini önceki üç aşamadan alır. Geçen testleri ve raporu `ajan/...` dalına koyup pull request açar; `main`'e yazmaz. Yayın pull request'i beklemez. Rapor `ajan-raporu` dosyasında ve özet sayfasındadır.
+- Son başarılı pipeline'dan beri yalnız ajanın dosyaları değiştiyse ajan yeni test yazmadan geçer. Kararı ve reddedilen testlerin listesini `.github/scripts/agent-prepare.sh` verir; pull request'i `agent-pull-request.sh` açar.
 - E2E aşaması web arayüzünü kendi içinde yeniden derler, çünkü her aşama boş bir bilgisayarda başlar. Düşen testin ekran görüntüsü `e2e-raporu` dosyasındadır.
 - Yayını yalnız pipeline başlatır; Render'ın kendi otomatik yayını kapalı durur.
 - Render imajı depo kökünden derler: Root Directory boş, Dockerfile Path `./Dockerfile`. Prompt 03'teki `backend` kök klasörü bu depoda geçerli değildir; `web/` onun dışında kalır.
-- `main` dalında `backend/`, `web/`, `.github/` veya imaj dosyaları değişince başlar; Actions sekmesinden elle de başlatılabilir.
-- GitHub'daki değerler: gizli `RENDER_API_KEY`; değişken `RENDER_SERVICE_ID` ve `BACKEND_URL`.
+- `main` dalında `backend/`, `web/`, `ai-agent/`, `.github/` veya imaj dosyaları değişince başlar; Actions sekmesinden elle de başlatılabilir.
+- GitHub'daki değerler: gizli `RENDER_API_KEY` ve `GEMINI_API_KEY`; değişken `RENDER_SERVICE_ID` ve `BACKEND_URL`. Settings → Actions → General altında "Allow GitHub Actions to create and approve pull requests" açık olmalıdır.
 - Testler yayındaki backend'e ve veritabanına bağlanmaz.
 - Pipeline'ı geçirmek için test silinmez, kapatılmaz veya gevşetilmez; hatanın nedeni düzeltilir.
 

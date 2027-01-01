@@ -7,6 +7,7 @@ on:
     paths:
       - "backend/**"
       - "web/**"
+      - "ai-agent/**"
       - "Dockerfile"
       - ".dockerignore"
       - ".github/**"
@@ -21,7 +22,6 @@ concurrency:
   cancel-in-progress: false
 
 # "needs" sırayı kurar: her aşama bir öncekini bekler, biri düşerse ondan sonrakiler hiç başlamaz.
-# AI Agent aşaması ilk testiyle birlikte E2E ile deploy arasına eklenir (WEB-PLAN 2.5).
 jobs:
   build:
     name: 1. Build
@@ -67,6 +67,12 @@ jobs:
         with:
           name: unit-raporu
           path: backend/target/surefire-reports/
+      # AI Agent testi, hiç çalışmayan satırları bu ölçümden görür
+      - name: JaCoCo ölçümünü sakla
+        uses: actions/upload-artifact@v7
+        with:
+          name: jacoco-unit
+          path: backend/target/jacoco.exec
 
   integration:
     name: 3. Integration testleri
@@ -95,6 +101,12 @@ jobs:
         with:
           name: integration-raporu
           path: backend/target/surefire-reports/
+      # AI Agent testi, hiç çalışmayan satırları bu ölçümden görür
+      - name: JaCoCo ölçümünü sakla
+        uses: actions/upload-artifact@v7
+        with:
+          name: jacoco-integration
+          path: backend/target/jacoco.exec
 
   e2e:
     name: 4. E2E testleri
@@ -133,10 +145,103 @@ jobs:
         with:
           name: e2e-raporu
           path: backend/target/surefire-reports/
+      # AI Agent testi, hiç çalışmayan satırları bu ölçümden görür
+      - name: JaCoCo ölçümünü sakla
+        uses: actions/upload-artifact@v7
+        with:
+          name: jacoco-e2e
+          path: backend/target/jacoco.exec
+
+  ai-agent:
+    name: 5. AI Agent testi
+    needs: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Pull request açmak için; bu izinler yalnız bu aşamadadır
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      # Anahtar dosyaya yazılmaz; ajanın çalıştırdığı testler depoya gönderme yetkisini göremez
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Ajanın çalışması gerekiyor mu, hangi testler reddedilmiş bak
+        id: hazirlik
+        working-directory: .
+        run: bash .github/scripts/agent-prepare.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Gereksinimleri SahaBul deposundan al
+        if: steps.hazirlik.outputs.needed == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: eneshasanbese/SahaBul
+          path: sahabul
+          sparse-checkout: docs
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        if: steps.hazirlik.outputs.needed == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-java@v6
+        if: steps.hazirlik.outputs.needed == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Web arayüzünü derle
+        if: steps.hazirlik.outputs.needed == 'true'
+        working-directory: web
+        run: npm ci && npm run build
+      - name: Ajanın kendi testlerini çalıştır
+        if: steps.hazirlik.outputs.needed == 'true'
+        run: ./mvnw -B -f ../ai-agent/pom.xml test
+      - name: Önceki aşamaların JaCoCo ölçümlerini al
+        if: steps.hazirlik.outputs.needed == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: jacoco-*
+          path: jacoco
+      # JaCoCo ölçüm dosyaları arka arkaya eklenince birleşir
+      - name: Ölçümleri birleştir
+        if: steps.hazirlik.outputs.needed == 'true'
+        run: mkdir -p target && cat ../jacoco/*/jacoco.exec > target/jacoco.exec
+      - name: Ajanı çalıştır
+        if: steps.hazirlik.outputs.needed == 'true'
+        run: ./mvnw -B -q -f ../ai-agent/pom.xml compile exec:java
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SAHABUL_DOCS: ${{ github.workspace }}/sahabul/docs
+      - name: Raporu özet sayfasına yaz
+        if: always()
+        working-directory: .
+        run: git ls-files --others --exclude-standard -- backend/src/test/resources/agent/raporlar | xargs -r -d '\n' cat >> "$GITHUB_STEP_SUMMARY"
+      - name: Raporu sakla
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ajan-raporu
+          path: backend/src/test/resources/agent/raporlar/
+          if-no-files-found: ignore
+      # Yalnız ajan başarılı bittiyse çalışır; testler main'e değil, kullanıcının onayına gider
+      - name: Yeni testler için pull request aç
+        if: steps.hazirlik.outputs.needed == 'true'
+        working-directory: .
+        run: bash .github/scripts/agent-pull-request.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   deploy:
-    name: 5. Deploy
-    needs: e2e
+    name: 6. Deploy
+    needs: ai-agent
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
