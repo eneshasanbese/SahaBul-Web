@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { dayDate, weekdayText } from '../format/formats'
+import { weekdayNumber } from '../format/months'
 import './day-picker.css'
 
 interface Props {
@@ -43,9 +44,4 @@ export function DayPicker({ days, today, value, onChange, disabled, weeks = fals
       ))}
     </div>
   )
-}
-
-/** Pazartesi 1, pazar 7. */
-function weekdayNumber(day: string): number {
-  return new Date(`${day}T00:00:00Z`).getUTCDay() || 7
 }

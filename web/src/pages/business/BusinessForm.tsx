@@ -1,10 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { useBlocker } from 'react-router'
+import { useState, type FormEvent } from 'react'
 import { hasCode } from '../../api/errors'
 import { sendApplication, updateMyBusiness, type MyBusiness } from '../../api/myBusiness'
 import type { Province } from '../../api/provinces'
 import { Button } from '../../components/Button'
-import { ConfirmDialog } from '../../components/ConfirmDialog'
 import {
   BusinessPhoneField,
   FieldPair,
@@ -13,11 +11,11 @@ import {
   TextAreaField,
   TextField,
 } from '../../components/fields'
+import { LeaveGuard } from '../../components/LeaveGuard'
 import { useStrip } from '../../components/StripProvider'
 import { Tag } from '../../components/Tag'
 import { businessRules, type PhoneType } from '../../forms/businessRules'
 import { useForm } from '../../forms/useForm'
-import { paths } from '../../routing/pages'
 
 const phoneTypes = [
   { value: 'mobile' as const, label: 'Cep telefonu' },
@@ -196,34 +194,14 @@ export function BusinessForm({ saved, provinces, onSaved, onOutdated }: Props) {
           {approved ? 'Kaydet' : saved === null ? 'Başvuruyu gönder' : 'Yeniden gönder'}
         </Button>
       </form>
-      {approved && <LeaveGuard dirty={!isSame(values, valuesOf(saved))} busy={busy} />}
+      {approved && (
+        <LeaveGuard
+          dirty={!isSame(values, valuesOf(saved))}
+          busy={busy}
+          text="İşletme bilgilerinde yaptığın değişiklik silinir."
+        />
+      )}
     </div>
-  )
-}
-
-/** Kaydedilmemiş değişiklik varken sayfadan çıkmadan önce sorar; kaydetme sürerken çıkılmaz. */
-function LeaveGuard({ dirty, busy }: { dirty: boolean; busy: boolean }) {
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      (dirty || busy) &&
-      nextLocation.pathname !== currentLocation.pathname &&
-      // Oturumu kapanan kişi Giriş'e gider
-      nextLocation.pathname !== paths.login,
-  )
-  useEffect(() => {
-    if (blocker.state === 'blocked' && busy) blocker.reset()
-  }, [blocker, busy])
-
-  if (blocker.state !== 'blocked' || busy) return null
-  return (
-    <ConfirmDialog
-      title="Kaydetmeden çıkılsın mı?"
-      text="İşletme bilgilerinde yaptığın değişiklik silinir."
-      confirmLabel="Kaydetmeden çık"
-      cancelLabel="Düzenlemeye devam et"
-      onConfirm={async () => blocker.proceed()}
-      onCancel={() => blocker.reset()}
-    />
   )
 }
 

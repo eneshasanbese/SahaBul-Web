@@ -131,6 +131,39 @@ export function SelectField({
   )
 }
 
+/** Değeri açılan pencerede seçilen alan. */
+export function ButtonField({
+  name,
+  label,
+  value,
+  onClick,
+  helper,
+  error,
+  disabled = false,
+}: Omit<FieldProps, 'onChange'> & { onClick: () => void; disabled?: boolean }) {
+  return (
+    <div className="field">
+      <label htmlFor={name}>{label}</label>
+      <div className={`field-box${error === undefined ? '' : ' field-box-error'}${disabled ? ' field-box-disabled' : ''}`}>
+        <button
+          type="button"
+          id={name}
+          className="field-button"
+          onClick={onClick}
+          disabled={disabled}
+          aria-invalid={error !== undefined}
+          aria-describedby={error || helper ? `${name}-message` : undefined}
+          data-testid={`field-${name}`}
+        >
+          {value}
+        </button>
+        <ChevronDown size={18} className="select-arrow" aria-hidden />
+      </div>
+      <FieldMessage name={name} helper={helper} error={error} />
+    </div>
+  )
+}
+
 /** Tutar yazılan alan; yazılanı `parsePrice` okur. */
 export function PriceField({ onChange, ...props }: FieldProps) {
   return (

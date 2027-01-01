@@ -12,10 +12,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import type { PitchPageData } from '../../api/pitches'
-import { countText, hourText, mapUrl, money, ratingText } from '../../format/formats'
-
-/** Takımdaki kişi sayısı → "7'ye 7" yazısındaki ek */
-const playerSuffixes: Record<number, string> = { 5: 'e', 6: 'ya', 7: 'ye', 8: 'e', 9: 'a', 10: 'a', 11: 'e' }
+import { countText, hourText, mapUrl, money, pitchTypeText, playersText, ratingText } from '../../format/formats'
 
 /** Sahanın adı, puanı, özellikleri, adresi ve fiyatları. */
 export function PitchInfo({ pitch, reviewsPath }: { pitch: PitchPageData; reviewsPath: string }) {
@@ -41,8 +38,8 @@ export function PitchInfo({ pitch, reviewsPath }: { pitch: PitchPageData; review
         )}
       </div>
       <ul className="pitch-features" data-testid="features">
-        <Feature icon={pitch.covered ? Warehouse : Sun} text={pitch.covered ? 'Kapalı saha' : 'Açık saha'} />
-        <Feature icon={Users} text={`${playersPerSide}'${playerSuffixes[playersPerSide] ?? 'e'} ${playersPerSide}`} />
+        <Feature icon={pitch.covered ? Warehouse : Sun} text={pitchTypeText(pitch.covered)} />
+        <Feature icon={Users} text={playersText(playersPerSide)} />
         {pitch.hasShower && <Feature icon={ShowerHead} text="Duş" />}
         {pitch.hasParking && <Feature icon={CircleParking} text="Otopark" />}
       </ul>

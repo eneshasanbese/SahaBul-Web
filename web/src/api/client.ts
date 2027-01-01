@@ -18,7 +18,7 @@ export function setExpiredHandler(handler: (token: string) => void) {
   onExpired = handler
 }
 
-/** Backend'e JSON istekleri gönderir. Başarısız istek yalnız `AppError` türlerinden birini fırlatır. */
+/** Backend'e JSON istekleri, `FormData` verilirse dosya gönderir. Başarısız istek yalnız `AppError` türlerinden birini fırlatır. */
 export const api = {
   get: <T>(path: string, query?: Query) => send<T>('GET', path + toQueryString(query)),
   post: <T = void>(path: string, body?: unknown) => send<T>('POST', path, body),
@@ -30,7 +30,9 @@ async function send<T>(method: string, path: string, body?: unknown): Promise<T>
   const sentToken = token
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (sentToken !== null) headers.Authorization = `Bearer ${sentToken}`
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  // Dosyanın başlığını tarayıcı yazar
+  const isFile = body instanceof FormData
+  if (body !== undefined && !isFile) headers['Content-Type'] = 'application/json'
 
   let status: number
   let text: string
@@ -38,7 +40,7 @@ async function send<T>(method: string, path: string, body?: unknown): Promise<T>
     const response = await fetch(path, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || isFile ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     status = response.status

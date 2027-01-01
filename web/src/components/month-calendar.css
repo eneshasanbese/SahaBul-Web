@@ -1,0 +1,69 @@
+.month-calendar header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+}
+
+.month-calendar h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.month-calendar button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.month-calendar header button {
+  width: 44px;
+  height: 44px;
+  color: var(--link);
+}
+
+.month-calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px 0;
+}
+
+.month-calendar-days span {
+  height: 24px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+}
+
+.month-calendar-days button {
+  height: 42px;
+  font-weight: 500;
+}
+
+.month-calendar-days button:hover {
+  background: var(--surface-secondary);
+}
+
+.month-calendar-days .month-calendar-today {
+  color: var(--link);
+  font-weight: 700;
+}
+
+.month-calendar-days button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+.month-calendar button:disabled {
+  background: none;
+  color: var(--hint);
+  cursor: default;
+}

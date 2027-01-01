@@ -25,18 +25,18 @@ Klasörler `web/src/` içindedir:
 | Klasör | İçinde |
 |---|---|
 | `pages/` | Sayfalar. Yeni sayfa `App.tsx`'teki `contents` listesine adresiyle eklenir; eklenmemiş sayfada "Bu sayfa hazırlanıyor" yazar |
-| `routing/` | Adresler, hangi sayfanın hangi role açık olduğu, menüler; sekmeye dönünce yenileme (`useOnReturn`), geri dönünce kaldığı yeri açma (`useRememberedScroll`) |
+| `routing/` | Adresler, hangi sayfanın hangi role açık olduğu, menüler; sekmeye dönünce yenileme (`useOnReturn`), geri dönünce kaldığı yeri açma (`useRememberedScroll`), geri düğmesi (`useGoBack`) |
 | `api/` | `api.get`, `api.post` gibi istekler, hata türleri, sayfa verisini yükleyen `useLoad`, ekrandaki veriyi arka planda yenileyebilen `useLiveLoad`, 20'şer yüklenen liste için `usePagedList` |
 | `session/` | Oturum: `useSession()` açık olan kişiyi, giriş ve çıkışı verir |
-| `forms/` | Alan kuralları (`fieldRules`, kart için `cardRules`, işletme için `businessRules`), formu gönderip hataları alanlara yazan `useForm`, geri sayım (`useCountdown`) |
-| `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü, şerit, sekmeler, pencere (`Dialog`), onay penceresi (`ConfirmDialog`), gerekçe penceresi (`ReasonDialog`), arama alanı (`SearchField`, `useSearchText`), menü rozetleri (`MenuBadgeProvider`), kart listesi (`PagedList`), saha kartı, fotoğraflar (`PhotoView`), yorum kartı (`ReviewCard`), rezervasyon kartı (`BookingCard`), gün kutuları (`DayPicker`), geri düğmeli başlık (`PageHeader`), etiket ve değerler (`InfoCard`), satırlar (`RowCard`), durum etiketi (`Tag`) |
-| `format/` | Tarih, saat, para ve puanın yazılışı; tutar okuma; seçilebilen gün ve saatler |
+| `forms/` | Alan kuralları (`fieldRules`, kart için `cardRules`, işletme için `businessRules`, saha için `pitchRules`), formu gönderip hataları alanlara yazan `useForm`, geri sayım (`useCountdown`) |
+| `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü, şerit, sekmeler, pencere (`Dialog`), onay penceresi (`ConfirmDialog`), gerekçe penceresi (`ReasonDialog`), arama alanı (`SearchField`, `useSearchText`), menü rozetleri (`MenuBadgeProvider`), kart listesi (`PagedList`), saha kartı, fotoğraflar (`PhotoView`), yorum kartı (`ReviewCard`), rezervasyon kartı (`BookingCard`), gün kutuları (`DayPicker`), geri düğmeli başlık (`PageHeader`), etiket ve değerler (`InfoCard`), satırlar ve açma kapama düğmesi (`RowCard`), durum etiketi (`Tag`, saha için `PitchStatusTag`), aylık takvim (`MonthCalendar`), işlemi engelleyen rezervasyonlar (`ConflictDialog`), kaydedilmemiş değişiklik sorusu (`LeaveGuard`) |
+| `format/` | Tarih, saat, para ve puanın yazılışı; tutar okuma; seçilebilen gün ve saatler; haftalık çalışma saatleri (`weekText`) |
 | `styles/` | Renkler (`theme.css`) ve temel yazı ayarları |
 
 - Renk `theme.css`'teki değişkenden alınır, sayfaya renk kodu yazılmaz. Tema şimdilik tarayıcının temasına uyar; seçimi 3.5'te Hesabım'a eklenir.
 - Giriş gerektiren sayfaya `withReturnTo(paths.login, adres)` ile gidilir; girişten sonra o adres açılır. Giriş, sayfadaki bir pencereden açılıyorsa bağlantıya `state={{ goBack: true }}` de verilir; aynı sayfa geçmişe ikinci kez eklenmez.
 - Alanların `data-testid` adları `field-<alan>`, hatalarınki `error-<alan>`, formun düğmesininki `submit` olur.
-- Sorulmadan çıkılmaması gereken sayfa `useBlocker` ile durdurulur; örneği Ödeme'dedir.
+- Kaydedilmemiş değişikliği olan formda çıkmadan önce `LeaveGuard` sorar. Başka nedenle sorulmadan çıkılmaması gereken sayfa `useBlocker` ile durdurulur; örneği Ödeme'dedir.
 - Listesi ve ayrıntısı geniş ekranda yan yana duran sayfanın örneği Rezervasyonlarım'dır; iki adres aynı sayfayı açar.
 - Veriyi değiştiren işlemden sonra pencere, `useLiveLoad`'un `afterChange`'i beklenerek kapatılır; ekranda eski veri kalmaz. Örneği Takvim'dedir.
 - Arama, filtre ve sekme gibi seçimler sayfanın adresinde tutulur; yenileyince ve geri dönünce kaybolmaz.
@@ -121,7 +121,7 @@ Süre yettikçe, bu sırayla eklenir. Önemli akışların Selenium testi sayfay
 | No | İş | Ekran | Rol | Durum |
 |---|---|---|---|---|
 | 3.1 | İşletmem: başvuru ve işletme bilgileri | 16 | Sahip | Bitti |
-| 3.2 | Sahalar ve saha düzenleme: bilgiler, fotoğraf, saatler, fiyatlar | 18, 19 | Sahip, çalışan | Bekliyor |
+| 3.2 | Sahalar ve saha düzenleme: bilgiler, fotoğraf, saatler, fiyatlar | 18, 19 | Sahip, çalışan | Bitti |
 | 3.3 | Yorumlar ve cevap; rezervasyon ayrıntısına "Değerlendir" | 9, 12 | Hepsi | Bekliyor |
 | 3.4 | İlanlar, ilan ayrıntısı, ilan açma; rezervasyon ayrıntısına ilan satırı | 13, 14, 15, 12 | Oyuncu | Bekliyor |
 | 3.5 | Hesabım ve parola sıfırlama | 5, 3 | Hepsi | Bekliyor |
@@ -131,7 +131,7 @@ Süre yettikçe, bu sırayla eklenir. Önemli akışların Selenium testi sayfay
 | 3.9 | Çalışanlar ve daveti kabul etme | 20, 4 | Sahip, davetli | Bekliyor |
 | 3.10 | Bildirimler | 6 | Oyuncu, sahip, çalışan | Bekliyor |
 
-3.2 yazılana kadar saha bilgileri mobil uygulamadan girilir; testler bu verileri kendileri hazırlar. Onaylı sahip İşletmem'i Hesabım'dan açar; 3.5 yazılana kadar sayfa yalnız `/account/business` adresiyle açılır.
+Saha düzenlemedeki "Yorumlar" satırının sayfası 3.3'te yazılır. Onaylı sahip İşletmem'i Hesabım'dan açar; 3.5 yazılana kadar sayfa yalnız `/account/business` adresiyle açılır.
 
 ## Bitti sayılma şartları
 

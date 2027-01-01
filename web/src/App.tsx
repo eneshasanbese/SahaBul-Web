@@ -8,6 +8,9 @@ import { BusinessPage } from './pages/business/BusinessPage'
 import { BusinessesPage } from './pages/businesses/BusinessesPage'
 import { CalendarPage } from './pages/calendar/CalendarPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
+import { EditPitchPage } from './pages/myPitches/EditPitchPage'
+import { MyPitchesPage } from './pages/myPitches/MyPitchesPage'
+import { NewPitchPage } from './pages/myPitches/NewPitchPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PaymentPage } from './pages/payment/PaymentPage'
 import { PitchPage } from './pages/pitch/PitchPage'
@@ -31,6 +34,9 @@ const contents: Record<string, ReactNode> = {
   // İki adres tek sayfadır: onaydan önce menüden, onaydan sonra Hesabım'dan açılır
   [paths.business]: <BusinessPage />,
   [paths.accountBusiness]: <BusinessPage />,
+  [paths.myPitches]: <MyPitchesPage />,
+  [paths.newPitch]: <NewPitchPage />,
+  [paths.editPitch]: <EditPitchPage />,
   [paths.businesses]: <BusinessesPage />,
   [paths.businessCalendar]: <CalendarPage />,
 }

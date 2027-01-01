@@ -220,54 +220,6 @@ button.calendar-slot:hover {
   margin-top: 12px;
 }
 
-.conflicts {
-  display: grid;
-  gap: 12px;
-  margin: 12px 0 16px;
-}
-
-.conflict {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  color: var(--text);
-}
-
-a.conflict:hover {
-  background: var(--surface-secondary);
-}
-
-.conflict-icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--info-box);
-  color: var(--link);
-}
-
-.conflict-texts {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.conflict-texts span {
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-.conflict > svg {
-  flex-shrink: 0;
-  color: var(--text-muted);
-}
-
 /* Üst menü 57, alt menü 62, boşluklar 34 */
 @media (max-width: 899px) {
   .calendar-page {

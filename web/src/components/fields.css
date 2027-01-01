@@ -68,6 +68,20 @@
   cursor: pointer;
 }
 
+.field-button {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 38px 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  outline: none;
+  text-align: left;
+  cursor: pointer;
+}
+
 /* Açılan listenin zemini tarayıcınındır; karanlık temada yazısı okunsun */
 .field-box option {
   background: var(--surface);
@@ -128,6 +142,7 @@
 
 .field-box-disabled input,
 .field-box-disabled select,
+.field-box-disabled .field-button,
 .field-box-disabled .select-arrow {
   color: var(--hint);
   opacity: 1;

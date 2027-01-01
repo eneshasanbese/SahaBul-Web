@@ -1,14 +1,14 @@
 import { LandPlot } from 'lucide-react'
 import { generatePath } from 'react-router'
-import { loadBusiness, type BusinessDetail, type PitchStatus } from '../../api/businesses'
+import { loadBusiness, type BusinessDetail } from '../../api/businesses'
 import { shortErrorText } from '../../api/errors'
 import { useLoad } from '../../api/useLoad'
 import { Button, ButtonLink } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { InfoCard } from '../../components/InfoCard'
+import { PitchStatusTag } from '../../components/PitchStatusTag'
 import { RowCard, TagRow } from '../../components/RowCard'
 import { Spinner } from '../../components/Spinner'
-import { Tag } from '../../components/Tag'
 import { dateAt, phoneText } from '../../format/formats'
 import { turkeyDay, turkeyToday } from '../../format/hourOptions'
 import { paths } from '../../routing/pages'
@@ -153,16 +153,9 @@ function Pitches({ pitches }: Pick<BusinessDetail, 'pitches'>) {
       <h3 className="section-title">Sahalar ({pitches.length})</h3>
       <RowCard>
         {pitches.map(({ id, name, status }) => (
-          <TagRow key={id} icon={LandPlot} label={name} tag={pitchTags[status]} testId={`pitch-${id}`} />
+          <TagRow key={id} icon={LandPlot} label={name} tag={<PitchStatusTag status={status} />} testId={`pitch-${id}`} />
         ))}
       </RowCard>
     </>
   )
-}
-
-const pitchTags: Record<PitchStatus, ReturnType<typeof Tag>> = {
-  UNPUBLISHED: <Tag tone="neutral">Yayında değil</Tag>,
-  HOURS_MISSING: <Tag tone="negative">Çalışma saati eksik</Tag>,
-  PRICES_MISSING: <Tag tone="negative">Fiyat eksik</Tag>,
-  PUBLISHED: <Tag tone="positive">Yayında</Tag>,
 }

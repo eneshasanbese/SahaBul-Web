@@ -101,6 +101,11 @@
   font-weight: 600;
 }
 
+.pitch-card-status {
+  display: flex;
+  margin-top: auto;
+}
+
 .pitch-card-heart {
   position: absolute;
   top: 6px;

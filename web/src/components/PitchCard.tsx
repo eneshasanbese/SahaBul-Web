@@ -1,8 +1,10 @@
 import { Heart, Image, Star } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import type { MyPitchCard } from '../api/myPitches'
 import { thumbnailUrl, type PitchCardData } from '../api/pitches'
-import { countText, ratingText } from '../format/formats'
+import { countText, pitchTypeText, playersText, ratingText } from '../format/formats'
+import { PitchStatusTag } from './PitchStatusTag'
 import './pitch-card.css'
 
 interface Props {
@@ -49,6 +51,29 @@ export function PitchCard({ pitch, price, to, onRemoveFavorite }: Props) {
           <Heart size={20} fill="currentColor" aria-hidden />
         </button>
       )}
+    </article>
+  )
+}
+
+/** İşletmenin kendi sahasının kartı. */
+export function BusinessPitchCard({ pitch, to }: { pitch: MyPitchCard; to: string }) {
+  return (
+    <article className="pitch-card" data-testid={`pitch-${pitch.id}`}>
+      <PitchPhoto photoId={pitch.coverPhotoId} />
+      <div className="pitch-card-text">
+        <h2>
+          <Link to={to} className="pitch-card-link">
+            {pitch.name}
+          </Link>
+        </h2>
+        <p className="pitch-card-muted">
+          {pitchTypeText(pitch.covered)} · {playersText(pitch.playersPerSide)}
+        </p>
+        <RatingLine average={pitch.averageRating} count={pitch.reviewCount} />
+        <div className="pitch-card-status">
+          <PitchStatusTag status={pitch.status} />
+        </div>
+      </div>
     </article>
   )
 }

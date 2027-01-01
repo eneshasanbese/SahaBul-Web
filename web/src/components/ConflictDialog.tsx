@@ -1,25 +1,24 @@
 import { Calendar, ChevronRight, Phone, Timer } from 'lucide-react'
 import { Link } from 'react-router'
-import type { BookingConflict } from '../../api/calendar'
-import { Button } from '../../components/Button'
-import { Dialog } from '../../components/Dialog'
-import { money, shortDateTime, timeAt } from '../../format/formats'
-import { paths } from '../../routing/pages'
+import type { BookingConflict } from '../api/calendar'
+import { money, shortDateTime, timeAt } from '../format/formats'
+import { paths } from '../routing/pages'
+import { Button } from './Button'
+import { Dialog } from './Dialog'
+import './conflict-dialog.css'
 
 interface Props {
+  title: string
+  text: string
   conflicts: BookingConflict[]
   onClose: () => void
 }
 
-/** Saatlerin kapanmasını engelleyen rezervasyonlar (FR-21). */
-export function ConflictDialog({ conflicts, onClose }: Props) {
+/** Sahadaki bir işlemi engelleyen rezervasyonlar ve ödemesi beklenen saatler (FR-21). */
+export function ConflictDialog({ title, text, conflicts, onClose }: Props) {
   return (
-    <Dialog title="Saatler kapatılamadı" onClose={onClose} testId="conflict-dialog">
-      <p>
-        {conflicts.length === 1
-          ? 'Önce bu rezervasyonu iptal etmelisin:'
-          : 'Önce bu rezervasyonları iptal etmelisin:'}
-      </p>
+    <Dialog title={title} onClose={onClose} testId="conflict-dialog">
+      <p>{text}</p>
       <div className="conflicts">
         {conflicts.map((conflict) => (
           <ConflictRow key={conflict.bookingId} conflict={conflict} />

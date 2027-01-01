@@ -16,6 +16,7 @@ import {
 import { hasCode } from '../../api/errors'
 import { useLiveLoad } from '../../api/useLiveLoad'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { ConflictDialog } from '../../components/ConflictDialog'
 import { DayPicker } from '../../components/DayPicker'
 import { ErrorView } from '../../components/ErrorView'
 import { Skeleton } from '../../components/Skeleton'
@@ -25,7 +26,6 @@ import { dayDate, slotTime } from '../../format/formats'
 import { daysFrom, turkeyToday } from '../../format/hourOptions'
 import { useOnReturn } from '../../routing/useOnReturn'
 import { CloseSlotsDialog } from './CloseSlotsDialog'
-import { ConflictDialog } from './ConflictDialog'
 import { countsText } from './dayRules'
 import { FreeSlotDialog } from './FreeSlotDialog'
 import { PhoneBookingDialog } from './PhoneBookingDialog'
@@ -196,7 +196,18 @@ export function PitchCalendar({ data, readOnly, place, onSuspended }: Props) {
           />
         )
       case 'conflicts':
-        return <ConflictDialog conflicts={dialog.conflicts} onClose={closeDialog} />
+        return (
+          <ConflictDialog
+            title="Saatler kapatılamadı"
+            text={
+              dialog.conflicts.length === 1
+                ? 'Önce bu rezervasyonu iptal etmelisin:'
+                : 'Önce bu rezervasyonları iptal etmelisin:'
+            }
+            conflicts={dialog.conflicts}
+            onClose={closeDialog}
+          />
+        )
     }
   }
 

@@ -65,6 +65,11 @@ export function monthText(day: string): string {
   return partsOf(day).month.slice(0, 3)
 }
 
+/** "2027-01" → "Ocak 2027" */
+export function monthTitle(month: string): string {
+  return `${partsOf(`${month}-01`).month} ${month.slice(0, 4)}`
+}
+
 /** "09:00" */
 export function hourText(hour: number): string {
   return `${twoDigits(hour)}:00`
@@ -92,6 +97,11 @@ export function timeAt(instant: string): string {
   return `${twoDigits(hour)}:${twoDigits(minute)}'${atSuffix(minute === 0 ? hour : minute)}`
 }
 
+/** "11:00'de" */
+export function hourAt(hour: number): string {
+  return `${hourText(hour)}'${atSuffix(hour)}`
+}
+
 /** "+905001112233" → "+90 500 111 22 33" */
 export function phoneText(phone: string): string {
   return phone.replace(/^\+90(\d{3})(\d{3})(\d{2})(\d{2})$/, '+90 $1 $2 $3 $4')
@@ -105,6 +115,18 @@ export function money(amount: number): string {
 /** "1.000–1.500 TL"; ikisi aynıysa "1.000 TL" */
 export function moneyRange(lowest: number, highest: number): string {
   return lowest === highest ? money(lowest) : `${amountText(lowest)}–${money(highest)}`
+}
+
+/** Takımdaki kişi sayısının eki. */
+const PLAYERS_TO: Record<number, string> = { 5: 'e', 6: 'ya', 7: 'ye', 8: 'e', 9: 'a', 10: 'a', 11: 'e' }
+
+/** "7'ye 7" */
+export function playersText(playersPerSide: number): string {
+  return `${playersPerSide}'${PLAYERS_TO[playersPerSide] ?? 'e'} ${playersPerSide}`
+}
+
+export function pitchTypeText(covered: boolean): string {
+  return covered ? 'Kapalı saha' : 'Açık saha'
 }
 
 /** "4,6", "4,0" */
