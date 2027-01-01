@@ -32,7 +32,7 @@ class ReportTest {
 		outcome.added.add(new AddedTest(SampleProject.gap("FarDayTest"), "Uzak günü dener.", fix));
 		outcome.removed.add(new RemovedTest(SampleProject.gap("OtherTest"), "Derlenmedi"));
 
-		String report = Report.write(outcome, budget, 120, TIME);
+		String report = Report.write(outcome, budget, new Usage(List.of("gemini-a"), 120, 90), TIME);
 
 		assertThat(report).contains("Geçti, yayın yapılabilir", "unit/agent/booking/FarDayTest.java", "Ad düzeltildi",
 				"önce: `assertThat(a).isEqualTo(1);`", "sonra: `assertThat(a).isEqualTo(2);`", "OtherTest",

@@ -19,7 +19,8 @@ class SampleProject {
 		write(ProjectFiles.TESTS + "/unit/booking/BookingTest.java",
 				"class BookingTest {\n\t@DisplayName(\"Geçmiş saat seçilemez\")\n\tvoid rejectsPast() { }\n}\n");
 		write(ProjectFiles.TESTS + "/support/TestUsers.java", "class TestUsers { }\n");
-		write("AGENTS.md", "## Test yazımı\n\n### Yazım\n\n- Test kısadır.\n\n### Mevcut testler\n\n- Sorulur.\n");
+		write("AGENTS.md", "## Test yazımı\n\n### Yazım\n\n- Test kısadır.\n\n### Mevcut testler\n\n- Sorulur.\n\n"
+						+ "### E2E testleri\n\n- Chrome açılır.\n\n### Son\n");
 		write("backend/.env", "GIZLI_DEGER=cok-gizli\n");
 		write("../docs/01-project-overview.md", "## 4. Temel kurallar\n\n1. Kural bir.\n\n## 5. Kapsam\n\nKapsam.\n");
 		write("../docs/02-functional-requirements.md", "- **FR-26** " + QUOTE + "\n");

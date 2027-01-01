@@ -49,6 +49,9 @@ class AgentTest {
 
 	private final List<String> prompts = new ArrayList<>();
 
+	/** Web arayüzü sorulduğunda verilen cevap; backend'in cevabı {@code answers} sırasındadır. */
+	private GapList webGaps = gaps();
+
 	@BeforeEach
 	void createProject() throws IOException {
 		project = new SampleProject(folder);
@@ -184,6 +187,33 @@ class AgentTest {
 	}
 
 	@Test
+	@DisplayName("Backend ve web eksiklerinden sırayla birer tane alınır, toplam 5'i geçmez")
+	void sharesLimitBetweenBackendAndWeb() throws IOException {
+		project.write(ProjectFiles.TESTS + "/e2e/LoginPageTest.java", "class LoginPageTest { }\n");
+		answers.add(gaps("ATest", "BTest", "CTest", "DTest", "ETest"));
+		webGaps = new GapList(List.of(webGap("XTest"), webGap("YTest")));
+		for (String name : List.of("ATest", "XTest", "BTest", "YTest", "CTest")) {
+			answers.add(name.startsWith("X") || name.startsWith("Y") ? writtenForWeb(name) : written(name));
+			results.add(PASSED);
+		}
+
+		assertThat(runAgent().added).extracting(test -> test.gap().className())
+			.containsExactly("ATest", "XTest", "BTest", "YTest", "CTest");
+	}
+
+	@Test
+	@DisplayName("Web sorusunda backend testi önerilirse yok sayılır")
+	void ignoresOtherPartsGaps() {
+		answers.add(gaps());
+		webGaps = gaps("FarDayTest");
+
+		Outcome outcome = runAgent();
+
+		assertThat(outcome.added).isEmpty();
+		assertThat(outcome.removed).isEmpty();
+	}
+
+	@Test
 	@DisplayName("Var olan bir testin adıyla yeni test yazılmaz")
 	void rejectsExistingName() {
 		answers.add(gaps("BookingTest"));
@@ -226,7 +256,10 @@ class AgentTest {
 
 		runAgent();
 
-		assertThat(prompts.getFirst()).contains(SampleProject.QUOTE, "class Booking", "ReddedilenTest");
+		assertThat(prompts.get(0)).contains(SampleProject.QUOTE, "class Booking", "ReddedilenTest")
+			.doesNotContain("const App");
+		assertThat(prompts.get(1)).contains(SampleProject.QUOTE, "const App", "ReddedilenTest")
+			.doesNotContain("class Booking {");
 		assertThat(prompts).noneMatch(prompt -> prompt.contains("cok-gizli"));
 	}
 
@@ -238,11 +271,22 @@ class AgentTest {
 
 	private static String reportOf(Outcome outcome) {
 		Budget budget = new Budget(Limits.DEFAULT, Clock.systemUTC());
-		return Report.write(outcome, budget, 0, LocalDateTime.of(2027, 1, 1, 14, 30));
+		return Report.write(outcome, budget, new Usage(List.of(), 0, 0), LocalDateTime.of(2027, 1, 1, 14, 30));
 	}
 
 	private static GapList gaps(String... classNames) {
 		return new GapList(Arrays.stream(classNames).map(SampleProject::gap).toList());
+	}
+
+	private static Gap webGap(String className) {
+		Gap gap = SampleProject.gap(className);
+		return new Gap(gap.title(), gap.requirement(), gap.requirementQuote(), gap.expected(), "e2e", gap.topic(),
+				className, gap.reason(), gap.sourceFiles(), gap.exampleTest());
+	}
+
+	private static WrittenTest writtenForWeb(String className) {
+		return new WrittenTest(SampleProject.code(className).replace("unit.agent", "e2e.agent")
+			.replace("class " + className, "class " + className + " extends BrowserTestBase"), "Sayfayı dener.");
 	}
 
 	private static WrittenTest written(String className) {
@@ -271,6 +315,9 @@ class AgentTest {
 		@Override
 		public <T> T ask(String prompt, String schema, Class<T> answerType) {
 			prompts.add(prompt);
+			if (prompt.contains("yalnız **web arayüzü** incelenir")) {
+				return answerType.cast(webGaps);
+			}
 			Object answer = answers.remove();
 			if (answer instanceof RuntimeException exception) {
 				throw exception;

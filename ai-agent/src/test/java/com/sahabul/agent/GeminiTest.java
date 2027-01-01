@@ -26,7 +26,9 @@ class GeminiTest {
 			{"candidates": [{"content": {"parts": [
 				{"text": "düşünüyorum", "thought": true},
 				{"text": "{\\"code\\": \\"class A\\", "}, {"text": "\\"explanation\\": \\"ı\\"}"}]}}],
-			 "usageMetadata": {"totalTokenCount": 120}}""";
+			 "usageMetadata": {"promptTokenCount": 100, "totalTokenCount": 120}}""";
+
+	private static final String DAILY_LIMIT = "429 {\"error\": {\"message\": \"Quota\", \"details\": [{\"quotaId\": \"RequestsPerDay\"}]}}";
 
 	private final Deque<String> answers = new ArrayDeque<>();
 
@@ -68,7 +70,7 @@ class GeminiTest {
 		WrittenTest written = gemini.ask("soru", "2-write-test", WrittenTest.class);
 
 		assertThat(written).isEqualTo(new WrittenTest("class A", "ı"));
-		assertThat(gemini.usedTokens()).isEqualTo(120);
+		assertThat(gemini.usage()).isEqualTo(new Usage(List.of(Gemini.MODEL), 120, 100));
 	}
 
 	@Test
@@ -106,13 +108,45 @@ class GeminiTest {
 	}
 
 	@Test
-	@DisplayName("Günlük sınır dolduysa beklenmez, nedeni yazılır")
+	@DisplayName("Ana modelin günlük sınırı dolduysa beklenmez, yedek modele geçilir ve rapora yazılır")
+	void usesBackupModel() {
+		answers.add(DAILY_LIMIT);
+		answers.add("200 " + GOOD_ANSWER);
+
+		assertThat(gemini.ask("soru", "2-write-test", WrittenTest.class).code()).isEqualTo("class A");
+
+		assertThat(requests.get(1)).startsWith("/models/gemini-3.1-flash-lite:generateContent");
+		assertThat(gemini.usage().models()).containsExactly(Gemini.BACKUP_MODEL);
+		assertThat(gemini.usage().notes()).singleElement().asString().contains("yedek modele geçildi");
+	}
+
+	@Test
+	@DisplayName("Yedek modele geçildikten sonraki sorular da ona gönderilir")
+	void staysOnBackupModel() {
+		answers.addAll(List.of("404 {}", "200 " + GOOD_ANSWER, "200 " + GOOD_ANSWER));
+
+		gemini.ask("soru", "2-write-test", WrittenTest.class);
+		gemini.ask("soru", "2-write-test", WrittenTest.class);
+
+		assertThat(requests.get(2)).startsWith("/models/gemini-3.1-flash-lite:");
+	}
+
+	@Test
+	@DisplayName("En büyük istek dakikalık sınıra yaklaşınca rapora uyarı yazılır")
+	void warnsAboutLargeRequest() {
+		assertThat(new Usage(List.of(Gemini.MODEL), 300_000, 200_000).notes()).isEmpty();
+		assertThat(new Usage(List.of(Gemini.MODEL), 300_000, 200_001).notes()).singleElement().asString()
+			.contains("200001 token");
+	}
+
+	@Test
+	@DisplayName("İki modelin de günlük sınırı dolduysa beklenmez, nedeni yazılır")
 	void stopsOnDailyLimit() {
-		answers.add("429 {\"error\": {\"message\": \"Quota\", \"details\": [{\"quotaId\": \"RequestsPerDay\"}]}}");
+		answers.addAll(List.of(DAILY_LIMIT, DAILY_LIMIT));
 
 		assertThatThrownBy(() -> gemini.ask("soru", "2-write-test", WrittenTest.class))
 			.hasMessageContaining("günlük sınır doldu");
-		assertThat(requests).hasSize(1);
+		assertThat(requests).hasSize(2);
 	}
 
 	@Test

@@ -11,6 +11,7 @@ import com.sahabul.agent.Outcome.Fix;
 import com.sahabul.agent.Outcome.RemovedTest;
 import com.sahabul.agent.TestRunner.Result;
 import com.sahabul.agent.TestRunner.Status;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -83,16 +84,42 @@ class Agent {
 		}
 	}
 
+	/**
+	 * Bütün kod tek istekte Gemini'nin dakikalık sınırını aşabilir; bu yüzden backend ve web ayrı sorulur.
+	 * İki listeden sırayla birer eksik alınır, böylece biri sınırı tek başına doldurmaz.
+	 */
 	private List<Gap> findGaps() {
-		log("Eksik testler aranıyor");
+		log("Backend'in eksik testleri aranıyor");
+		List<Gap> backend = askGaps("backend", project.backendCode(), List.of("unit", "integration"),
+				outcome.before.list());
+		log("Web arayüzünün eksik testleri aranıyor");
+		List<Gap> web = askGaps("web arayüzü", project.webCode(), List.of("e2e"), "Web kodu ölçülmez.");
+
+		List<Gap> gaps = new ArrayList<>();
+		for (int i = 0; i < Math.max(backend.size(), web.size()); i++) {
+			if (i < backend.size()) {
+				gaps.add(backend.get(i));
+			}
+			if (i < web.size()) {
+				gaps.add(web.get(i));
+			}
+		}
+		return gaps.stream().limit(budget.limits().tests()).toList();
+	}
+
+	private List<Gap> askGaps(String part, String code, List<String> types, String uncoveredLines) {
 		String prompt = prompts.fill("1-find-gaps", Map.of(
+				"part", part,
+				"testTypes", String.join(", ", types),
 				"maxTests", String.valueOf(budget.limits().tests()),
 				"requirements", project.requirements(),
-				"sourceCode", project.sourceCode(),
+				"sourceCode", code,
 				"existingTests", project.existingTests(),
-				"uncoveredLines", outcome.before.list(),
+				"uncoveredLines", uncoveredLines,
 				"rejectedTests", rejectedTests.isBlank() ? "Yok." : rejectedTests));
-		return model.ask(prompt, "1-find-gaps", GapList.class).gaps().stream().limit(budget.limits().tests()).toList();
+		return model.ask(prompt, "1-find-gaps", GapList.class).gaps().stream()
+			.filter(gap -> types.contains(gap.type()))
+			.toList();
 	}
 
 	private void tryGap(Gap gap) {

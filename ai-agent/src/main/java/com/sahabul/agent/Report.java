@@ -28,10 +28,10 @@ class Report {
 		return "rapor-" + FILE_TIME.format(time) + ".md";
 	}
 
-	static String write(Outcome outcome, Budget budget, int usedTokens, LocalDateTime time) {
+	static String write(Outcome outcome, Budget budget, Usage usage, LocalDateTime time) {
 		Report report = new Report(outcome);
 		report.line("# AI Agent raporu: " + TITLE_TIME.format(time)).line("");
-		report.result(budget, usedTokens);
+		report.result(budget, usage);
 		report.addedTests();
 		report.removedTests();
 		report.bugs();
@@ -48,7 +48,7 @@ class Report {
 		return report.text.toString();
 	}
 
-	private void result(Budget budget, int usedTokens) {
+	private void result(Budget budget, Usage usage) {
 		line("**Sonuç:** " + (outcome.passed() ? "Geçti, yayın yapılabilir" : "Düştü, yayın yapılmaz")).line("");
 		outcome.stopReasons.forEach(reason -> line("- " + reason.strip()));
 		outcome.notes.forEach(note -> line("- " + note));
@@ -64,7 +64,10 @@ class Report {
 		line("| Bulunan uygulama hatası | " + outcome.bugs.size() + " |");
 		line("| JaCoCo: çalışan satır | " + outcome.before.percent() + " → " + outcome.after.percent() + " |");
 		line("| Gemini'ye istek | " + budget.requests() + " (sınır " + budget.limits().requests() + ") |");
-		line("| Kullanılan token | " + usedTokens + " |");
+		line("| Kullanılan model | " + (usage.models().isEmpty() ? "Yok" : String.join(", ", usage.models())) + " |");
+		line("| Kullanılan token | " + usage.tokens() + " |");
+		line("| En büyük istek | " + usage.largestRequest() + " token (dakikalık sınır " + Usage.TOKENS_PER_MINUTE
+				+ ") |");
 		line("| Süre | " + budget.elapsed().toMinutes() + " dk " + budget.elapsed().toSecondsPart() + " sn (sınır "
 				+ budget.limits().time().toMinutes() + " dk) |").line("");
 	}

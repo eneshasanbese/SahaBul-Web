@@ -61,12 +61,20 @@ class ProjectFiles {
 			.collect(Collectors.joining());
 	}
 
-	/**
-	 * Backend'in ve web arayüzünün bütün kodu. Gemini'nin dakikalık ücretsiz sınırına sığması için import satırları ve
-	 * girintiler çıkarılır.
-	 */
-	String sourceCode() {
+	/** Backend'in bütün kodu. */
+	String backendCode() {
+		return code(BACKEND);
+	}
+
+	/** Web arayüzünün bütün kodu. */
+	String webCode() {
+		return code(WEB);
+	}
+
+	/** Gemini'nin dakikalık ücretsiz sınırına sığması için import satırları ve girintiler çıkarılır. */
+	private String code(String folder) {
 		return sourceFiles().entrySet().stream()
+			.filter(file -> file.getKey().startsWith(folder + "/"))
 			.map(file -> show(file.getKey(), withoutSpaces(file.getValue())))
 			.collect(Collectors.joining("\n"));
 	}

@@ -35,6 +35,7 @@ public class AgentMain {
 		Outcome outcome = new Agent(new ProjectFiles(root, docs), files, prompts, gemini, new MavenTestRunner(root),
 				budget, rejectedTests).run();
 		addComments(outcome, prompts, gemini);
+		outcome.notes.addAll(gemini.usage().notes());
 		List<String> changes = guard.unexpectedChanges(files.written());
 		if (!changes.isEmpty()) {
 			outcome.stopReasons.add("İzinli klasörlerin dışında değişen dosya var: " + String.join(", ", changes));
@@ -42,7 +43,7 @@ public class AgentMain {
 
 		LocalDateTime time = LocalDateTime.now(ZoneId.of("Europe/Istanbul"));
 		String report = files.saveReport(Report.fileName(time),
-				Report.write(outcome, budget, gemini.usedTokens(), time));
+				Report.write(outcome, budget, gemini.usage(), time));
 		System.out.println("Rapor: " + report);
 		if (!outcome.passed()) {
 			throw new IllegalStateException("AI Agent aşaması düştü: " + String.join("; ", outcome.stopReasons));

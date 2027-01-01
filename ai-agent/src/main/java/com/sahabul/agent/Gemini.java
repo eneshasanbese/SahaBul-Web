@@ -9,20 +9,29 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Google Gemini API'sine istek gönderir. Geçici hatada bekleyip yeniden dener. */
+/**
+ * Google Gemini API'sine istek gönderir. Geçici hatada bekleyip yeniden dener; ana model yine cevap vermezse
+ * yedek modele geçer. Ücretsiz kullanım sınırları her model için ayrıdır.
+ */
 class Gemini implements Model {
 
 	static final String ADDRESS = "https://generativelanguage.googleapis.com/v1beta";
 
 	static final String MODEL = "gemini-3.5-flash-lite";
 
+	static final String BACKUP_MODEL = "gemini-3.1-flash-lite";
+
 	private static final int MAX_TRIES = 4;
+
+	private static final int MODEL_NOT_FOUND = 404;
 
 	private static final Duration LONGEST_ANSWER = Duration.ofMinutes(3);
 
@@ -39,7 +48,13 @@ class Gemini implements Model {
 	/** İlk yeniden denemeden önceki bekleme; her denemede iki katına çıkar. */
 	private final Duration firstWait;
 
+	private String model = MODEL;
+
+	private final Set<String> usedModels = new LinkedHashSet<>();
+
 	private int usedTokens;
+
+	private int largestRequest;
 
 	Gemini(String address, String apiKey, Budget budget, Duration firstWait) {
 		this.address = address;
@@ -61,11 +76,17 @@ class Gemini implements Model {
 			try {
 				HttpResponse<String> response = send(body);
 				if (response.statusCode() == 200) {
-					return json.readValue(answerText(json.readTree(response.body())), answerType);
+					T answer = json.readValue(answerText(json.readTree(response.body())), answerType);
+					usedModels.add(model);
+					return answer;
 				}
 				problem = errorText(response);
-				if (!canRetry(response.statusCode()) || problem.contains("PerDay")) {
+				if (response.statusCode() == MODEL_NOT_FOUND || problem.contains("PerDay")) {
 					break;
+				}
+				if (!canRetry(response.statusCode())) {
+					// Anahtar veya istek yanlışsa yedek model de cevap vermez
+					throw new ModelException("Gemini cevap vermedi: " + problem);
 				}
 				wait = longer(wait, askedWait(response.body()));
 			} catch (JacksonException exception) {
@@ -77,11 +98,16 @@ class Gemini implements Model {
 				pause(wait);
 			}
 		}
-		throw new ModelException("Gemini cevap vermedi: " + problem);
+		if (model.equals(BACKUP_MODEL)) {
+			throw new ModelException("Gemini cevap vermedi: " + problem);
+		}
+		System.out.println("  Yedek modele geçiliyor: " + problem);
+		model = BACKUP_MODEL;
+		return ask(prompt, schema, answerType);
 	}
 
-	int usedTokens() {
-		return usedTokens;
+	Usage usage() {
+		return new Usage(List.copyOf(usedModels), usedTokens, largestRequest);
 	}
 
 	private String requestBody(String prompt, String schema) {
@@ -102,7 +128,7 @@ class Gemini implements Model {
 	}
 
 	private HttpResponse<String> send(String body) throws IOException {
-		HttpRequest request = HttpRequest.newBuilder(URI.create(address + "/models/" + MODEL + ":generateContent"))
+		HttpRequest request = HttpRequest.newBuilder(URI.create(address + "/models/" + model + ":generateContent"))
 			.header("Content-Type", "application/json")
 			// Anahtar adrese değil başlığa yazılır; adresler loglara düşebilir
 			.header("x-goog-api-key", apiKey)
@@ -118,7 +144,9 @@ class Gemini implements Model {
 	}
 
 	private String answerText(JsonNode response) {
-		usedTokens += response.path("usageMetadata").path("totalTokenCount").asInt(0);
+		JsonNode usage = response.path("usageMetadata");
+		usedTokens += usage.path("totalTokenCount").asInt(0);
+		largestRequest = Math.max(largestRequest, usage.path("promptTokenCount").asInt(0));
 		StringBuilder text = new StringBuilder();
 		for (JsonNode part : response.path("candidates").path(0).path("content").path("parts")) {
 			// Modelin düşünme notları cevabın parçası değildir

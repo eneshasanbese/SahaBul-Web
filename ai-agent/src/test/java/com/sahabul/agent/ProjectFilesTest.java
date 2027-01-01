@@ -26,9 +26,10 @@ class ProjectFilesTest {
 	}
 
 	@Test
-	@DisplayName("Backend ve web kodu okunur, gizli değerler okunmaz")
+	@DisplayName("Backend ve web kodu ayrı ayrı okunur, gizli değerler okunmaz")
 	void readsSourceWithoutSecrets() {
-		assertThat(files.sourceCode()).contains("class Booking", "const App").doesNotContain("cok-gizli", "import x");
+		assertThat(files.backendCode()).contains("class Booking").doesNotContain("const App", "cok-gizli", "import x");
+		assertThat(files.webCode()).contains("const App").doesNotContain("class Booking", "cok-gizli", "import x");
 	}
 
 	@Test
@@ -36,7 +37,7 @@ class ProjectFilesTest {
 	void removesIndentation() throws IOException {
 		project.write("web/src/App.tsx", "a {\n\n\t\tb\n}\n");
 
-		assertThat(files.sourceCode()).contains("a {\nb\n}");
+		assertThat(files.webCode()).contains("a {\nb\n}");
 	}
 
 	@Test
