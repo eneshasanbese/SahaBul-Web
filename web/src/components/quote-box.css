@@ -1,0 +1,22 @@
+.quote-box {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* En çok 2 satır görünür */
+.quote-box > span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.quote-box strong {
+  color: var(--text);
+  font-weight: 600;
+}

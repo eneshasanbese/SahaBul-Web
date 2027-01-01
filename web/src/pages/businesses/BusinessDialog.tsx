@@ -30,7 +30,7 @@ export function BusinessDialog({ id, name, onDecide, onClose }: Props) {
       {load.status === 'ready' ? (
         <Content business={load.data} onDecide={(decision) => onDecide(decision, load.data.name)} />
       ) : (
-        <div className="business-dialog-wait">
+        <div className="dialog-wait">
           {load.status === 'loading' ? (
             <Spinner size={22} />
           ) : (
@@ -60,16 +60,18 @@ function Content({ business, onDecide }: ContentProps) {
       return (
         <>
           <Note text={`${dateAt(turkeyDay(submittedAt), turkeyToday())} başvurdu`} />
-          <div className="business-parts">
+          <div className="dialog-parts">
             <Application business={business} />
           </div>
-          <div className="business-actions">
-            <Button variant="secondary" onClick={() => onDecide('reject')} data-testid="reject">
-              Reddet
-            </Button>
-            <Button variant="secondary" onClick={() => onDecide('approve')} data-testid="approve">
-              Onayla
-            </Button>
+          <div className="dialog-actions">
+            <div>
+              <Button variant="secondary" onClick={() => onDecide('reject')} data-testid="reject">
+                Reddet
+              </Button>
+              <Button variant="secondary" onClick={() => onDecide('approve')} data-testid="approve">
+                Onayla
+              </Button>
+            </div>
           </div>
         </>
       )
@@ -77,18 +79,20 @@ function Content({ business, onDecide }: ContentProps) {
       return (
         <>
           <Note text={`${day} onaylandı`} />
-          <div className="business-parts">
+          <div className="dialog-parts">
             <Pitches pitches={business.pitches} />
             <h3 className="section-title">Başvuru bilgileri</h3>
             <Application business={business} />
           </div>
-          <div className="business-actions">
-            <ButtonLink
-              to={generatePath(paths.businessCalendar, { businessId: String(business.id) })}
-              data-testid="open-calendar"
-            >
-              Takvimi aç
-            </ButtonLink>
+          <div className="dialog-actions">
+            <div>
+              <ButtonLink
+                to={generatePath(paths.businessCalendar, { businessId: String(business.id) })}
+                data-testid="open-calendar"
+              >
+                Takvimi aç
+              </ButtonLink>
+            </div>
           </div>
         </>
       )
@@ -96,7 +100,7 @@ function Content({ business, onDecide }: ContentProps) {
       return (
         <>
           <Note text={`${day} reddedildi`} />
-          <div className="business-parts">
+          <div className="dialog-parts">
             <InfoCard
               items={[
                 {

@@ -122,11 +122,12 @@ export function usePagedList<T extends { id: number }, A = Page<T>>(
     update({ status: 'ready', data: { ...data, items, more: 'idle' } })
   }
 
-  /** Kaydı listeden çıkarır, sonra listeyi arkada yeniler. */
-  const remove = (id: number) => {
+  /** Kayıtları listeden çıkarır, sonra listeyi arkada yeniler. */
+  const remove = (...ids: number[]) => {
     const data = dataNow()
-    if (data === null || !data.items.some((item) => item.id === id)) return
-    const items = data.items.filter((item) => item.id !== id)
+    if (data === null) return
+    const items = data.items.filter((item) => !ids.includes(item.id))
+    if (items.length === data.items.length) return
     // Süren istek eski listeyi geri getirmesin
     lastRequest.current++
     refreshing.current = false
@@ -134,9 +135,9 @@ export function usePagedList<T extends { id: number }, A = Page<T>>(
       void reload()
       return
     }
-    // Backend'deki sayfalar, çıkan kayıt kadar başa kaydı
+    // Backend'deki sayfalar, çıkan kayıtlar kadar başa kaydı
     const nextPage = Math.floor(items.length / PAGE_SIZE)
-    update({ status: 'ready', data: { ...data, items, totalItems: data.totalItems - 1, nextPage, more: 'idle' } })
+    update({ status: 'ready', data: { ...data, items, totalItems: data.totalItems - (data.items.length - items.length), nextPage, more: 'idle' } })
     void refresh()
   }
 

@@ -2,7 +2,19 @@
   padding: 12px 14px;
 }
 
+/* Bayrağın basılan yeri satırı yükseltmez */
+.review-head {
+  display: flex;
+  align-items: flex-start;
+}
+
+.review-head > .complaint-flag {
+  margin: -10px -12px -10px 0;
+}
+
 .review-author {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;

@@ -1,9 +1,10 @@
 import { MessageSquare } from 'lucide-react'
 import { useState } from 'react'
 import { generatePath, useParams } from 'react-router'
-import { isNotFound } from '../../api/errors'
-import type { PitchReview, PitchReviews } from '../../api/pitches'
+import { isNotFound, type AppError } from '../../api/errors'
+import type { PitchReview, PitchReviews, ReviewReply } from '../../api/pitches'
 import { usePagedList } from '../../api/usePagedList'
+import { ComplainDialog } from '../../components/ComplainDialog'
 import { PagedList } from '../../components/PagedList'
 import { PageHeader } from '../../components/PageHeader'
 import { HiddenPitchView, PitchErrorView } from '../../components/PitchErrorView'
@@ -39,17 +40,33 @@ function Reviews({ pitchId }: { pitchId: number }) {
     (answer) => answer.reviews,
   )
   const [replyingTo, setReplyingTo] = useState<PitchReview | null>(null)
+  /** `reply` `null` ise yorumun kendisi. */
+  const [complaining, setComplaining] = useState<{ reviewId: number; reply: ReviewReply | null } | null>(null)
   const { showInfo } = useStrip()
   const goBack = useGoBack(generatePath(isStaff ? paths.editPitch : paths.pitch, { pitchId: String(pitchId) }))
   useOnReturn(() => void reviews.refresh())
 
   const open = useIsOpen()
 
-  const explainGone = async () => {
+  const explainGone = async (text: string | null) => {
     setReplyingTo(null)
+    setComplaining(null)
     await reviews.refresh()
     // Saha da yayından kalktıysa listenin yerinde zaten nedeni yazar
-    if (open.current && reviews.dataNow() !== null) showInfo('Yorum kaldırıldığı için cevap yazılamaz.')
+    if (text !== null && open.current && reviews.dataNow() !== null) showInfo(text)
+  }
+
+  /** Yalnız o içeriğin bayrağını doldurur. Pencere açıkken yenilenmiş olabilecek liste kullanılır. */
+  const fillFlag = (reviewId: number, reply: ReviewReply | null) => {
+    setComplaining(null)
+    const review = reviews.dataNow()?.items.find((item) => item.id === reviewId)
+    if (review === undefined) return
+    const filled = { complainable: false, complained: true }
+    reviews.replace(
+      reply === null
+        ? { ...review, ...filled }
+        : { ...review, replies: review.replies.map((old) => (old.id === reply.id ? { ...old, ...filled } : old)) },
+    )
   }
 
   const { load } = reviews
@@ -82,7 +99,12 @@ function Reviews({ pitchId }: { pitchId: number }) {
         }
       >
         {(review) => (
-          <ReviewCard review={review} today={today} onReply={canReply ? () => setReplyingTo(review) : undefined} />
+          <ReviewCard
+            review={review}
+            today={today}
+            onReply={canReply ? () => setReplyingTo(review) : undefined}
+            onComplain={(reply) => setComplaining({ reviewId: review.id, reply })}
+          />
         )}
       </PagedList>
       {replyingTo !== null && (
@@ -93,10 +115,25 @@ function Reviews({ pitchId }: { pitchId: number }) {
             setReplyingTo(null)
             reviews.replace(review)
           }}
-          onGone={() => void explainGone()}
+          onGone={() => void explainGone('Yorum kaldırıldığı için cevap yazılamaz.')}
           onClose={(failed) => {
             setReplyingTo(null)
             // Bağlantı koptuğunda cevap kaydedilmiş olabilir
+            if (failed) void reviews.refresh()
+          }}
+        />
+      )}
+      {complaining !== null && (
+        <ComplainDialog
+          type={complaining.reply === null ? 'REVIEW' : 'REPLY'}
+          contentId={complaining.reply?.id ?? complaining.reviewId}
+          onSent={() => fillFlag(complaining.reviewId, complaining.reply)}
+          // Sahip askıdaysa nedeni listenin yerinde yazar
+          onGone={(error: AppError) =>
+            void explainGone(isNotFound(error) ? 'İçerik kaldırıldığı için şikâyet edilemez.' : null)
+          }
+          onClose={(failed) => {
+            setComplaining(null)
             if (failed) void reviews.refresh()
           }}
         />

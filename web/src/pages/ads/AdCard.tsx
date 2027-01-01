@@ -1,17 +1,26 @@
 import type { AdCardData, JoinRequestCardData } from '../../api/ads'
 import { BookingCard } from '../../components/BookingCard'
 import { paths } from '../../routing/pages'
+import './ads.css'
 import { AdTag, feeText, levelTexts, positionTexts, RequestTag } from './adTexts'
 
-/** İlan kartı: maç ve aranan oyuncular. `own`: kişinin kendi ilanı; durumu ve bekleyen istekleri de yazar. */
-export function AdCard({ ad, own = false }: { ad: AdCardData; own?: boolean }) {
+interface AdCardProps {
+  ad: AdCardData
+  /** Kişinin kendi ilanı; durumu ve bekleyen istekleri de yazar. */
+  own?: boolean
+  /** `false` ise karta basılmaz. */
+  linked?: boolean
+}
+
+/** İlan kartı: maç ve aranan oyuncular. */
+export function AdCard({ ad, own = false, linked = true }: AdCardProps) {
   return (
     <BookingCard
       businessName={ad.businessName}
       pitchName={ad.pitchName}
       districtName={ad.districtName}
       startsAt={ad.startsAt}
-      link={{ to: `${paths.ads}/${ad.id}` }}
+      link={linked ? { to: `${paths.ads}/${ad.id}` } : undefined}
       tag={own ? <AdTag status={ad.status} /> : undefined}
       extra={
         own && ad.pendingRequestCount ? (

@@ -5,6 +5,7 @@ import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { DialogError } from '../../components/DialogError'
 import { TextAreaField } from '../../components/fields'
+import { QuoteBox } from '../../components/QuoteBox'
 import { useForm } from '../../forms/useForm'
 
 const MAX_REPLY = 500
@@ -55,11 +56,7 @@ export function ReplyDialog({ review, asBusiness, onSent, onGone, onClose }: Pro
   return (
     <Dialog title="Cevap yaz" onClose={() => !busy && onClose(failed.current)} testId="reply-dialog">
       <form ref={formRef} className="dialog-form" onSubmit={submit} noValidate>
-        <div className="quote-box" data-testid="quote">
-          <p>
-            <strong>{review.authorName}</strong> {review.comment}
-          </p>
-        </div>
+        <QuoteBox author={review.authorName} text={review.comment} />
         <TextAreaField
           ref={field}
           name="text"

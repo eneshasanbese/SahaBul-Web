@@ -24,6 +24,10 @@ export interface PitchReview {
   createdAt: string
   rating: number
   comment: string
+  /** Soran kişi yorumu şu an şikâyet edebilir. */
+  complainable: boolean
+  /** Soran kişi yorumu şikâyet etti. */
+  complained: boolean
   replies: ReviewReply[]
 }
 
@@ -34,6 +38,8 @@ export interface ReviewReply {
   businessReply: boolean
   createdAt: string
   text: string
+  complainable: boolean
+  complained: boolean
 }
 
 /** Saha yorumlarının bir sayfası ve sahanın puanı. */

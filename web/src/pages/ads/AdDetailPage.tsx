@@ -5,6 +5,8 @@ import { changeJoinRequest, loadAd, sendJoinRequest, type AdDetail, type AdRow }
 import { ApiError, hasCode, isNotFound, type AppError } from '../../api/errors'
 import { useLiveLoad } from '../../api/useLiveLoad'
 import { Button } from '../../components/Button'
+import { ComplainDialog } from '../../components/ComplainDialog'
+import { ComplaintFlag } from '../../components/ComplaintFlag'
 import { ErrorView } from '../../components/ErrorView'
 import { InfoCard, type Info } from '../../components/InfoCard'
 import { PageHeader } from '../../components/PageHeader'
@@ -33,13 +35,12 @@ export function AdDetailPage() {
   const goBack = useGoBack(paths.ads)
   return (
     <div className="ad-page">
-      <PageHeader title="İlan" onBack={goBack} />
-      <Ad key={id} id={id} />
+      <Ad key={id} id={id} onBack={goBack} />
     </div>
   )
 }
 
-function Ad({ id }: { id: number }) {
+function Ad({ id, onBack }: { id: number; onBack: () => void }) {
   const ad = useLiveLoad(`ad ${id}`, () => loadAd(id))
   const [selectedId, setSelectedId] = useState<number>()
   /** Seçilen satır istek gönderilirken doldu; başka satır seçilene kadar. */
@@ -47,6 +48,7 @@ function Ad({ id }: { id: number }) {
   const [sending, setSending] = useState(false)
   const [answering, setAnswering] = useState<{ id: number; answer: Answer } | null>(null)
   const [action, setAction] = useState<AdAction | null>(null)
+  const [complaining, setComplaining] = useState(false)
   const { showInfo, showError } = useStrip()
   const open = useIsOpen()
   useOnReturn(ad.refresh)
@@ -100,20 +102,59 @@ function Ad({ id }: { id: number }) {
     }
   }
 
+  const explainGone = async () => {
+    setComplaining(false)
+    await ad.afterChange()
+    // İlan kişiye artık görünmüyorsa yerinde zaten nedeni yazar
+    if (open.current && ad.dataNow() !== null) showInfo('İlan kaldırıldığı için şikâyet edilemez.')
+  }
+
   const { load } = ad
-  if (load.status === 'loading') return <AdSkeleton />
+  const header = (
+    <PageHeader
+      title="İlan"
+      onBack={onBack}
+      trailing={
+        load.status === 'ready' && (
+          <ComplaintFlag
+            content={load.data}
+            label="İlanı şikâyet et"
+            size={22}
+            name="ad"
+            onClick={() => setComplaining(true)}
+          />
+        )
+      }
+    />
+  )
+  if (load.status === 'loading') {
+    return (
+      <>
+        {header}
+        <AdSkeleton />
+      </>
+    )
+  }
   if (load.status === 'error') {
     if (isNotFound(load.error)) {
       return (
-        <StatusView
-          testId="ad-missing"
-          icon={Users}
-          title="Bu ilan artık yok"
-          text="İlan kaldırılmış veya kapanmış olabilir."
-        />
+        <>
+          {header}
+          <StatusView
+            testId="ad-missing"
+            icon={Users}
+            title="Bu ilan artık yok"
+            text="İlan kaldırılmış veya kapanmış olabilir."
+          />
+        </>
       )
     }
-    return <ErrorView error={load.error} onRetry={ad.reload} />
+    return (
+      <>
+        {header}
+        <ErrorView error={load.error} onRetry={ad.reload} />
+      </>
+    )
   }
 
   const { data } = load
@@ -122,6 +163,7 @@ function Ad({ id }: { id: number }) {
   const anyOpen = data.positions.some((row) => row.openCount > 0)
   return (
     <>
+      {header}
       <div className="ad-detail" data-testid="ad-detail">
         <div>
           {data.own && <AdTag status={data.status} />}
@@ -177,6 +219,21 @@ function Ad({ id }: { id: number }) {
           onClose={(failed) => {
             setAction(null)
             // Bağlantı koptuğunda işlem gerçekleşmiş olabilir
+            if (failed) ad.refresh()
+          }}
+        />
+      )}
+      {complaining && (
+        <ComplainDialog
+          type="AD"
+          contentId={id}
+          onSent={() => {
+            setComplaining(false)
+            ad.setData((old) => ({ ...old, complainable: false, complained: true }))
+          }}
+          onGone={() => void explainGone()}
+          onClose={(failed) => {
+            setComplaining(false)
             if (failed) ad.refresh()
           }}
         />

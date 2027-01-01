@@ -1,0 +1,25 @@
+.complaint-flag {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hint);
+}
+
+button.complaint-flag {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* İlan ayrıntısında başlığın en sağında */
+.page-header .complaint-flag {
+  margin: 0 -11px 0 auto;
+}
+
+.page-header button.complaint-flag {
+  color: var(--link);
+}

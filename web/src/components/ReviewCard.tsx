@@ -1,7 +1,8 @@
 import { Reply, Star } from 'lucide-react'
-import type { PitchReview } from '../api/pitches'
+import type { PitchReview, ReviewReply } from '../api/pitches'
 import { countText, dateText, ratingText } from '../format/formats'
 import { turkeyDay } from '../format/hourOptions'
+import { ComplaintFlag } from './ComplaintFlag'
 import './review-card.css'
 
 interface Props {
@@ -9,28 +10,35 @@ interface Props {
   today: string
   /** Verilirse altında "Cevap yaz" durur. */
   onReply?: () => void
+  /** Verilirse şikâyet bayrakları görünür; yorumun kendisi için `null` ile çağrılır. */
+  onComplain?: (reply: ReviewReply | null) => void
 }
 
 /** Yorum ve altında cevapları, eskiden yeniye. */
-export function ReviewCard({ review, today, onReply }: Props) {
+export function ReviewCard({ review, today, onReply, onComplain }: Props) {
   return (
     <article className="card review-card" data-testid={`review-${review.id}`}>
-      <p className="review-author">
-        <strong>{review.authorName}</strong>
-        <time dateTime={review.createdAt}>{dateText(turkeyDay(review.createdAt), today)}</time>
-      </p>
+      <div className="review-head">
+        <p className="review-author">
+          <strong>{review.authorName}</strong>
+          <time dateTime={review.createdAt}>{dateText(turkeyDay(review.createdAt), today)}</time>
+        </p>
+        {onComplain && (
+          <ComplaintFlag
+            content={review}
+            label="Yorumu şikâyet et"
+            name={`review-${review.id}`}
+            onClick={() => onComplain(null)}
+          />
+        )}
+      </div>
       <Stars count={review.rating} size={14} />
       <p className="review-text">{review.comment}</p>
       {review.replies.length > 0 && (
         <ul className="review-replies">
           {review.replies.map((reply) => (
             <li key={reply.id} data-testid={`reply-${reply.id}`}>
-              <p className="review-author review-author-small">
-                <strong>{reply.authorName}</strong>
-                {reply.businessReply && <span className="review-business">İşletme</span>}
-                <time dateTime={reply.createdAt}>{dateText(turkeyDay(reply.createdAt), today)}</time>
-              </p>
-              <p className="review-reply-text">{reply.text}</p>
+              <ReplyText reply={reply} today={today} onComplain={onComplain && (() => onComplain(reply))} />
             </li>
           ))}
         </ul>
@@ -47,6 +55,25 @@ export function ReviewCard({ review, today, onReply }: Props) {
         </button>
       )}
     </article>
+  )
+}
+
+/** Yoruma yazılan cevap. */
+export function ReplyText({ reply, today, onComplain }: { reply: ReviewReply; today: string; onComplain?: () => void }) {
+  return (
+    <>
+      <div className="review-head">
+        <p className="review-author review-author-small">
+          <strong>{reply.authorName}</strong>
+          {reply.businessReply && <span className="review-business">İşletme</span>}
+          <time dateTime={reply.createdAt}>{dateText(turkeyDay(reply.createdAt), today)}</time>
+        </p>
+        {onComplain && (
+          <ComplaintFlag content={reply} label="Cevabı şikâyet et" name={`reply-${reply.id}`} onClick={onComplain} />
+        )}
+      </div>
+      <p className="review-reply-text">{reply.text}</p>
+    </>
   )
 }
 

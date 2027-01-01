@@ -85,6 +85,10 @@ export interface AdDetail {
   lastHour: boolean
   started: boolean
   ended: boolean
+  /** Soran kişi ilanı şu an şikâyet edebilir. */
+  complainable: boolean
+  /** Soran kişi ilanı şikâyet etti. */
+  complained: boolean
   /** Soran kişinin isteği; göndermediyse veya ilan kendisininse `null`. */
   myRequest: MyJoinRequest | null
   /** Bundan sonrası yalnız ilan sahibine gelir. Cevap bekleyenler, geliş sırasıyla. */

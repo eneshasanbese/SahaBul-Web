@@ -1,6 +1,7 @@
 package com.sahabul.e2e.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import com.sahabul.entity.User;
 import com.sahabul.enums.BusinessStatus;
@@ -225,6 +226,42 @@ class UsersPageTest extends BrowserTestBase {
 		waitForText("dialog-error", "Yeniden dene.");
 		click("cancel");
 		waitForText("empty", "Henüz kullanıcı yok");
+	}
+
+	@Test
+	@DisplayName("Askıya alma sürerken arama değişirse yeni listede de kullanıcı askıda görünür (FR-61)")
+	void showsSuspensionWhenSearchChanges() {
+		User player = save("Burak Örnek", UserRole.PLAYER);
+		openUsers();
+		click("user-" + player.getId());
+		click("suspend");
+		// Yavaş internet: askı isteği ve ilk arama cevabı, aşağıda izin verilene kadar bekler
+		driver.executeScript("""
+				const send = window.fetch
+				window.fetch = async (path, options) => {
+					if (path.endsWith('/suspend')) await new Promise((go) => { window.sendSuspend = go })
+					const answer = await send(path, options)
+					if (path.includes('search=') && !window.showOldList) {
+						await new Promise((go) => { window.showOldList = go })
+					}
+					return answer
+				}
+				""");
+
+		click("confirm");
+		// Pencere açıkken arama alanına tıklanamaz; yazılmış gibi yapılır
+		driver.executeScript("""
+				const field = document.querySelector("[data-testid='search']")
+				Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, 'burak')
+				field.dispatchEvent(new Event('input', { bubbles: true }))
+				""");
+		// Arama cevabı, hesap askıya alınmadan önce okundu
+		await().until(() -> (Boolean) driver.executeScript("return window.showOldList !== undefined"));
+		driver.executeScript("window.sendSuspend()");
+
+		waitForText("strip", "Burak Örnek askıya alındı.");
+		waitForText("result-count", "1 kullanıcı bulundu");
+		waitForText("status-" + player.getId(), "Askıda");
 	}
 
 	private User save(String fullName, UserRole role) {

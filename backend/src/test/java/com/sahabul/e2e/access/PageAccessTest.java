@@ -26,7 +26,7 @@ class PageAccessTest extends BrowserTestBase {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"/calendar", "/businesses", "/users"})
+	@ValueSource(strings = {"/calendar", "/businesses", "/users", "/complaints"})
 	@DisplayName("Oyuncu işletmenin ve yöneticinin sayfalarını açamaz")
 	void keepsPlayerOut(String address) {
 		loginAs(testUsers.create(UserRole.PLAYER));
@@ -37,7 +37,7 @@ class PageAccessTest extends BrowserTestBase {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"/bookings", "/businesses"})
+	@ValueSource(strings = {"/bookings", "/businesses", "/complaints"})
 	@DisplayName("Sahip oyuncunun ve yöneticinin sayfalarını açamaz")
 	void keepsOwnerOut(String address) {
 		loginAs(testBusinesses.create().getOwner());

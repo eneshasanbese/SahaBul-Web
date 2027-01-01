@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { countPendingBusinesses } from '../api/businesses'
+import { countPendingComplaints } from '../api/complaints'
 import { paths } from '../routing/pages'
 import { useOnReturn } from '../routing/useOnReturn'
 import { visitorOf, type Visitor } from '../routing/visitor'
@@ -8,7 +9,7 @@ import { useSession } from '../session/SessionProvider'
 
 /** Kişinin türü → menü düğmesinin adresi → üstündeki sayıyı getiren istek (docs/05, Alt menü). */
 const sources: Partial<Record<Visitor, Record<string, () => Promise<number>>>> = {
-  admin: { [paths.businesses]: countPendingBusinesses },
+  admin: { [paths.businesses]: countPendingBusinesses, [paths.complaints]: countPendingComplaints },
 }
 
 interface MenuBadges {

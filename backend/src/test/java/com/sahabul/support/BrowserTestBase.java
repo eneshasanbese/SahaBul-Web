@@ -35,8 +35,8 @@ import org.springframework.test.context.DynamicPropertySource;
  * başlatır. Her test boş veritabanı ve yeni bir Chrome ile başlar; öğeler {@code data-testid} adıyla bulunur.
  */
 @Tag("e2e")
-@Import({TestcontainersConfiguration.class, TestUsers.class, TestBusinesses.class, TestAds.class, FakeMailService.class,
-		FakePushSender.class})
+@Import({TestcontainersConfiguration.class, TestUsers.class, TestBusinesses.class, TestAds.class, TestComplaints.class,
+		FakeMailService.class, FakePushSender.class})
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @ExtendWith(ScreenshotOnFailure.class)
 public abstract class BrowserTestBase {
@@ -57,6 +57,9 @@ public abstract class BrowserTestBase {
 
 	@Autowired
 	protected TestAds testAds;
+
+	@Autowired
+	protected TestComplaints testComplaints;
 
 	@Autowired
 	protected FakeMailService mail;

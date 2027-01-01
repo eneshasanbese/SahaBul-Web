@@ -1,0 +1,31 @@
+.option-rows {
+  outline: none;
+}
+
+.option-rows label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.option-rows label + label {
+  border-top: 1px solid var(--border);
+}
+
+.option-rows input {
+  flex-shrink: 0;
+  width: 21px;
+  height: 21px;
+  margin: 0;
+  border: 2px solid var(--text-muted);
+  border-radius: 50%;
+  appearance: none;
+  cursor: pointer;
+}
+
+.option-rows input:checked {
+  border: 6.5px solid var(--link);
+}
