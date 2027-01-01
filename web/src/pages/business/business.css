@@ -1,0 +1,60 @@
+.my-business {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Geniş ekranda açıklama veya durum solda, form ya da bilgiler sağdadır */
+.my-business-columns {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 620px);
+  align-items: start;
+  gap: 24px;
+}
+
+/* Onaylı işletmede yalnız form vardır */
+.my-business-columns > .my-business-form:first-child {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 620px;
+}
+
+.my-business-intro {
+  color: var(--text-secondary);
+}
+
+.my-business-status {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 12px 14px;
+  overflow-wrap: anywhere;
+}
+
+.my-business-status p {
+  white-space: pre-line;
+}
+
+.my-business-application {
+  display: grid;
+  gap: 10px;
+}
+
+.my-business-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 20px;
+}
+
+@media (max-width: 899px) {
+  .my-business-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .my-business-form {
+    padding: 16px 14px;
+  }
+}

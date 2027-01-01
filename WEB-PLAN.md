@@ -28,7 +28,7 @@ Klasörler `web/src/` içindedir:
 | `routing/` | Adresler, hangi sayfanın hangi role açık olduğu, menüler; sekmeye dönünce yenileme (`useOnReturn`), geri dönünce kaldığı yeri açma (`useRememberedScroll`) |
 | `api/` | `api.get`, `api.post` gibi istekler, hata türleri, sayfa verisini yükleyen `useLoad`, ekrandaki veriyi arka planda yenileyebilen `useLiveLoad`, 20'şer yüklenen liste için `usePagedList` |
 | `session/` | Oturum: `useSession()` açık olan kişiyi, giriş ve çıkışı verir |
-| `forms/` | Alan kuralları (`fieldRules`, kart için `cardRules`), formu gönderip hataları alanlara yazan `useForm`, geri sayım (`useCountdown`) |
+| `forms/` | Alan kuralları (`fieldRules`, kart için `cardRules`, işletme için `businessRules`), formu gönderip hataları alanlara yazan `useForm`, geri sayım (`useCountdown`) |
 | `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü, şerit, sekmeler, pencere (`Dialog`), onay penceresi (`ConfirmDialog`), gerekçe penceresi (`ReasonDialog`), arama alanı (`SearchField`, `useSearchText`), menü rozetleri (`MenuBadgeProvider`), kart listesi (`PagedList`), saha kartı, fotoğraflar (`PhotoView`), yorum kartı (`ReviewCard`), rezervasyon kartı (`BookingCard`), gün kutuları (`DayPicker`), geri düğmeli başlık (`PageHeader`), etiket ve değerler (`InfoCard`), satırlar (`RowCard`), durum etiketi (`Tag`) |
 | `format/` | Tarih, saat, para ve puanın yazılışı; tutar okuma; seçilebilen gün ve saatler |
 | `styles/` | Renkler (`theme.css`) ve temel yazı ayarları |
@@ -71,18 +71,18 @@ Klasörler `web/src/` içindedir:
 | 2.3 | Pipeline'a "E2E testleri" aşaması: integration ile deploy arasına | Bitti |
 | 2.4 | AI Agent testi: eksik testleri bulur, yazar, çalıştırır ve raporlar; JaCoCo ölçümü ona ipucu verir. Kararlar [aşağıdadır](#ai-agent-testi) | Bitti |
 | 2.5 | Pipeline'a "AI Agent testi" aşaması: E2E ile deploy arasına; geçen testler ve rapor pull request olarak açılır | Bitti |
-| 2.6 | Pipeline denemesi: test düşünce yayının durduğu görülür | Bekliyor |
+| 2.6 | Pipeline denemesi: test düşünce yayının durduğu görülür. Kanıtı [25 numaralı çalışma](https://github.com/eneshasanbese/SahaBul-Web/actions/runs/53106803535): integration testi düştü; E2E, AI Agent ve Deploy çalışmadı | Bitti |
 
 2.5 bitince YDG'nin istediği zincir tamamlanır: commit → build → unit → integration → E2E → AI Agent → deploy.
 
 ### AI Agent testi
 
-Ajan, testi olmayan kuralları bulur ve testlerini yazar. Yapay zekâ servisi Google Gemini 3.5 Flash-Lite'tır; anahtarı `GEMINI_API_KEY` değerindedir. Programı `ai-agent/`, prompt'ları `backend/src/test/resources/agent/` klasöründedir.
+Ajan, testi olmayan kuralları bulur ve testlerini yazar. Yapay zekâ servisi Google Gemini'dir: ana model 3.5 Flash-Lite, yedek model 3.1 Flash-Lite. İkisi de `GEMINI_API_KEY` değerindeki aynı anahtarı kullanır. Programı `ai-agent/`, prompt'ları `backend/src/test/resources/agent/` klasöründedir.
 
 **Akış**
 
 1. E2E testleri geçince başlar. Kaynak kodu, gereksinimleri, mevcut testleri ve JaCoCo'nun çalışmayan satırlar listesini okur.
-2. Eksik testleri seçer, yazar, derleyip çalıştırır.
+2. Eksik testleri backend ve web için iki ayrı istekte arar, iki listeden sırayla seçer; yazar, derleyip çalıştırır.
 3. Test kendi hatası yüzünden düşerse bir kez düzeltir; yine olmazsa siler ve nedenini rapora yazar.
 4. Raporu `backend/src/test/resources/agent/raporlar/rapor-YYYY-AA-GG-SSDD.md` dosyasına yazar.
 5. Pipeline'da geçen testleri ve raporu ayrı bir dala koyup pull request açar. `main`'e kullanıcı merge ederse girer.
@@ -100,13 +100,15 @@ Sınır dolunca ajan yeni teste başlamaz; o ana kadar geçen testlerle raporunu
 
 - Yalnız `unit/agent/`, `integration/agent/` ve `e2e/agent/` içine yeni test, `raporlar/` içine yeni rapor yazar. Kaynak koda, mevcut testlere, kabul edilmiş ajan testlerine, `support/`'a ve ayarlara dokunamaz.
 - Bu sınırları prompt'a ek olarak program da korur: başka yere yazdırmaz, iş bitince başka dosya değiştiyse aşamayı düşürür.
+- Gemini ücretsiz kullanımda dakikada 250 bin token kabul eder. Bütün kod tek istekte bunu aşabildiği için istek ikiye bölünür. En büyük istek 200 bini geçerse rapora uyarı yazılır.
+- Ana model beklenip yeniden denenince de cevap vermezse veya günlük sınırı dolarsa yedek modele geçilir; kullanılan modeller raporda yazar. Anahtar yanlışsa geçilmez.
 - `.env` ve gizli değerler yapay zekâya gönderilmez; ajanın yazdığı test çalışırken bunları göremez.
 
 **Yayın ne zaman durur**
 
 - Test, uygulamanın gereksinime uymadığını gösterirse. Bu testin kodu projeye eklenmez, raporda durur. Yanlış alarm yayını durdurmasın diye test iki kez düşmeli ve iddia, onu çürütmeye çalışan iki ayrı soruda da doğrulanmalıdır. Doğrulanmayan iddianın testi silinir, nedeni rapora yazılır.
 - Yazılan testlerin hiçbiri çalışmazsa.
-- Gemini cevap vermezse veya ajan izinli klasörlerin dışına yazarsa.
+- İki model de cevap vermezse veya ajan izinli klasörlerin dışına yazarsa.
 
 Eksik test bulunmazsa aşama geçer. Testler bittikten sonra yalnız rapordaki yorum veya yeni JaCoCo yüzdesi alınamazsa da geçer; rapora yazılır. Son değişiklik yalnız ajanın dosyalarıysa ajan yeni test yazmadan geçer. Kapatılan pull request'lerdeki testler yeniden önerilmez.
 
@@ -118,7 +120,7 @@ Süre yettikçe, bu sırayla eklenir. Önemli akışların Selenium testi sayfay
 
 | No | İş | Ekran | Rol | Durum |
 |---|---|---|---|---|
-| 3.1 | İşletmem: başvuru ve işletme bilgileri | 16 | Sahip | Bekliyor |
+| 3.1 | İşletmem: başvuru ve işletme bilgileri | 16 | Sahip | Bitti |
 | 3.2 | Sahalar ve saha düzenleme: bilgiler, fotoğraf, saatler, fiyatlar | 18, 19 | Sahip, çalışan | Bekliyor |
 | 3.3 | Yorumlar ve cevap; rezervasyon ayrıntısına "Değerlendir" | 9, 12 | Hepsi | Bekliyor |
 | 3.4 | İlanlar, ilan ayrıntısı, ilan açma; rezervasyon ayrıntısına ilan satırı | 13, 14, 15, 12 | Oyuncu | Bekliyor |
@@ -129,7 +131,7 @@ Süre yettikçe, bu sırayla eklenir. Önemli akışların Selenium testi sayfay
 | 3.9 | Çalışanlar ve daveti kabul etme | 20, 4 | Sahip, davetli | Bekliyor |
 | 3.10 | Bildirimler | 6 | Oyuncu, sahip, çalışan | Bekliyor |
 
-3.1 ve 3.2 yazılana kadar işletme başvurusu ve saha bilgileri mobil uygulamadan girilir; testler bu verileri kendileri hazırlar.
+3.2 yazılana kadar saha bilgileri mobil uygulamadan girilir; testler bu verileri kendileri hazırlar. Onaylı sahip İşletmem'i Hesabım'dan açar; 3.5 yazılana kadar sayfa yalnız `/account/business` adresiyle açılır.
 
 ## Bitti sayılma şartları
 

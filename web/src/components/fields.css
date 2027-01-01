@@ -126,6 +126,7 @@
   background: var(--surface-secondary);
 }
 
+.field-box-disabled input,
 .field-box-disabled select,
 .field-box-disabled .select-arrow {
   color: var(--hint);

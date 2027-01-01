@@ -4,6 +4,7 @@ import { Layout } from './components/Layout'
 import { LoginPage } from './pages/account/LoginPage'
 import { RegisterPage } from './pages/account/RegisterPage'
 import { BookingsPage } from './pages/bookings/BookingsPage'
+import { BusinessPage } from './pages/business/BusinessPage'
 import { BusinessesPage } from './pages/businesses/BusinessesPage'
 import { CalendarPage } from './pages/calendar/CalendarPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
@@ -27,6 +28,9 @@ const contents: Record<string, ReactNode> = {
   [paths.booking]: <BookingsPage />,
   [paths.payment]: <PaymentPage />,
   [paths.calendar]: <CalendarPage />,
+  // İki adres tek sayfadır: onaydan önce menüden, onaydan sonra Hesabım'dan açılır
+  [paths.business]: <BusinessPage />,
+  [paths.accountBusiness]: <BusinessPage />,
   [paths.businesses]: <BusinessesPage />,
   [paths.businessCalendar]: <CalendarPage />,
 }

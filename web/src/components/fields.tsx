@@ -1,5 +1,13 @@
 import { Check, ChevronDown, Eye, EyeOff } from 'lucide-react'
-import { useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import './fields.css'
 
 interface FieldProps {
@@ -38,7 +46,9 @@ export function TextField({
   return (
     <div className="field">
       <label htmlFor={name}>{label}</label>
-      <div className={error === undefined ? 'field-box' : 'field-box field-box-error'}>
+      <div
+        className={`field-box${error === undefined ? '' : ' field-box-error'}${input.disabled ? ' field-box-disabled' : ''}`}
+      >
         {before}
         <input
           {...input}
@@ -206,8 +216,8 @@ export function TextAreaField({
 interface DigitProps {
   /** En çok kaç rakam yazılır. */
   digits: number
-  /** Kaç rakamda bir ayraç konur. */
-  group?: number
+  /** Kaç rakamda bir ayraç konur; aralıklar farklıysa sırayla her birinin uzunluğu. */
+  group?: number | number[]
   separator?: string
 }
 
@@ -222,10 +232,8 @@ export function DigitField({
   const input = useRef<HTMLInputElement>(null)
   const [caret, setCaret] = useState<{ at: number } | null>(null)
 
-  const format = (text: string) => {
-    const numbers = text.replace(/\D/g, '').slice(0, digits)
-    return (numbers.match(new RegExp(`.{1,${group}}`, 'g')) ?? []).join(separator)
-  }
+  const sizes = typeof group === 'number' ? Array<number>(Math.ceil(digits / group)).fill(group) : group
+  const format = (text: string) => groupDigits(text.replace(/\D/g, '').slice(0, digits), sizes, separator)
 
   const change = (text: string) => {
     // İmleç, solundaki rakamlara göre yerinde kalır; ortadaki rakam düzeltilirken sona atlamaz
@@ -245,8 +253,47 @@ export function DigitField({
       inputMode="numeric"
       autoComplete="off"
       // Dolu alana yazılan rakam sondakini silmez
-      maxLength={digits + separator.length * (Math.ceil(digits / group) - 1)}
+      maxLength={digits + separator.length * (sizes.length - 1)}
       onChange={change}
+    />
+  )
+}
+
+function groupDigits(digits: string, sizes: number[], separator: string): string {
+  const parts: string[] = []
+  let start = 0
+  for (const size of sizes) {
+    if (start < digits.length) parts.push(digits.slice(start, start + size))
+    start += size
+  }
+  return parts.join(separator)
+}
+
+const PHONE_GROUPS = [3, 3, 2, 2]
+
+/** İşletmenin cep, sabit hat veya 0850 numarası. Değeri "+90"sız 10 hanedir; "216 000 00 00" diye gruplanır. */
+export function BusinessPhoneField({ value, onChange, ...props }: FieldProps & InputProps) {
+  const change = (text: string) => onChange(text.replace(/\D/g, '').slice(0, 10))
+
+  // Yapıştırılan "+90 216…" ve "0216…" alana sığmadığı için kesilirdi
+  const paste = (event: ClipboardEvent<HTMLInputElement>) => {
+    const digits = event.clipboardData.getData('text').replace(/\D/g, '')
+    const local = digits.replace(/^(90|0)/, '')
+    if (local === digits) return
+    event.preventDefault()
+    change(local)
+  }
+
+  return (
+    <DigitField
+      {...props}
+      type="tel"
+      digits={10}
+      group={PHONE_GROUPS}
+      separator=" "
+      value={groupDigits(value, PHONE_GROUPS, ' ')}
+      onChange={change}
+      onPaste={paste}
     />
   )
 }

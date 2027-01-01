@@ -16,6 +16,8 @@ interface Session {
   user: SessionUser | null
   /** Giriş veya kayıt başarılı olunca oturumu başlatır. */
   start: (token: string, user: SessionUser) => void
+  /** Başvurusu onaylanan sahibin oturumu, yeniden giriş yapmadan onaylı sahibinki olur. */
+  markApproved: () => void
   /** Oturum önce backend'de kapanır; kapanamazsa tarayıcıdan da silinmez (FR-06). */
   logout: () => Promise<void>
 }
@@ -86,6 +88,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setToken(token)
         setState({ status: 'ready', user: startedUser })
       },
+      markApproved: () =>
+        setState((current) =>
+          current.status === 'ready' && current.user !== null
+            ? { status: 'ready', user: { ...current.user, businessApproved: true } }
+            : current,
+        ),
       logout: async () => {
         await api.post('/api/auth/logout')
         localStorage.removeItem(TOKEN_KEY)
