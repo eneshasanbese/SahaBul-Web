@@ -59,6 +59,7 @@ backend/src/test/java/com/sahabul/
 - Prompt'taki test yolu farklıysa **bu düzen geçerlidir**; prompt bunun için değiştirilmez. Prompt'ta `account/LoginTest.java` yazan API testi burada `integration/account/LoginTest.java` olur. Sınıf adı değişmez.
 - Bir sınıfta iki tür test karışmaz. Spring açan tek bir test varsa sınıf `integration/` altındadır.
 - Test sınıfının adı `Test` veya `Tests` ile biter; bitmezse koşmaz.
+- Her testten önce `support/BackgroundWorkListener`, önceki testin arka planda süren işlerini (telefon bildirimi) bekler; yoksa bu işler `TRUNCATE` ile kilitlenebilir. Kendiliğinden çalışır, teste bir şey yazılmaz.
 
 | Ne koşar | Komut (`backend/` içinde) |
 |---|---|
