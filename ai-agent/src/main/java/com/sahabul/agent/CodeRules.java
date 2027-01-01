@@ -23,7 +23,7 @@ class CodeRules {
 	 */
 	private static final List<String> FORBIDDEN = List.of("java.io", "java.nio.file", "java.net", "java.lang.reflect",
 			"ProcessBuilder", "Runtime.", "System.", "Thread.", "ClassLoader", "Class.forName", "HttpClient",
-			"RestTemplate", "RestClient", "WebClient", "DriverManager", "DataSource", "JavascriptExecutor", "@Value",
+			"RestTemplate", "RestClient", "WebClient", "DriverManager", "DataSource", "JavascriptExecutor", "Cdp", "@Value",
 			"Environment", "PropertySource", "@ActiveProfiles", "properties =", "@Disabled", "@Enabled", "assume",
 			"catch (", "catch(", "http://", "https://", "\\u");
 

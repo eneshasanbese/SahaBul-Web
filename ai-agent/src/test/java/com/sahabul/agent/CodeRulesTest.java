@@ -50,7 +50,8 @@ class CodeRulesTest {
 	@ParameterizedTest
 	@ValueSource(strings = { "System.getenv(\"X\");", "java.nio.file.Files.delete(null);", "new ProcessBuilder();",
 			"HttpClient.newHttpClient();", "Thread.sleep(1);", "try { } catch (Exception e) { }", "@Disabled",
-			"\\u0053ystem.exit(0);" })
+			"\\u0053ystem.exit(0);",
+			"driver.executeCdpCommand(\"Network.disable\", Map.of());" })
 	@DisplayName("Dosya, ağ, komut ve ortam değişkeni kullanan veya hatayı gizleyen test reddedilir")
 	void rejectsForbiddenCode(String line) {
 		String bad = code.replace("assertThat(1)", line + "\nassertThat(1)");

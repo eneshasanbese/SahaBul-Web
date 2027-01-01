@@ -52,9 +52,37 @@ class ProjectFilesTest {
 	}
 
 	@Test
+	@DisplayName("Seçilen gereksinimin yalnız alıntısı değil, tamamı verilir")
+	void showsWholeRequirement() throws IOException {
+		project.write("../docs/02-functional-requirements.md",
+				"- **FR-2** İki.\n- **FR-22** Fiyata göre aranır.\n  - En düşük fiyat kullanılır.\n- **FR-23** Yol tarifi.\n\n## Sonraki\n");
+
+		assertThat(files.requirement("FR-22")).contains("Fiyata göre", "En düşük fiyat").doesNotContain("İki", "Yol");
+		assertThat(files.requirement("FR-2, FR-23")).contains("İki", "Yol").doesNotContain("Fiyata", "Sonraki");
+	}
+
+	@Test
 	@DisplayName("Mevcut testlerin dosyası ve ne sınadığı listelenir")
 	void listsExistingTests() {
 		assertThat(files.existingTests()).contains("unit/booking/BookingTest.java\n- Geçmiş saat seçilemez");
+	}
+
+	@Test
+	@DisplayName("Veri sınıfları ve enum'lar, istenmese de test yazana verilir")
+	void showsDataClasses() throws IOException {
+		project.write("backend/src/main/java/com/sahabul/entity/Pitch.java", "class Pitch { }\n");
+		project.write("backend/src/main/java/com/sahabul/enums/UserRole.java", "enum UserRole { }\n");
+
+		assertThat(files.dataClasses()).contains("class Pitch", "enum UserRole").doesNotContain("class Booking");
+	}
+
+	@Test
+	@DisplayName("Sayfalardaki bütün data-testid satırları dosya adıyla listelenir")
+	void listsTestIds() throws IOException {
+		project.write("web/src/Search.tsx", "<div>\n\t<input data-testid=\"search\" />\n\t<Field testId=\"city\" />\n</div>\n");
+
+		assertThat(files.testIds()).isEqualTo(
+				"web/src/Search.tsx: <input data-testid=\"search\" />\nweb/src/Search.tsx: <Field testId=\"city\" />");
 	}
 
 	@Test

@@ -22,6 +22,10 @@ final class Answers {
 			String fixSummary) {
 	}
 
+	/** "Uygulama hatalı" iddiasını çürütmeye çalışan ayrı sorunun cevabı. */
+	record BugCheck(String steps, boolean confirmed, String reason) {
+	}
+
 	record Comments(String summary, List<TestComment> tests, List<Problem> problems, List<String> remainingGaps) {
 	}
 

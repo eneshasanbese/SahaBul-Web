@@ -10,7 +10,7 @@ Test listesi, sayılar, yüzdeler ve pipeline'ın sonucu rapora program tarafın
 
 # Cevap
 
-Yalnız istenen JSON'u yaz.
+Yalnız istenen JSON'u yaz. Türkçe metinlerde Türkçe harfleri kullan (ç, ğ, ı, ö, ş, ü); "asama" değil "aşama" yaz.
 
 - `summary`: genel durum, en çok üç cümle
 - `tests`: eklenen her test için

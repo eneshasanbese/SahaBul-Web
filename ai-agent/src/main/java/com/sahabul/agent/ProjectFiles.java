@@ -32,6 +32,8 @@ class ProjectFiles {
 
 	private static final Pattern TEST_NAME = Pattern.compile("@DisplayName\\(\\s*\"(.*?)\"\\s*\\)");
 
+	private static final Pattern REQUIREMENT_NUMBER = Pattern.compile("FR-\\d+");
+
 	private final Path root;
 
 	private final Path docs;
@@ -45,6 +47,18 @@ class ProjectFiles {
 	String requirements() {
 		return section(readFile(docs.resolve("01-project-overview.md")), "## 4. Temel kurallar") + "\n"
 				+ readFile(docs.resolve("02-functional-requirements.md"));
+	}
+
+	/** Numarası verilen gereksinimlerin tamamı; tek cümlelik alıntı, kuralın ayrıntısını gizleyebilir. */
+	String requirement(String numbers) {
+		String all = readFile(docs.resolve("02-functional-requirements.md"));
+		return REQUIREMENT_NUMBER.matcher(numbers).results()
+			.map(number -> Pattern
+				.compile("(?ms)^- \\*\\*" + number.group() + "\\*\\*.*?(?=^- \\*\\*FR-|^#|\\z)")
+				.matcher(all))
+			.filter(Matcher::find)
+			.map(Matcher::group)
+			.collect(Collectors.joining());
 	}
 
 	/**
@@ -93,6 +107,23 @@ class ProjectFiles {
 			.distinct()
 			.limit(6)
 			.map(path -> show(path, files.get(path)))
+			.collect(Collectors.joining("\n"));
+	}
+
+	/** Entity ve enum'lar; test yazan, alan ve metot adlarını tahmin etmesin diye her zaman verilir. */
+	String dataClasses() {
+		return readAll(BACKEND, ".java").entrySet().stream()
+			.filter(file -> file.getKey().contains("/entity/") || file.getKey().contains("/enums/"))
+			.map(file -> show(file.getKey(), withoutSpaces(file.getValue())))
+			.collect(Collectors.joining("\n"));
+	}
+
+	/** Sayfalarda data-testid verilen satırlar; E2E testi yazan, öğe adını tahmin etmesin. */
+	String testIds() {
+		return readAll(WEB, ".tsx").entrySet().stream()
+			.flatMap(file -> file.getValue().lines()
+				.filter(line -> line.contains("data-testid") || line.contains("testId"))
+				.map(line -> file.getKey() + ": " + line.strip()))
 			.collect(Collectors.joining("\n"));
 	}
 

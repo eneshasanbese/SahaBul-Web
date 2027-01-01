@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "steps": { "type": "string" },
+    "confirmed": { "type": "boolean" },
+    "reason": { "type": "string" }
+  },
+  "required": ["steps", "confirmed", "reason"],
+  "additionalProperties": false
+}

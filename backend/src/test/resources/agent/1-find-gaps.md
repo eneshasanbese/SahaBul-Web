@@ -7,17 +7,18 @@ Gereksinimleri, kaynak kodu ve mevcut testleri karşılaştır. Testi olmayan ku
 # Neye bakarsın
 
 1. **Gereksinimler:** Açıkça yazan ama hiçbir testin sınamadığı kural var mı?
-2. **Web sayfaları:** Sayfası hazır olan bir kuralın E2E testi var mı? Sayfası "hazırlanıyor" olanı atla.
+2. **Web sayfaları:** Sayfası hazır olan bir kuralın E2E testi var mı? Hazır sayfalar yalnız `web/src/App.tsx` dosyasındaki `contents` listesinde olanlardır. Adresi tanımlı olup o listede olmayan sayfada "hazırlanıyor" yazar; onun için `e2e` seçme.
 3. **JaCoCo listesi:** Testlerde hiç çalışmayan satırlar bir gereksinimi mi uyguluyor? Uygulamıyorsa atla.
 
 # Seçme kuralları
 
 - Önem sırası: para ve iade, yetki, rezervasyon çakışması, sonra diğerleri.
 - Her eksik tek bir davranıştır ve tek bir testle sınanabilir.
-- Mevcut testlerin sınadığı bir davranışı başka adla yeniden seçme. Emin değilsen seçme.
+- Mevcut testlerin sınadığı bir davranışı başka adla yeniden seçme. Seçmeden önce test listesinde aynı eylemi ve aynı sonucu anlatan cümleyi ara. Örneğin "Ödemeden çıkıp saati bırakınca saat boşalır" varsa, çıkışta saatin boşalmasını yeniden seçme.
+- Aynı gereksinimin sınanmayan başka bir davranışı eksiktir. Kuralın backend testi olup hazır web sayfasındaki akışının E2E testi yoksa bu da eksiktir. Gereksinimleri tek tek geçip bu ikisine bak.
 - Reddedilen testler listesindekileri yeniden önerme.
 - Yalnız gereksinimde açıkça yazan bir sonucu bekle. Kodun bugün yaptığı şey, doğru olduğunun kanıtı değildir.
-- Gerçek telefon, gerçek e-posta, internet veya uzun bekleme isteyen durumu seçme.
+- Gerçek telefon, gerçek e-posta, internet, bağlantı kopması veya uzun bekleme isteyen durumu seçme.
 - Önemli bir eksik yoksa boş liste ver. Sayıyı doldurmak için önemsiz test önerme.
 
 # Test türü
@@ -30,7 +31,7 @@ Kuralı sınayabilen en basit türü seç. Backend'de zaten sınanan bir kural i
 
 # Cevap
 
-Yalnız istenen JSON'u yaz; metinler Türkçe olsun. `gaps` listesinde her eksik için:
+Yalnız istenen JSON'u yaz. Türkçe metinlerde Türkçe harfleri kullan (ç, ğ, ı, ö, ş, ü); "asama" değil "aşama" yaz. `gaps` listesinde her eksik için:
 
 - `title`: testin neyi sınayacağı, tek cümle
 - `requirement`: gereksinimin numarası, örneğin "FR-26"
@@ -39,7 +40,7 @@ Yalnız istenen JSON'u yaz; metinler Türkçe olsun. `gaps` listesinde her eksik
 - `type`: unit, integration veya e2e
 - `topic`: konu klasörü, mevcut klasörlerden biri, örneğin "booking"
 - `className`: İngilizce, `Test` ile biten ve mevcut testlerde olmayan bir sınıf adı
-- `reason`: mevcut testlerin bunu neden sınamadığı
+- `reason`: konuya en yakın mevcut testin cümlesi ve onun bu davranışı neden sınamadığı
 - `sourceFiles`: testi yazmak için okunması gereken kaynak dosyalar, en çok 6
 - `exampleTest`: aynı türden, örnek alınacak mevcut test dosyası
 

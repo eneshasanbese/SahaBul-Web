@@ -1,5 +1,6 @@
 package com.sahabul.agent;
 
+import com.sahabul.agent.Answers.BugCheck;
 import com.sahabul.agent.Answers.Cause;
 import com.sahabul.agent.Answers.Diagnosis;
 import com.sahabul.agent.Answers.GapList;
@@ -15,6 +16,8 @@ import java.util.Map;
 
 /** Eksik testleri buldurur, yazdırır, çalıştırır; düşen testi bir kez düzelttirir. */
 class Agent {
+
+	private static final int BUG_CHECKS = 2;
 
 	private final ProjectFiles project;
 
@@ -148,6 +151,14 @@ class Agent {
 			remove(gap, "Test ilk denemede düştü, aynı kodla ikinci denemede geçti; sonucu güvenilir değil");
 			return;
 		}
+		// Yapay zekâ kendi testinin yanlışını uygulamaya yükleyebilir; iddia iki ayrı soruda da doğrulanmalıdır
+		for (int i = 0; i < BUG_CHECKS; i++) {
+			BugCheck check = confirmBug(gap, code, result, diagnosis);
+			if (!check.confirmed()) {
+				remove(gap, "Uygulama hatası sanıldı, kontrolde doğrulanmadı: " + check.reason());
+				return;
+			}
+		}
 		files.delete(gap.testPath());
 		outcome.bugs.add(new AppBug(gap, diagnosis, result.output(), code));
 		outcome.stopReasons.add("Uygulama gereksinime uymuyor: " + gap.requirement() + ", " + gap.title());
@@ -161,7 +172,7 @@ class Agent {
 			return new Result(Status.REJECTED, "Kod kabul edilmedi:\n" + String.join("\n", problems), "");
 		}
 		budget.checkTime();
-		files.save(gap.testPath(), code);
+		files.save(gap.testPath(), code.strip() + "\n");
 		Result result = runner.run(gap.fullClassName(), budget.remaining());
 		if (result.status() == Status.TIMED_OUT) {
 			budget.checkTime();
@@ -185,26 +196,46 @@ class Agent {
 				Map.entry("testRules", project.testRules(gap.type())),
 				Map.entry("title", gap.title()),
 				Map.entry("requirement", gap.requirement()),
+				Map.entry("wholeRequirement", project.requirement(gap.requirement())),
 				Map.entry("requirementQuote", gap.requirementQuote()),
 				Map.entry("expected", gap.expected()),
 				Map.entry("type", gap.type()),
 				Map.entry("exampleTest", project.exampleTest(gap)),
 				Map.entry("supportCode", project.supportCode()),
+				Map.entry("dataClasses", project.dataClasses()),
+				Map.entry("testIds", project.testIds()),
 				Map.entry("sourceFiles", project.show(gap.sourceFiles()))));
 	}
 
 	private Diagnosis examine(Gap gap, String code, Result result, boolean canFix) {
-		return model.ask(prompts.fill("3-examine-failure", Map.of(
-				"canFix", canFix ? "Evet, bir kez" : "Hayır",
-				"title", gap.title(),
-				"requirement", gap.requirement(),
-				"requirementQuote", gap.requirementQuote(),
-				"expected", gap.expected(),
-				"testCode", code,
-				"testOutput", result.output(),
-				"logs", result.logs().isBlank() ? "Uyarı veya hata yok." : result.logs(),
-				"supportCode", project.supportCode(),
-				"sourceFiles", project.show(gap.sourceFiles()))), "3-examine-failure", Diagnosis.class);
+		return model.ask(prompts.fill("3-examine-failure", Map.ofEntries(
+				Map.entry("canFix", canFix ? "Evet, bir kez" : "Hayır"),
+				Map.entry("title", gap.title()),
+				Map.entry("requirement", gap.requirement()),
+				Map.entry("wholeRequirement", project.requirement(gap.requirement())),
+				Map.entry("requirementQuote", gap.requirementQuote()),
+				Map.entry("expected", gap.expected()),
+				Map.entry("testCode", code),
+				Map.entry("testOutput", result.output()),
+				Map.entry("logs", result.logs().isBlank() ? "Uyarı veya hata yok." : result.logs()),
+				Map.entry("supportCode", project.supportCode()),
+				Map.entry("dataClasses", project.dataClasses()),
+				Map.entry("testIds", project.testIds()),
+				Map.entry("sourceFiles", project.show(gap.sourceFiles())))), "3-examine-failure", Diagnosis.class);
+	}
+
+	private BugCheck confirmBug(Gap gap, String code, Result result, Diagnosis diagnosis) {
+		return model.ask(prompts.fill("5-confirm-bug", Map.ofEntries(
+				Map.entry("claim", diagnosis.explanation()),
+				Map.entry("title", gap.title()),
+				Map.entry("expected", gap.expected()),
+				Map.entry("testCode", code),
+				Map.entry("wholeRequirement", project.requirement(gap.requirement())),
+				Map.entry("testOutput", result.output()),
+				Map.entry("logs", result.logs().isBlank() ? "Uyarı veya hata yok." : result.logs()),
+				Map.entry("supportCode", project.supportCode()),
+				Map.entry("dataClasses", project.dataClasses()),
+				Map.entry("sourceFiles", project.show(gap.sourceFiles())))), "5-confirm-bug", BugCheck.class);
 	}
 
 	/** İlk kodda olup ikincisinde olmayan kontrol satırları. */

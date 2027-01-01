@@ -90,7 +90,7 @@ class Gemini implements Model {
 				"generationConfig", Map.of(
 						"responseMimeType", "application/json",
 						"responseJsonSchema", readSchema(schema),
-						"thinkingConfig", Map.of("thinkingLevel", "MEDIUM"))));
+						"thinkingConfig", Map.of("thinkingLevel", "HIGH"))));
 	}
 
 	private JsonNode readSchema(String name) {

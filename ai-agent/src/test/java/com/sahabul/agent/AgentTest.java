@@ -2,6 +2,7 @@ package com.sahabul.agent;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sahabul.agent.Answers.BugCheck;
 import com.sahabul.agent.Answers.Cause;
 import com.sahabul.agent.Answers.Diagnosis;
 import com.sahabul.agent.Answers.GapList;
@@ -102,7 +103,8 @@ class AgentTest {
 	@Test
 	@DisplayName("Test uygulama hatasını gösterirse yayın durur; test projeye eklenmez, kodu raporda durur")
 	void stopsOnAppBug() {
-		answers.addAll(List.of(gaps("FarDayTest"), written("FarDayTest"), appError("but was: 201")));
+		answers.addAll(List.of(gaps("FarDayTest"), written("FarDayTest"), appError("but was: 201"),
+				confirmation(true), confirmation(true)));
 		results.addAll(List.of(FAILED, FAILED));
 
 		Outcome outcome = runAgent();
@@ -111,6 +113,21 @@ class AgentTest {
 		assertThat(outcome.bugs).hasSize(1);
 		assertThat(project.has(TEST_FILE)).isFalse();
 		assertThat(reportOf(outcome)).contains("yayın yapılmaz", "class FarDayTest");
+	}
+
+	@Test
+	@DisplayName("Uygulama hatası iki kontrolün birinde bile doğrulanmazsa hata sayılmaz, nedeni yazılır")
+	void ignoresUnconfirmedBug() {
+		answers.addAll(List.of(gaps("FarDayTest"), written("FarDayTest"), appError("but was: 201"),
+				confirmation(true), confirmation(false)));
+		results.addAll(List.of(FAILED, FAILED));
+
+		Outcome outcome = runAgent();
+
+		assertThat(outcome.bugs).isEmpty();
+		assertThat(outcome.removed).singleElement()
+			.satisfies(test -> assertThat(test.reason()).contains("doğrulanmadı", "Kod incelendi"));
+		assertThat(project.has(TEST_FILE)).isFalse();
 	}
 
 	@Test
@@ -239,6 +256,10 @@ class AgentTest {
 
 	private static Diagnosis appError(String evidence) {
 		return new Diagnosis(Cause.APP, "Rezervasyon kabul edildi", evidence, "Booking.java", "", "");
+	}
+
+	private static BugCheck confirmation(boolean confirmed) {
+		return new BugCheck("Adımlar", confirmed, "Kod incelendi");
 	}
 
 	private static Diagnosis unclear() {
