@@ -58,17 +58,6 @@
   padding: 20px;
 }
 
-.icon-info-box {
-  display: flex;
-  gap: 10px;
-}
-
-.icon-info-box svg {
-  flex-shrink: 0;
-  margin-top: 1px;
-  color: var(--link);
-}
-
 .pitch-publish-text {
   display: grid;
   justify-items: start;

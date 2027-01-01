@@ -3,6 +3,9 @@ import { Navigate, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { LoginPage } from './pages/account/LoginPage'
 import { RegisterPage } from './pages/account/RegisterPage'
+import { AdDetailPage } from './pages/ads/AdDetailPage'
+import { AdsPage } from './pages/ads/AdsPage'
+import { NewAdPage } from './pages/ads/NewAdPage'
 import { BookingsPage } from './pages/bookings/BookingsPage'
 import { BusinessPage } from './pages/business/BusinessPage'
 import { BusinessesPage } from './pages/businesses/BusinessesPage'
@@ -32,6 +35,9 @@ const contents: Record<string, ReactNode> = {
   [paths.bookings]: <BookingsPage />,
   [paths.booking]: <BookingsPage />,
   [paths.payment]: <PaymentPage />,
+  [paths.ads]: <AdsPage />,
+  [paths.ad]: <AdDetailPage />,
+  [paths.newAd]: <NewAdPage />,
   [paths.calendar]: <CalendarPage />,
   // İki adres tek sayfadır: onaydan önce menüden, onaydan sonra Hesabım'dan açılır
   [paths.business]: <BusinessPage />,

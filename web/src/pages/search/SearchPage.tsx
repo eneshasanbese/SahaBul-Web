@@ -1,4 +1,4 @@
-import { Heart, SearchX, SlidersHorizontal, X } from 'lucide-react'
+import { Heart, SearchX } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { AppError } from '../../api/errors'
@@ -6,7 +6,7 @@ import { removeFavorite, type PitchCardData } from '../../api/pitches'
 import { loadProvinces } from '../../api/provinces'
 import { useLoad } from '../../api/useLoad'
 import { usePagedList } from '../../api/usePagedList'
-import { Dialog } from '../../components/Dialog'
+import { FilterButton, FilterChips, FilterLayout } from '../../components/filters'
 import { PagedList } from '../../components/PagedList'
 import { PitchCard } from '../../components/PitchCard'
 import { SearchField } from '../../components/SearchField'
@@ -85,79 +85,39 @@ function AllPitches() {
   )
 
   return (
-    <div className="search-layout">
-      {wide && (
-        <aside className="filter-panel" aria-label="Filtrele">
-          <h2>Filtrele</h2>
-          {form}
-        </aside>
+    <FilterLayout form={form} wide={wide} open={filterOpen} onClose={() => setFilterOpen(false)}>
+      <form
+        className="search-bar"
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (text.trim() !== search) apply(filter)
+        }}
+      >
+        <SearchField label="Saha veya işletme adı" value={text} onChange={setText} />
+        {!wide && <FilterButton count={chips.length} onClick={() => setFilterOpen(true)} />}
+      </form>
+      <FilterChips chips={chips} onApply={apply} />
+      {(chips.length > 0 || search !== '') && totalItems > 0 && (
+        <p className="search-count" role="status" data-testid="result-count">
+          {countText(totalItems)} saha bulundu
+        </p>
       )}
-      <div className="search-results">
-        <form
-          className="search-bar"
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (text.trim() !== search) apply(filter)
-          }}
-        >
-          <SearchField label="Saha veya işletme adı" value={text} onChange={setText} />
-          {!wide && (
-            <button
-              type="button"
-              className="filter-button"
-              onClick={() => setFilterOpen(true)}
-              aria-label={chips.length === 0 ? 'Filtrele' : `Filtrele, ${chips.length} filtre seçili`}
-              data-testid="open-filter"
-            >
-              <SlidersHorizontal size={20} aria-hidden />
-              {chips.length > 0 && <span className="filter-count">{chips.length}</span>}
-            </button>
-          )}
-        </form>
-        {chips.length > 0 && (
-          <div className="filter-chips">
-            {chips.map((chip) => (
-              <button
-                key={chip.name}
-                type="button"
-                className="filter-chip"
-                onClick={() => apply(chip.rest)}
-                aria-label={`${chip.text} filtresini kaldır`}
-                data-testid={`chip-${chip.name}`}
-              >
-                <span>{chip.text}</span>
-                <X size={14} aria-hidden />
-              </button>
-            ))}
-          </div>
-        )}
-        {(chips.length > 0 || search !== '') && totalItems > 0 && (
-          <p className="search-count" role="status" data-testid="result-count">
-            {countText(totalItems)} saha bulundu
-          </p>
-        )}
-        <PagedList
-          list={pitches}
-          skeleton={<CardSkeletons />}
-          empty={
-            <StatusView
-              testId="empty"
-              icon={SearchX}
-              title="Uygun saha bulunamadı"
-              text="Aramayı veya filtreleri değiştirip yeniden dene."
-            />
-          }
-        >
-          {(pitch) => <PitchCard pitch={pitch} price={priceOf(pitch, filter.hour)} to={pitchPath(pitch.id, filter)} />}
-        </PagedList>
-      </div>
-      {!wide && filterOpen && (
-        <Dialog title="Filtrele" onClose={() => setFilterOpen(false)} testId="filter-dialog">
-          {form}
-        </Dialog>
-      )}
-    </div>
+      <PagedList
+        list={pitches}
+        skeleton={<CardSkeletons />}
+        empty={
+          <StatusView
+            testId="empty"
+            icon={SearchX}
+            title="Uygun saha bulunamadı"
+            text="Aramayı veya filtreleri değiştirip yeniden dene."
+          />
+        }
+      >
+        {(pitch) => <PitchCard pitch={pitch} price={priceOf(pitch, filter.hour)} to={pitchPath(pitch.id, filter)} />}
+      </PagedList>
+    </FilterLayout>
   )
 }
 

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { shortErrorText } from '../../api/errors'
 import type { Province } from '../../api/provinces'
 import type { Load } from '../../api/useLoad'
 import { Button } from '../../components/Button'
+import { PlaceFields } from '../../components/filters'
 import { FieldPair, PriceField, SegmentedPicker, SelectField } from '../../components/fields'
 import { dayDate, hourText } from '../../format/formats'
-import { hasStarted, selectableDays, selectableHours } from '../../format/hourOptions'
+import { hasStarted, selectableDays, selectableHours, withSelected } from '../../format/hourOptions'
 import { parsePrice, priceInputText } from '../../format/price'
 import type { PitchFilter } from './pitchFilter'
 
@@ -51,11 +51,11 @@ export function FilterForm({ filter, provinces, onReloadProvinces, onApply }: Pr
   const max = parsePrice(maxPrice)
   const reversed = typeof min === 'number' && typeof max === 'number' && max < min
 
-  const changeProvince = (value: string) => {
-    setProvinceId(value === '' ? null : Number(value))
-    setDistrictId(null)
+  const changePlace = (newProvinceId: number | null, newDistrictId: number | null) => {
+    setProvinceId(newProvinceId)
+    setDistrictId(newDistrictId)
     // Tarih ve saat il olmadan aranamaz
-    if (value === '') changeTime(null, null)
+    if (newProvinceId === null) changeTime(null, null)
   }
 
   const changeTime = (newDate: string | null, newHour: number | null) => {
@@ -64,7 +64,7 @@ export function FilterForm({ filter, provinces, onReloadProvinces, onApply }: Pr
   }
 
   const clear = () => {
-    changeProvince('')
+    changePlace(null, null)
     setMinPrice('')
     setMaxPrice('')
     setPriceError(undefined)
@@ -107,41 +107,12 @@ export function FilterForm({ filter, provinces, onReloadProvinces, onApply }: Pr
       <button type="button" className="link-button filter-clear" onClick={clear} data-testid="clear-filter">
         Temizle
       </button>
-      {provinces.status === 'error' ? (
-        <div className="filter-provinces-error">
-          <SelectField
-            name="provinceId"
-            label="İl"
-            value=""
-            onChange={changeProvince}
-            options={[]}
-            error={shortErrorText(provinces.error)}
-            disabled
-          />
-          <button type="button" className="link-button" onClick={onReloadProvinces}>
-            Yeniden dene
-          </button>
-        </div>
-      ) : (
-        <SelectField
-          name="provinceId"
-          label="İl"
-          value={String(province?.id ?? '')}
-          onChange={changeProvince}
-          options={allProvinces.map(toOption)}
-          placeholder={provinces.status === 'loading' ? 'Yükleniyor…' : undefined}
-          disabled={provinces.status === 'loading'}
-        />
-      )}
-      <SelectField
-        name="districtId"
-        label="İlçe"
-        helper="İsteğe bağlı"
-        value={String(districtId ?? '')}
-        onChange={(value) => setDistrictId(value === '' ? null : Number(value))}
-        options={province?.districts.map(toOption) ?? []}
-        placeholder={province ? 'Bütün ilçeler' : undefined}
-        disabled={!province}
+      <PlaceFields
+        provinces={provinces}
+        onReload={onReloadProvinces}
+        provinceId={provinceId}
+        districtId={districtId}
+        onChange={changePlace}
       />
       <FieldPair name="time" helper={province ? undefined : 'Tarih ve saat için önce il seç.'} error={timeError}>
         <SelectField
@@ -196,16 +167,9 @@ export function FilterForm({ filter, provinces, onReloadProvinces, onApply }: Pr
   )
 }
 
-const toOption = ({ id, name }: { id: number; name: string }) => ({ value: String(id), label: name })
-
 /** Başlamış saati, günün saati kalmadıysa günü de boşaltır. */
 function withoutStarted(date: string | null, hour: number | null) {
   if (date === null) return { date, hour }
   if (hasStarted(date, 23)) return { date: null, hour: null }
   return { date, hour: hour !== null && hasStarted(date, hour) ? null : hour }
-}
-
-/** Form açıkken listeden düşen seçili değer, "Sahaları göster"e basılana kadar alanda görünmeye devam eder. */
-function withSelected<T extends string | number>(options: T[], selected: T | null): T[] {
-  return selected === null || options.includes(selected) ? options : [...options, selected].sort((a, b) => (a < b ? -1 : 1))
 }

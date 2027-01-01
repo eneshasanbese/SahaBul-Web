@@ -35,7 +35,7 @@ import org.springframework.test.context.DynamicPropertySource;
  * başlatır. Her test boş veritabanı ve yeni bir Chrome ile başlar; öğeler {@code data-testid} adıyla bulunur.
  */
 @Tag("e2e")
-@Import({TestcontainersConfiguration.class, TestUsers.class, TestBusinesses.class, FakeMailService.class,
+@Import({TestcontainersConfiguration.class, TestUsers.class, TestBusinesses.class, TestAds.class, FakeMailService.class,
 		FakePushSender.class})
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @ExtendWith(ScreenshotOnFailure.class)
@@ -54,6 +54,9 @@ public abstract class BrowserTestBase {
 
 	@Autowired
 	protected TestBusinesses testBusinesses;
+
+	@Autowired
+	protected TestAds testAds;
 
 	@Autowired
 	protected FakeMailService mail;
@@ -136,7 +139,10 @@ public abstract class BrowserTestBase {
 
 	protected void click(String testId) {
 		wait.until(browser -> {
-			browser.findElement(byTestId(testId)).click();
+			WebElement element = browser.findElement(byTestId(testId));
+			// Selenium kendi kaydırırsa öğe sabit üst menünün altında kalabilir
+			driver.executeScript("arguments[0].scrollIntoView({block: 'nearest'})", element);
+			element.click();
 			return true;
 		});
 	}

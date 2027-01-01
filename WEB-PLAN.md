@@ -29,7 +29,7 @@ Klasörler `web/src/` içindedir:
 | `api/` | `api.get`, `api.post` gibi istekler, hata türleri, sayfa verisini yükleyen `useLoad`, ekrandaki veriyi arka planda yenileyebilen `useLiveLoad`, 20'şer yüklenen liste için `usePagedList` |
 | `session/` | Oturum: `useSession()` açık olan kişiyi, giriş ve çıkışı verir |
 | `forms/` | Alan kuralları (`fieldRules`, kart için `cardRules`, işletme için `businessRules`, saha için `pitchRules`), formu gönderip hataları alanlara yazan `useForm`, geri sayım (`useCountdown`) |
-| `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü (açılamayan saha için `PitchErrorView`), şerit, sekmeler, pencere (`Dialog`), onay penceresi (`ConfirmDialog`), gerekçe penceresi (`ReasonDialog`), arama alanı (`SearchField`, `useSearchText`), menü rozetleri (`MenuBadgeProvider`), kart listesi (`PagedList`), saha kartı, fotoğraflar (`PhotoView`), yorum kartı (`ReviewCard`), yıldız seçici (`StarPicker`), rezervasyon kartı (`BookingCard`), gün kutuları (`DayPicker`), geri düğmeli başlık (`PageHeader`), etiket ve değerler (`InfoCard`), satırlar ve açma kapama düğmesi (`RowCard`), durum etiketi (`Tag`, saha için `PitchStatusTag`), aylık takvim (`MonthCalendar`), işlemi engelleyen rezervasyonlar (`ConflictDialog`), kaydedilmemiş değişiklik sorusu (`LeaveGuard`) |
+| `components/` | Ortak parçalar: düğme, form alanları (`fields.tsx`), iskelet, hata ve boş görünümü (açılamayan saha için `PitchErrorView`), şerit, sekmeler, pencere (`Dialog`), onay penceresi (`ConfirmDialog`), gerekçe penceresi (`ReasonDialog`), arama alanı (`SearchField`, `useSearchText`), menü rozetleri (`MenuBadgeProvider`), kart listesi (`PagedList`), filtre paneli ve etiketleri (`filters.tsx`), saha kartı, fotoğraflar (`PhotoView`), yorum kartı (`ReviewCard`), yıldız seçici (`StarPicker`), rezervasyon kartı (`BookingCard`), gün kutuları (`DayPicker`), geri düğmeli başlık (`PageHeader`), etiket ve değerler (`InfoCard`), kişi satırı (`PersonRow`), satırlar ve açma kapama düğmesi (`RowCard`), durum etiketi (`Tag`, saha için `PitchStatusTag`), aylık takvim (`MonthCalendar`), işlemi engelleyen rezervasyonlar (`ConflictDialog`), kaydedilmemiş değişiklik sorusu (`LeaveGuard`) |
 | `format/` | Tarih, saat, para ve puanın yazılışı; tutar okuma; seçilebilen gün ve saatler; haftalık çalışma saatleri (`weekText`) |
 | `styles/` | Renkler (`theme.css`) ve temel yazı ayarları |
 
@@ -123,7 +123,7 @@ Süre yettikçe, bu sırayla eklenir. Önemli akışların Selenium testi sayfay
 | 3.1 | İşletmem: başvuru ve işletme bilgileri | 16 | Sahip | Bitti |
 | 3.2 | Sahalar ve saha düzenleme: bilgiler, fotoğraf, saatler, fiyatlar | 18, 19 | Sahip, çalışan | Bitti |
 | 3.3 | Yorumlar ve cevap; rezervasyon ayrıntısına "Değerlendir" | 9, 12 | Hepsi | Bitti |
-| 3.4 | İlanlar, ilan ayrıntısı, ilan açma; rezervasyon ayrıntısına ilan satırı | 13, 14, 15, 12 | Oyuncu | Bekliyor |
+| 3.4 | İlanlar, ilan ayrıntısı, ilan açma; rezervasyon ayrıntısına ilan satırı | 13, 14, 15, 12 | Oyuncu | Bitti |
 | 3.5 | Hesabım ve parola sıfırlama | 5, 3 | Hepsi | Bekliyor |
 | 3.6 | Kullanıcılar | 23 | Yönetici | Bekliyor |
 | 3.7 | Şikâyetler; yorumlarda ve ilan ayrıntısında şikâyet bayrağı | 24, 9, 14 | Yönetici; şikâyet eden: oyuncu, sahip, çalışan | Bekliyor |

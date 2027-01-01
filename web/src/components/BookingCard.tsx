@@ -9,7 +9,8 @@ interface Props {
   pitchName: string
   districtName: string
   startsAt: string
-  price: number
+  /** Verilmezse tutar yazmaz. */
+  price?: number
   /** Verilirse kartın her yeri bu sayfayı açar. */
   link?: Pick<LinkProps, 'to' | 'state'>
   /** Ayrıntısı şu an yanında açık olan kart. */
@@ -18,6 +19,8 @@ interface Props {
   tag?: ReactNode
   /** Saatin satırında en sağdaki bilgi. */
   extra?: ReactNode
+  /** Çizginin altında, kartın genişliğince duran kısım. */
+  children?: ReactNode
   testId?: string
 }
 
@@ -46,7 +49,7 @@ export function BookingCard(props: Props) {
               businessName
             )}
           </strong>
-          <span>{money(price)}</span>
+          {price !== undefined && <span>{money(price)}</span>}
         </p>
         <p className="booking-card-pitch">
           {pitchName} · {districtName}
@@ -57,6 +60,7 @@ export function BookingCard(props: Props) {
           {extra !== undefined && <span className="booking-card-extra">{extra}</span>}
         </div>
       </div>
+      {props.children && <div className="booking-card-foot">{props.children}</div>}
     </article>
   )
 }

@@ -55,3 +55,8 @@ function dayOf(time: number): string {
 export function selectableHours(day: string | null): number[] {
   return day === null ? HOURS : HOURS.filter((hour) => !hasStarted(day, hour))
 }
+
+/** Form açıkken listeden düşen seçili değer, filtre uygulanana kadar alanda görünmeye devam eder. */
+export function withSelected<T extends string | number>(options: T[], selected: T | null): T[] {
+  return selected === null || options.includes(selected) ? options : [...options, selected].sort((a, b) => (a < b ? -1 : 1))
+}

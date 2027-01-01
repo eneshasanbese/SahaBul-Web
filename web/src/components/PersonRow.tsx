@@ -1,0 +1,37 @@
+import type { ReactNode } from 'react'
+import { phoneText } from '../format/formats'
+import './person-row.css'
+
+interface Props {
+  name: string
+  description?: string
+  /** Basınca arama uygulamasını açar. */
+  phone?: string
+  /** En sağdaki düğme. */
+  action?: ReactNode
+  testId: string
+}
+
+/** Kişinin baş harfleri, adı ve bilgisi. */
+export function PersonRow({ name, description, phone, action, testId }: Props) {
+  return (
+    <div className="person" data-testid={testId}>
+      <span className="person-initials" aria-hidden>
+        {initialsOf(name)}
+      </span>
+      <div className="person-text">
+        <strong>{name}</strong>
+        {description !== undefined && <span>{description}</span>}
+        {phone !== undefined && <a href={`tel:${phone}`}>{phoneText(phone)}</a>}
+      </div>
+      {action}
+    </div>
+  )
+}
+
+/** İlk ve son adın baş harfi. */
+function initialsOf(name: string): string {
+  const words = name.trim().split(/\s+/)
+  const letters = words.length > 1 ? [words[0]!, words.at(-1)!] : words
+  return letters.map((word) => word.charAt(0).toLocaleUpperCase('tr')).join('')
+}

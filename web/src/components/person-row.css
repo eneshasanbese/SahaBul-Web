@@ -1,0 +1,45 @@
+.person {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 14px;
+}
+
+.person + .person {
+  border-top: 1px solid var(--border);
+}
+
+.person-initials {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--info-box);
+  color: var(--link);
+  font-weight: 700;
+}
+
+.person-text {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.person-text strong {
+  font-weight: 600;
+}
+
+.person-text span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.person-text a {
+  padding: 5px 0;
+  font-size: 13px;
+  font-weight: 600;
+}

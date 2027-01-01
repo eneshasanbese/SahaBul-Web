@@ -1,6 +1,6 @@
-import { Calendar, LandPlot, Navigation, X } from 'lucide-react'
+import { Calendar, LandPlot, Navigation, Users, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { generatePath, useLocation, useNavigate } from 'react-router'
 import { loadBooking, type BookingDetail } from '../../api/bookings'
 import { isNotFound } from '../../api/errors'
 import { useLiveLoad } from '../../api/useLiveLoad'
@@ -121,6 +121,7 @@ function ConfirmedInfo({ booking, onCancel, onReview }: ConfirmedInfoProps) {
           />
         )}
       </RowCard>
+      <AdRow booking={booking} />
       {!ended && (
         <div className="booking-cancel">
           <p className="booking-note" data-testid="cancel-note">
@@ -148,6 +149,34 @@ function ConfirmedInfo({ booking, onCancel, onReview }: ConfirmedInfoProps) {
         </>
       )}
     </>
+  )
+}
+
+/** Açık veya dolmuş ilan; ilan yoksa ve açılabiliyorsa ilan açma (FR-48). */
+function AdRow({ booking: { id, ad, adAllowed } }: { booking: BookingDetail }) {
+  if (ad !== null) {
+    return (
+      <RowCard>
+        <RowLink
+          icon={Users}
+          label="İlanım"
+          value={ad.status === 'FULL' ? 'Doldu' : `Açık · ${ad.openCount} yer`}
+          to={generatePath(paths.ad, { adId: String(ad.id) })}
+          testId="open-ad"
+        />
+      </RowCard>
+    )
+  }
+  if (!adAllowed) return null
+  return (
+    <RowCard>
+      <RowLink
+        icon={Users}
+        label="İlan açıp oyuncu ara"
+        to={generatePath(paths.newAd, { bookingId: String(id) })}
+        testId="new-ad"
+      />
+    </RowCard>
   )
 }
 

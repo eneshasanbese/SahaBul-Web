@@ -99,6 +99,8 @@ export interface BookingDetail {
   reviewable: boolean
   /** Açık veya dolmuş ilanı; yoksa `null`. */
   ad: { id: number; status: 'OPEN' | 'FULL'; openCount: number } | null
+  /** Oyuncu şu an ilan açabilir. */
+  adAllowed: boolean
 }
 
 export const loadBooking = (id: number) => api.get<BookingDetail>(`/api/bookings/${id}`)

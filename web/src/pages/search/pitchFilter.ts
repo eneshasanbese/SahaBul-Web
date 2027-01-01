@@ -1,4 +1,5 @@
 import type { Province } from '../../api/provinces'
+import { placeText, type FilterChip } from '../../components/filters'
 import { hourText, money, moneyRange, shortDate } from '../../format/formats'
 import { isDay } from '../../format/hourOptions'
 
@@ -48,24 +49,14 @@ export function toParams(filter: PitchFilter, search: string): URLSearchParams {
   return params
 }
 
-export interface FilterChip {
-  name: string
-  text: string
-  /** Etiket kalkınca kalan filtre. */
-  rest: PitchFilter
-}
-
-/** Seçili filtrelerin etiketleri. İl adları gelmediyse veya il listede yoksa etikette "Seçilen il" yazar. */
-export function chipsOf(filter: PitchFilter, provinces: Province[]): FilterChip[] {
+/** Seçili filtrelerin etiketleri. */
+export function chipsOf(filter: PitchFilter, provinces: Province[]): FilterChip<PitchFilter>[] {
   const { provinceId, districtId, date, hour, minPrice, maxPrice, minRating } = filter
-  const chips: FilterChip[] = []
+  const chips: FilterChip<PitchFilter>[] = []
   if (provinceId !== null) {
-    const province = provinces.find((row) => row.id === provinceId)
-    const district = province?.districts.find((row) => row.id === districtId)
-    const names = [province?.name ?? 'Seçilen il', district?.name]
     chips.push({
       name: 'place',
-      text: names.filter((name) => name !== undefined).join(', '),
+      text: placeText(provinces, provinceId, districtId),
       // Tarih ve saat il olmadan aranamaz
       rest: { ...filter, provinceId: null, districtId: null, date: null, hour: null },
     })

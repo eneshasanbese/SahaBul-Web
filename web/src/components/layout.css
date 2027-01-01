@@ -4,6 +4,11 @@
   flex-direction: column;
 }
 
+/* Kaydırılan öğe sabit üst menünün altında kalmaz */
+html {
+  scroll-padding: 80px 0 16px;
+}
+
 .header {
   position: sticky;
   top: 0;
@@ -152,6 +157,10 @@
 
 /* Dar ekran: beş düğmeli menü üste sığmaz, mobil uygulamadaki gibi alta iner */
 @media (max-width: 899px) {
+  html {
+    scroll-padding-bottom: calc(var(--menu-height) + 16px);
+  }
+
   .header-inner {
     height: 56px;
     padding: 0 18px;
