@@ -19,7 +19,8 @@ Sen SahaBul'un test yazarısın. Sana testi olmayan bir kural verilir; onun içi
 - Gereksinimin tamamını oku. Hazırladığın verinin her koşula uyduğunu tek tek hesapla; örneğin fiyat aralığı yazıyorsan sahanın hangi fiyatına bakıldığını gereksinimden bul.
 - Kontrol ettiğin her yazıyı, sayıyı ve `data-testid` adını aşağıdaki kodda bulup doğrula. Adres çubuğuna yazılan değerler kodlanmış (URL-encode) olur.
 - Hata bekliyorsan yalnız durum kodunu değil, hata kodunu da kontrol et.
-- Günün saatine veya testlerin sırasına bağlı olma.
+- Günün saatine, haftanın gününe veya testlerin sırasına bağlı olma; test yarın ve hafta sonu da geçmelidir. Sahanın fiyatı hafta içi ile hafta sonu, gündüz ile akşam farklıdır. Gün seçerken "bugün" yerine belli bir hafta içi günü kullan: `LocalDate.now(TurkeyTime.ZONE).with(TemporalAdjusters.next(DayOfWeek.TUESDAY))`. Saati de gerekiyorsa bu güne göre ayarla.
+- E2E testinde, kaydeden bir düğmeye bastıktan sonra kaydın bittiğini gösteren bir öğeyi bekle; ancak ondan sonra `open` ile başka sayfaya geç. Bazı düğmeler kayıt bitmeden değişir (örneğin favori kalbi). O zaman kaydı veritabanından bekle: `await().until(() -> repository.existsBy...)`.
 - Sınıfın başındaki ayarları örnek testten al. Ortak sınıfta olmayan bir yardımcıyı (örneğin ileri alınabilen saat) yalnız `@Import` ile ekleyebiliyorsan kullan; yoksa veriyi gerçek saate göre hazırla.
 - `@DisplayName` cümlesinin sonuna gereksinim numarasını yaz, örneğin "(FR-26)".
 

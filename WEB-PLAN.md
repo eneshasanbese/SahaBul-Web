@@ -70,7 +70,7 @@ Klasörler `web/src/` içindedir:
 | 2.2 | Selenium senaryoları: kayıt ve giriş; saha bulup ödeme; rezervasyon iptali; saat kapatma ve telefon rezervasyonu; başvuru onayı ve reddi; yetkisiz sayfanın açılmaması | Bitti |
 | 2.3 | Pipeline'a "E2E testleri" aşaması: integration ile deploy arasına | Bitti |
 | 2.4 | AI Agent testi: eksik testleri bulur, yazar, çalıştırır ve raporlar; JaCoCo ölçümü ona ipucu verir. Kararlar [aşağıdadır](#ai-agent-testi) | Bitti |
-| 2.5 | Pipeline'a "AI Agent testi" aşaması: E2E ile deploy arasına; geçen testler ve rapor pull request olarak açılır | Yapılıyor: GitHub'da ilk çalışması bekleniyor |
+| 2.5 | Pipeline'a "AI Agent testi" aşaması: E2E ile deploy arasına; geçen testler ve rapor pull request olarak açılır | Bitti |
 | 2.6 | Pipeline denemesi: test düşünce yayının durduğu görülür | Bekliyor |
 
 2.5 bitince YDG'nin istediği zincir tamamlanır: commit → build → unit → integration → E2E → AI Agent → deploy.
