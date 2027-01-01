@@ -37,6 +37,8 @@ class PasswordResetPageTest extends BrowserTestBase {
 	void resetsPassword() {
 		open("/login");
 		click("open-password-reset");
+		// Giriş sayfasında da aynı adlı e-posta alanı vardır; yeni sayfa beklenir
+		find("reset-form");
 		requestCode(player.getEmail());
 		type("field-code", sentCode());
 		click("submit");
