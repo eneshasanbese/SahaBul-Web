@@ -141,3 +141,5 @@ Onaylı sahip İşletmem'i ve Çalışanlar'ı, oyuncu "Çalışan davetini kabu
 - Geniş ekranda ve telefon genişliğinde taşma yok.
 - Role kapalı sayfa açılmıyor; yetkiyi yine backend denetliyor.
 - `./mvnw test` ve `./mvnw test -Pe2e` geçiyor.
+
+""
