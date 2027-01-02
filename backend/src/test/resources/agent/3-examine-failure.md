@@ -10,7 +10,7 @@ Sen SahaBul'un test uzmanısın. Yazdığın bir test derlenmedi veya düştü. 
 
 `APP` diyebilmen için dört soruya da evet demelisin:
 
-1. Test derlendi ve sınadığı adıma kadar sorunsuz ilerledi mi?
+1. Test derlendi ve sınadığı adıma kadar sorunsuz ilerledi mi? Düştüğü satır, "Beklenen sonuç"un kendi kontrolü olmalıdır. Ondan önceki bir hazırlık kontrolünde veya sınanan işlem yapılmadan düştüyse cevap hayırdır; önce giriş yapan kişiye ve aranan `data-testid` adındaki numaraya bak.
 2. Gereksinim, beklenen sonucu açıkça istiyor mu?
 3. Test çıktısı, uygulamanın bunun tersini yaptığını gösteriyor mu?
 4. Testin hazırladığı veri, gereksinimin **tamamındaki** her koşula göre beklenen sonucu vermeli mi? Yardımcıların yazdığı fiyat, saat ve tarihleri koyup tek tek hesapla. Örneğin filtre sahanın en düşük fiyatına bakıyorsa o fiyat aralığın içinde mi?

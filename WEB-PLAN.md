@@ -108,7 +108,7 @@ Sınır dolunca ajan yeni teste başlamaz; o ana kadar geçen testlerle raporunu
 
 **Yayın ne zaman durur**
 
-- Test, uygulamanın gereksinime uymadığını gösterirse. Bu testin kodu projeye eklenmez, raporda durur. Yanlış alarm yayını durdurmasın diye test iki kez düşmeli ve iddia, onu çürütmeye çalışan iki ayrı soruda da doğrulanmalıdır. Doğrulanmayan iddianın testi silinir, nedeni rapora yazılır.
+- Test, uygulamanın gereksinime uymadığını gösterirse. Bu testin kodu projeye eklenmez, raporda durur. Yanlış alarm yayını durdurmasın diye test, beklenen sonucun kontrolünde iki kez düşmeli ve iddia, onu çürütmeye çalışan iki ayrı soruda da doğrulanmalıdır. Doğrulanmayan iddianın testi silinir, nedeni rapora yazılır.
 - Yazılan testlerin hiçbiri çalışmazsa.
 - İki model de cevap vermezse veya ajan izinli klasörlerin dışına yazarsa.
 
