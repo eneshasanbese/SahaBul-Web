@@ -1,11 +1,13 @@
 package com.sahabul.config;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
+import org.springframework.util.DigestUtils;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -33,11 +35,23 @@ public class WebPageConfig implements WebMvcConfigurer {
 		registry.addResourceHandler("/assets/**")
 				.addResourceLocations(location + "assets/")
 				.setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
+		// İmajdaki dosyaların tarihi her yayında aynıdır; tarihe bakan tarayıcı eski sayfada kalır, içeriğe bakılır
 		registry.addResourceHandler("/**")
 				.addResourceLocations(location)
 				.setCacheControl(CacheControl.noCache())
+				.setUseLastModified(false)
+				.setEtagGenerator(WebPageConfig::contentDigest)
 				.resourceChain(false)
 				.addResolver(new PageResolver());
+	}
+
+	/** İçeriğin özeti: dosya değişince değişir, değişmeyince aynı kalır. */
+	private static String contentDigest(Resource file) {
+		try {
+			return DigestUtils.md5DigestAsHex(file.getContentAsByteArray());
+		} catch (IOException exception) {
+			throw new UncheckedIOException(exception);
+		}
 	}
 
 	/** Dosya olmayan adres bir sayfadır; hangi sayfanın açılacağını tarayıcıdaki React kodu seçer. */
