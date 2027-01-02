@@ -15,6 +15,8 @@
 
 html:has(.dialog[open]) {
   overflow: hidden;
+  /* Karartma, kaydırma çubuğuna ayrılan yeri örtmez; orası da aynı koyulukta boyanır */
+  background: color-mix(in srgb, var(--list-background) 40%, black);
 }
 
 .dialog-body {
